@@ -281,6 +281,46 @@
           "bytes": 182782
         }
       ]
+    },
+    "portrait-night-city-v4.png": {
+      "source": "portrait-night-city-v4.png",
+      "originalBytes": 2348881,
+      "originalWidth": 1055,
+      "originalHeight": 1491,
+      "variants": [
+        {
+          "src": "previews/portrait-night-city-v4-480.webp",
+          "width": 480,
+          "height": 678,
+          "bytes": 66886
+        },
+        {
+          "src": "previews/portrait-night-city-v4-960.webp",
+          "width": 960,
+          "height": 1357,
+          "bytes": 211396
+        }
+      ]
+    },
+    "portrait-memoji-night-city-v3.png": {
+      "source": "portrait-memoji-night-city-v3.png",
+      "originalBytes": 2198168,
+      "originalWidth": 1055,
+      "originalHeight": 1491,
+      "variants": [
+        {
+          "src": "previews/portrait-memoji-night-city-v3-480.webp",
+          "width": 480,
+          "height": 678,
+          "bytes": 65208
+        },
+        {
+          "src": "previews/portrait-memoji-night-city-v3-960.webp",
+          "width": 960,
+          "height": 1357,
+          "bytes": 183168
+        }
+      ]
     }
   }
 }
