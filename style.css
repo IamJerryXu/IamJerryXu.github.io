@@ -33,6 +33,7 @@ html{scroll-behavior:smooth;scroll-padding-top:85px}body{background:#fff}button,
 @media(min-width:925px){.sidebar .research-interests{width:calc(100% + 24px)}}
 
 .page__content #about p{text-align:left;text-align-last:auto;word-spacing:normal;letter-spacing:normal}
+@media(min-width:925px){.page__content #about p{text-align:justify;text-align-last:left}}
 
 /* Keep the profile in natural document flow, matching the reference sidebar. */
 @media(min-width:925px){
