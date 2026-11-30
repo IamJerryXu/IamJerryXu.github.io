@@ -40,7 +40,7 @@ async function main() {
   for (const paper of portraitsOnly ? [] : content.papers) {
     manifest.papers[paper.id] = await createVariants(paper.image_full || paper.image, paper.id, [420, 630]);
   }
-  for (const source of ['portrait-night-city-v4.png', 'portrait-memoji-night-city-v3.png']) {
+  for (const source of ['portrait-night-city-v5.png', 'portrait-memoji-night-city-v3.png']) {
     manifest.portraits[source] = await createVariants(source, path.parse(source).name, [480, 960]);
   }
   await fs.writeFile(path.join(assets, 'image-previews.json'), JSON.stringify(manifest, null, 2) + '\n');

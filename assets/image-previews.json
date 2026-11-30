@@ -321,6 +321,26 @@
           "bytes": 183168
         }
       ]
+    },
+    "portrait-night-city-v5.png": {
+      "source": "portrait-night-city-v5.png",
+      "originalBytes": 2329430,
+      "originalWidth": 1055,
+      "originalHeight": 1491,
+      "variants": [
+        {
+          "src": "previews/portrait-night-city-v5-480.webp",
+          "width": 480,
+          "height": 678,
+          "bytes": 66352
+        },
+        {
+          "src": "previews/portrait-night-city-v5-960.webp",
+          "width": 960,
+          "height": 1357,
+          "bytes": 205622
+        }
+      ]
     }
   }
 }
