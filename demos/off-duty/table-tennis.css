@@ -1,0 +1,26 @@
+.ping-section{--rally-table-back:#76a5cc;--rally-table-front:#5586b5;--rally-table-side:#37628b}
+[data-theme=dark] .ping-section{--rally-table-back:#4a648f;--rally-table-front:#344f7c;--rally-table-side:#223b60}
+.match-score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 8px 7px;font-size:14px;color:var(--muted)}
+.score-side{display:flex;align-items:center;gap:12px}.score-side b{font:400 30px/1 Wotfard,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);min-width:22px;text-align:center}
+.score-side--you::before,.score-side--opponent::after{content:"";width:7px;height:7px;border-radius:50%;background:#e34375}.score-side--opponent::after{background:#7470d8}.score-format{font-size:10px;line-height:1.6;text-align:center}
+.rally-stage.ping-stage{width:100%;max-width:none;height:auto;aspect-ratio:400/360;border-radius:12px;cursor:crosshair;touch-action:none;overflow:hidden;display:block}
+.rally-stage.ping-stage::before{inset:60px 0 22px}.rally-scene{width:100%;height:100%;display:block;pointer-events:none}
+.table-floor-shadow{fill:#203455;opacity:.08;stroke:none}.table-legs{stroke:var(--rally-table-side);stroke-width:7;fill:none}.table-thickness{fill:var(--rally-table-side);stroke:none}.rally-table-top{fill:url(#rally-table);stroke:none}.rally-table-lines{stroke:#edf4fb;stroke-width:1.8;fill:none}
+.rally-net-fill{fill:color-mix(in srgb,var(--bg) 70%,transparent);stroke:none}.rally-net-frame{stroke:var(--muted);stroke-width:2;fill:none}
+.racket-handle{fill:#ddbd92;stroke:#b29570;stroke-width:.7}.racket-rim{fill:#d7ad7e;stroke:#b18457;stroke-width:.7}.racket-rubber{fill:#e34375;stroke:#ba365f;stroke-width:.7}.racket-far .racket-rubber{fill:#7470d8;stroke:#5651a8}.racket-shine{stroke:#fff;stroke-width:1;opacity:.25;fill:none}
+.rally-shadow{fill:#1c3253;stroke:none;opacity:.18}.rally-scene #ball-seam path{stroke:#a98553;stroke-width:1;opacity:.6;fill:none}.rally-scene #ball-seam circle{fill:#947346;stroke:none;opacity:.6}.rally-scene #ball-trail circle{fill:#f7e9c8;stroke:none}.rally-scene #bounce-ripple ellipse{stroke:#f3f8ff;stroke-width:1.5;fill:none}.rally-scene #rally-spark path{stroke:var(--accent);stroke-width:1.5}
+.match-prompt{position:absolute;left:50%;top:8%;transform:translateX(-50%) rotate(-4deg);font-size:18px;white-space:nowrap;font-family:Caveat,Wotfard,'PingFang SC',sans-serif;color:var(--blue);pointer-events:none;transition:opacity 150ms}
+.rally-stage[data-running=true] .match-prompt{opacity:0}.rally-status{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;opacity:0}.rally-stage[data-running=true] .rally-status{opacity:1}
+.spin-description{min-height:36px;font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0 12px}.game-hint{font-size:13px;line-height:1.6;min-height:42px;margin:0 0 10px}.game-footer>div{display:flex;gap:14px}.game-footer .text-button{font-size:12px}.text-button:disabled{opacity:.4;cursor:default}.text-button:disabled:hover{text-decoration:none}
+@media(max-width:760px){.rally-stage.ping-stage{max-width:410px;margin:auto}.score-format{font-size:11px}.spin-description{min-height:20px}.ping-section{padding-top:46px}}
+@media(prefers-reduced-motion:reduce){#ball-trail,#rally-spark,#bounce-ripple{display:none}.match-prompt{transition:none}}
+
+.shot-feedback{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0 3px;font-size:12px;color:var(--muted)}
+.shot-feedback strong{display:inline-block;margin-left:9px;color:var(--fg);font-weight:500}.shot-strength{width:50px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.shot-strength i{display:block;width:100%;height:100%;background:var(--blue);transform:scaleX(var(--strength,0));transform-origin:left;transition:transform 180ms;border-radius:inherit}
+@media(prefers-reduced-motion:reduce){#paddle-trail{display:none}.shot-strength i{transition:none}}
+
+.opponent-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0 4px}
+.opponent-picker button{padding:10px 3px;border-radius:10px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);transition:background 160ms,color 160ms,transform 150ms}
+.opponent-picker strong,.opponent-picker span{display:block}.opponent-picker strong{font-size:14px;font-weight:500;color:var(--fg)}.opponent-picker span{font-size:10px;margin-top:3px;white-space:nowrap}
+.opponent-picker button:hover{background:var(--surface)}.opponent-picker button[aria-pressed=true]{background:var(--pill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 28%,transparent);color:var(--blue)}.opponent-picker button[aria-pressed=true] strong{color:var(--blue)}.opponent-picker button:active{transform:translateY(2px)}
+@media(prefers-reduced-motion:reduce){.opponent-picker button{transition:none}}

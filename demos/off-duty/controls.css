@@ -1,0 +1,37 @@
+/* Fixed hit targets, moving keycaps: the Blog/Josh instrument-key pattern. */
+.player-controls{align-items:center;min-height:60px;gap:14px}
+.player-controls .key-button{--key-face:#dbe5ee;--key-light:#f0f5f9;--key-edge:#adbfcd;--key-base:#526b7a;position:relative;display:block;flex:none;width:40px;height:42px;padding:0;border:0;border-radius:7px;background:var(--key-base);box-shadow:inset 0 2px 3px #1a304228;transform:none;transition:none;color:#344964}
+.player-controls .key-button:hover,.player-controls .key-button:active{background:var(--key-base);box-shadow:inset 0 2px 3px #1a304228;transform:none}
+.key-face{position:absolute;inset:0 0 4px;display:grid;place-items:center;border-radius:7px 7px 6px 6px;background:linear-gradient(var(--key-light),var(--key-face) 32%);border-top:1px solid #fff9;border-bottom:2px solid var(--key-edge);box-shadow:0 1px 2px #17304016;transform:translateY(0);transition:transform 220ms cubic-bezier(.2,.9,.3,1.25),filter 180ms,box-shadow 180ms;pointer-events:none}
+.key-button:hover .key-face{filter:brightness(1.025)}
+.player-controls .key-button.is-held .key-face,.player-controls .key-button:active .key-face{transform:translateY(3px);box-shadow:0 0 0 #17304016;transition:transform 0ms,filter 0ms;filter:brightness(.97)}
+.player-controls .play-button{width:50px;height:52px;--key-face:#cdd9e4;--key-light:#e1eaf1;color:#263c58}
+.play-half{fill:currentColor;stroke:none}
+.is-playing .play-button{color:var(--blue)}
+.key-button[aria-expanded=true] .key-face{transform:translateY(2px);color:var(--blue)}
+.key-face svg{width:21px;height:21px;overflow:visible;transform-origin:center}.play-button .key-face svg{width:25px;height:25px}
+.key-face svg use{transform-origin:center;transform-box:fill-box}
+.transport{gap:14px;margin-left:30px}.volume-control{width:112px;gap:7px}
+.volume-button{position:relative;background:transparent;border:0;border-radius:6px;width:30px;height:36px;flex:none;padding:6px;display:grid;place-items:center;color:var(--muted)}
+.volume-button:hover{color:var(--blue);background:var(--surface)}.volume-button svg{width:21px;height:21px;overflow:visible}.volume-wave,.volume-cross{transition:opacity 150ms,transform 220ms cubic-bezier(.2,.9,.3,1.3);transform-origin:12px 12px}
+.volume-cross{opacity:0;transform:scale(.5)}.volume-button[data-level=low] .wave-outer{opacity:0;transform:translateX(-2px)}.volume-button[data-level=mute] .volume-wave{opacity:0;transform:translateX(-3px)}.volume-button[data-level=mute] .volume-cross{opacity:1;transform:scale(1)}
+.volume-rail{display:block;position:relative;flex:1;min-width:0}
+.seek input[type=range],.volume-rail input[type=range]{height:26px;margin:0;width:100%;appearance:none;-webkit-appearance:none;background:transparent;position:relative;z-index:1;cursor:grab;touch-action:none}
+.seek input[type=range]:active,.volume-rail input[type=range]:active{cursor:grabbing}
+.seek input[type=range]::-webkit-slider-runnable-track,.volume-rail input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--blue) var(--progress,0%),var(--line) var(--progress,0%));box-shadow:inset 0 1px 2px #1f365414}
+.seek input[type=range]::-moz-range-track,.volume-rail input[type=range]::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--blue) var(--progress,0%),var(--line) var(--progress,0%));box-shadow:inset 0 1px 2px #1f365414}
+.seek input[type=range]::-webkit-slider-thumb,.volume-rail input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:17px;height:17px;margin-top:-5.5px;border-radius:50%;border:3px solid var(--bg);background:var(--blue);box-shadow:0 1px 3px #17284833;transition:transform 180ms cubic-bezier(.2,.9,.3,1.3),box-shadow 180ms}
+.seek input[type=range]::-moz-range-thumb,.volume-rail input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;border:3px solid var(--bg);background:var(--blue);box-shadow:0 1px 3px #17284833;transition:transform 180ms cubic-bezier(.2,.9,.3,1.3)}
+.seek input[type=range]:hover::-webkit-slider-thumb,.seek input[type=range]:focus-visible::-webkit-slider-thumb,.volume-rail input[type=range]:hover::-webkit-slider-thumb,.volume-rail input[type=range]:focus-visible::-webkit-slider-thumb{transform:scale(1.18)}
+.seek input[type=range]:active::-webkit-slider-thumb,.volume-rail input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 9%,transparent)}
+.range-bubble{display:block;position:absolute;left:var(--bubble-x,12px);top:-27px;z-index:3;transform:translate(-50%,5px) scale(.9);transform-origin:center bottom;background:var(--fg);color:var(--bg);font-size:12px;font-variant-numeric:tabular-nums;line-height:24px;min-width:42px;padding:0 7px;text-align:center;border-radius:6px;opacity:0;pointer-events:none;transition:opacity 130ms,transform 220ms cubic-bezier(.2,.9,.3,1.3)}
+.range-bubble::after{content:"";position:absolute;bottom:-3px;left:calc(50% - 3px);width:6px;height:6px;transform:rotate(45deg);background:inherit;border-radius:1px}
+.seek.is-active .range-bubble,.seek:has(input:focus-visible) .range-bubble,.volume-rail.is-active .range-bubble,.volume-rail:has(input:focus-visible) .range-bubble{opacity:1;transform:translate(-50%,0) scale(1)}
+.timestamps{margin-top:2px}.playlist-panel{transition:grid-template-rows 560ms cubic-bezier(.2,.8,.2,1),opacity 220ms}
+.track{transition:background-color 150ms,box-shadow 150ms}.track:active{box-shadow:inset 0 1px 3px color-mix(in srgb,var(--blue) 12%,transparent)}.track-icon{transition:color 150ms}
+[data-theme=dark] .player-controls .key-button{--key-face:#40536b;--key-light:#53677e;--key-edge:#2c3d53;--key-base:#152132;color:#e2ebf6}
+[data-theme=dark] .key-face{border-top-color:#8295ac55}
+[data-theme=dark] .is-playing .play-button,[data-theme=dark] .key-button[aria-expanded=true]{color:var(--blue)}
+@media(max-width:760px){.player-controls{gap:8px}.transport{margin-left:10px;gap:10px}.volume-control{width:87px;gap:3px}.volume-button{width:26px;padding:3px}.player-controls .key-button{width:36px;height:39px}.player-controls .play-button{width:46px;height:49px}.key-face svg{width:19px;height:19px}}
+@media(max-width:380px){.transport{margin-left:0;gap:8px}.volume-control{width:79px}.player-controls{margin-inline:0}.player-controls .key-button{width:34px;height:37px}.player-controls .play-button{width:44px;height:47px}}
+@media(prefers-reduced-motion:reduce){.key-face,.range-bubble,.volume-wave,.volume-cross{transition:none!important}.seek input[type=range]::-webkit-slider-thumb,.volume-rail input[type=range]::-webkit-slider-thumb{transition:none!important}}

@@ -1,0 +1,75 @@
+/* Match the Blog's open main-column / aside composition, not paired panels. */
+.sky{height:155px;background:#a0d4ee}
+[data-theme=dark] .sky{background:var(--sky)}
+.navigation{max-width:1100px;gap:55px;padding-top:32px}
+.identity{gap:3px;font-size:24px;font-weight:400;-webkit-text-stroke:.45px currentColor;letter-spacing:-.8px}
+.identity .name-monogram{-webkit-text-stroke:0}
+.demo-tag{font-size:16px;color:var(--fg)}
+.cloud-front{height:62px}.cloud-back{height:78px}
+main{max-width:1100px;padding-top:36px}
+.intro{margin:0 0 56px;max-width:660px}
+h1{font-size:38px;letter-spacing:-.4px;font-weight:500;-webkit-text-stroke:0;line-height:1.4;margin-bottom:18px}
+.intro-copy{font-size:18px;color:var(--fg);line-height:1.85;letter-spacing:0}
+.hobbies{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:88px;align-items:start}
+.section-heading{height:auto;margin-bottom:28px}
+.section-heading h2{font-size:16px;line-height:24px;letter-spacing:1.6px;color:var(--accent);font-weight:500;-webkit-text-stroke:.15px currentColor}
+.turntable{padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+.record-scene{height:279px;margin:0 0 18px;isolation:isolate}
+.record-hit{width:238px;height:238px;top:12px;left:calc(50% - 30px);z-index:2;transition:translate 500ms cubic-bezier(.22,.8,.25,1.2)}
+.record-label{width:80px;height:80px}
+.sleeve{width:226px;height:226px;top:18px;left:calc(50% - 221px);transform:rotate(-5deg);box-shadow:0 4px 5px #0c1e3920,0 18px 28px -16px #162d5c55;border-radius:2px;transition:transform 450ms cubic-bezier(.22,.8,.25,1.2),translate 450ms cubic-bezier(.22,.8,.25,1.2)}
+.record-scene:has(.record-hit:hover) .record-hit{translate:8px 0}
+.record-scene:has(.record-hit:hover) .sleeve{transform:rotate(-7deg);translate:-3px 0}
+.is-playing .sleeve{translate:-5px 0;transform:rotate(-7deg)}
+.vinyl{box-shadow:inset 0 0 0 2px #161925,0 6px 8px #11172d22,0 18px 22px -18px #11172d60}
+.record-caption{font-family:Caveat,cursive;left:auto;right:-4px;bottom:auto;top:-33px;transform:rotate(7deg);font-size:23px;color:var(--blue)}
+.hand-arrow{left:auto;right:6px;top:-5px;bottom:auto;width:45px;height:38px;transform:rotate(70deg);color:var(--blue);stroke:currentColor}
+.song-information{margin:4px 0 19px;align-items:flex-start}
+.song-information h3{font-size:25px;line-height:1.5;font-weight:500;letter-spacing:.3px;margin-bottom:5px}
+.song-information p{font-size:15px}
+.preview-badge{border:0;background:var(--pill);padding:4px 8px;border-radius:5px;font-size:12px;margin-top:7px;color:var(--muted)}
+.seek{position:relative}.seek input{height:4px;background:linear-gradient(to right,var(--blue) 0 var(--progress,0%),var(--line) var(--progress,0%) 100%)}
+.seek input::-webkit-slider-thumb{width:13px;height:13px;border:2px solid var(--bg)}
+.seek input::-moz-range-thumb{border-color:var(--bg)}
+.timestamps{font-size:12px}.player-controls{margin:11px -7px 0;gap:12px}
+.transport{margin-left:24px;gap:16px}.play-button{width:46px;height:46px;box-shadow:none}.play-button:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 10%,transparent)}
+.volume-control{width:88px}.volume-control input{width:65px;background:var(--line)}
+.music-credit{margin-top:20px;font-size:12px}.music-credit a{font-size:13px}
+.playlist{padding-top:18px;border-top:1px solid var(--line)}.track{padding:10px 8px;border-radius:5px}.track-text{font-size:16px}.track small{font-size:12px}.track:hover,.track[aria-current=true]{background:color-mix(in srgb,var(--pill) 60%,transparent)}
+.ping-section{padding-top:72px}.ping-section .section-heading{margin-bottom:18px}
+.ping-intro{font-size:16px;line-height:1.6;margin:0 0 6px;color:var(--fg)}
+.ping-card{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+.ping-caption{height:24px;margin-top:12px;justify-content:flex-end}.rally-count{font-size:12px;color:var(--muted)}.rally-count b{font-size:18px}
+.ping-stage{height:265px;overflow:hidden}
+.court{height:206px;bottom:12px}.table-surface{fill:#6ca1ce}.table-edge{fill:#5082ae}.table-mark{stroke:#f3f8ff;stroke-width:1.3}.net-lines{stroke-width:.45;opacity:.7}.net-body{stroke:var(--muted);stroke-width:1.3}
+[data-theme=dark] .table-surface{fill:var(--table)}[data-theme=dark] .table-edge{fill:var(--table-side)}
+.paddle-face{background:#e34375;border-bottom-color:#e9c396;box-shadow:0 2px #ac8664,0 7px 8px #152c491a}.paddle-face::after{opacity:.17}
+.stage-prompt{top:20px;left:31%;font-size:25px;border:0;transform:rotate(-12deg);padding:0}
+.stage-prompt::after{content:"";display:block;position:absolute;top:22px;left:45px;width:43px;height:24px;border-bottom:1.5px solid var(--blue);border-right:1.5px solid var(--blue);border-radius:0 0 30px 0;transform:rotate(15deg)}
+.game-hint{font-size:14px;text-align:left;margin:4px 0 18px;min-height:22px}
+.game-footer{border-top:1px solid var(--line);padding-top:10px;font-size:12px}.text-button{font-size:14px}
+.demo-footer{margin-top:80px;font-size:14px;border-color:var(--line);padding-bottom:32px}
+@media(min-width:761px) and (max-width:960px){.hobbies{gap:50px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.record-hit{width:206px;height:206px;left:calc(50% - 36px)}.sleeve{width:190px;height:190px;left:calc(50% - 180px)}.record-scene{height:245px}}
+@media(max-width:760px){
+  .sky{height:135px}.navigation{padding:24px;gap:22px}.demo-tag{display:none}
+  main{padding-top:30px;max-width:528px}.intro{margin-bottom:42px}h1{font-size:32px;margin-bottom:14px}.intro-copy{font-size:16px;line-height:1.85}
+  .hobbies{display:block;max-width:none}.section-heading{margin-bottom:35px}
+  .record-scene{height:235px;margin-bottom:16px}.record-hit{width:204px;height:204px;left:calc(50% - 44px);top:9px}.sleeve{width:184px;height:184px;left:calc(50% - 165px);top:19px}
+  .record-caption{right:3px;top:-30px;font-size:21px}.hand-arrow{right:9px;top:-3px;width:34px;height:30px}
+  .song-information h3{font-size:23px}.song-information p{font-size:14px}.transport{margin-left:17px;gap:11px}.volume-control{width:72px}
+  .ping-section{padding-top:56px;margin-top:0}.ping-section .section-heading{margin-bottom:16px}.ping-stage{max-width:350px;margin:auto}.ping-caption{max-width:350px;margin-left:auto;margin-right:auto}
+  .demo-footer{margin-top:56px}
+}
+@media(max-width:380px){main{padding-inline:20px}.navigation{padding-inline:20px}.record-hit{width:190px;height:190px;left:calc(50% - 43px)}.sleeve{width:174px;height:174px;left:calc(50% - 150px)}.record-scene{height:220px}.record-caption{right:0}.transport{gap:8px;margin-left:9px}.music-credit{font-size:11px}.music-credit a{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.record-hit,.sleeve{translate:none!important;transition:none!important}.record-scene:has(.record-hit:hover) .sleeve{transform:rotate(-5deg)}}
+/* About Josh: plain cloud surfaces and a four-pixel physical key travel. */
+.record-scene::before{content:"";position:absolute;inset:58px -16px 9px;background:hsl(202deg 68% 92%);border-radius:16px;z-index:-1}
+[data-theme=dark] .record-scene::before{background:#1b2532}
+.play-button{border-radius:6px;background:#cdd9e4;color:#243a59;border-bottom:3px solid #acbfd2;box-shadow:0 3px 0 #526b7a;transform:translateY(-4px);transition:transform 200ms,box-shadow 200ms}
+.play-button:hover{background:#dbe6ef;box-shadow:0 3px 0 #526b7a}
+.play-button:active{transform:translateY(-1px);box-shadow:0 0 0 #526b7a;transition-duration:0ms}
+.is-playing .play-button{color:var(--blue)}
+[data-theme=dark] .play-button{background:#53657d;color:#f5f5fc;border-bottom-color:#37475e;box-shadow:0 3px 0 #101a28}
+.ping-stage::before{content:"";position:absolute;inset:59px 0 10px;background:hsl(202deg 68% 92%);border-radius:16px;z-index:-1}
+[data-theme=dark] .ping-stage::before{background:#1b2532}
+@media(max-width:760px){.record-scene::before{inset:45px -8px 0}}

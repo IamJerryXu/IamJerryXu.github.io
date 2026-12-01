@@ -39,7 +39,7 @@ def render_blog(root, tr, theme_init, theme_button):
     def navigation(prefix):
         categories=f'<a href="/blog/">{tr("All articles","全部文章")}</a><a href="/daily/">{tr("Daily Papers","每日论文")}</a><a href="/blog/#research">{tr("Research notes","研究笔记")}</a><a href="/blog/#project-notes">{tr("Project notes","项目笔记")}</a>'
         projects='<a href="https://github.com/IamJerryXu/AstraDraw" target="_blank" rel="noopener noreferrer">AstraDraw ↗</a><a href="https://inkmind-ai.com/" target="_blank" rel="noopener noreferrer">InkMind ↗</a>'
-        goodies=f'<a href="/blog/#rainbow" data-open-rainbow>{tr("Interactive rainbow","互动彩虹")}</a><a href="/blog/feed.xml">{tr("RSS feed","RSS 订阅")}</a>'
+        goodies=f'<a href="/demos/off-duty/">{tr("Music & table tennis","音乐与乒乓球")}</a><a href="/blog/#rainbow" data-open-rainbow>{tr("Interactive rainbow","互动彩虹")}</a><a href="/blog/feed.xml">{tr("RSS feed","RSS 订阅")}</a>'
         about=f'<p>{tr("I’m Yongxue, an undergraduate at Sun Yat-sen University working on video generation and world models.","我是永雪，中山大学本科生，研究视频生成与世界模型。")}</p><a href="mailto:jiangjiangcheng753@gmail.com">{tr("Say hello","联系我")} ↗</a>'
         return ''.join(f'<div class="nav-disclosure"><button class="nav-trigger" type="button" data-nav-key="{key}" aria-expanded="false" aria-controls="{prefix}-nav-panel-{key}">{tr(en,zh)}</button><div class="nav-panel" id="{prefix}-nav-panel-{key}" hidden>{content}</div></div>' for key,en,zh,content in [('categories','Categories','分类',categories),('projects','Projects','项目',projects),('goodies','Goodies','小玩意',goodies),('about','About','关于',about)])
     homepage_link=f'<a class="nav-homepage" href="/">{tr("Homepage","学术主页")}</a>'
