@@ -381,6 +381,26 @@
           "bytes": 153004
         }
       ]
+    },
+    "portrait-night-city-natural-v7.png": {
+      "source": "portrait-night-city-natural-v7.png",
+      "originalBytes": 8449616,
+      "originalWidth": 1916,
+      "originalHeight": 2617,
+      "variants": [
+        {
+          "src": "previews/portrait-night-city-natural-v7-480.webp",
+          "width": 480,
+          "height": 656,
+          "bytes": 58046
+        },
+        {
+          "src": "previews/portrait-night-city-natural-v7-960.webp",
+          "width": 960,
+          "height": 1311,
+          "bytes": 199302
+        }
+      ]
     }
   }
 }
