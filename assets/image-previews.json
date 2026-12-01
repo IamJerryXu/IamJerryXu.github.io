@@ -401,6 +401,26 @@
           "bytes": 199302
         }
       ]
+    },
+    "portrait-natural-cutout-v9.png": {
+      "source": "portrait-natural-cutout-v9.png",
+      "originalBytes": 6901974,
+      "originalWidth": 2400,
+      "originalHeight": 3278,
+      "variants": [
+        {
+          "src": "previews/portrait-natural-cutout-v9-480.webp",
+          "width": 480,
+          "height": 656,
+          "bytes": 47204
+        },
+        {
+          "src": "previews/portrait-natural-cutout-v9-960.webp",
+          "width": 960,
+          "height": 1311,
+          "bytes": 149852
+        }
+      ]
     }
   }
 }
