@@ -95,3 +95,5 @@ SHA-256 values were reverified against the provenance above.
 2026-11-25 refresh: both official-source SHA-256 values verified; rebuilt HTML and both genuine weight-400 subsets, then rebuilt HTML again. Both cmaps cover all 1318 archive Han characters, including 7 newly introduced. Serif: 241,644 bytes; Sans: 189,584 bytes; 1364 codepoints each. This is static coverage, not a per-glyph browser check.
 
 2026-11-26 refresh: both official-source SHA-256 values verified; generated the archive, rebuilt both genuine weight-400 subsets, and rebuilt HTML with updated asset hashes. Both cmaps cover all 1328 Han characters in the archive, including 10 newly introduced. Serif: 243,212 bytes; Sans: 190,700 bytes; 1376 codepoints each. Per-glyph browser inspection is not claimed.
+
+2026-12-01 refresh: verified both official-source SHA-256 values and rebuilt both weight-400 subsets from the new archive. Both cmaps cover all 1333 Han codepoints in the archive, including 702 used in the new entry. Serif: 244,008 bytes; Sans: 191,372 bytes; 1381 codepoints each. Glyph coverage was validated statically; per-glyph browser inspection is not claimed.
