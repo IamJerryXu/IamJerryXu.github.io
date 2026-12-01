@@ -113,7 +113,7 @@
   html[data-theme="dark"] .author__avatar .portrait-frame {
     background: var(--home-note);
     border-color: var(--home-outline);
-    box-shadow: 0 0 0 5px color-mix(in srgb, var(--home-note) 65%, transparent);
+    box-shadow: none;
   }
   .sidebar .contact-icon { color: var(--home-link); }
   .sidebar .author__urls a:hover,
