@@ -1,0 +1,5 @@
+html.hobby-embedded,html.hobby-embedded body{background:var(--bg)}
+.hobby-embedded .sky,.hobby-embedded .intro,.hobby-embedded .demo-footer{display:none}
+.hobby-embedded main{max-width:none;margin:0;padding:0 0 16px}
+.hobby-embedded .hobbies{margin:0}
+.hobby-redirect body{visibility:hidden}

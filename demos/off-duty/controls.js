@@ -79,5 +79,8 @@
     range.addEventListener('change',()=>{if(!dragging){lastTick=-1;host.classList.remove('is-active');}});
   });
   audio.addEventListener('timeupdate',()=>{if($('progress')===document.activeElement&&!$('progress').dataset.dragging)updateBubble($('progress'));});
+  const railResize = new ResizeObserver(() => { updateBubble($('progress')); updateBubble($('volume')); });
+  railResize.observe($('progress'));
+  railResize.observe($('volume'));
   volumeState();
 })();

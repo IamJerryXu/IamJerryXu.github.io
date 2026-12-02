@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8"><script src="embed.js?v=ad0dae9093cb"></script><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex, follow"><title>Off the clock · Yongxue Xu</title>
   <link rel="stylesheet" href="demo.css">
   <link rel="stylesheet" href="../../blog/identity.css">
-  <link rel="stylesheet" href="editorial.css">
-  <link rel="stylesheet" href="controls.css">
-  <link rel="stylesheet" href="table-tennis.css">
+  <link rel="stylesheet" href="editorial.css?v=fb62d1191303">
+  <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
+  <link rel="stylesheet" href="table-tennis.css?v=846028a619a8"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
   <script src="../../blog/tools.js" data-sound-scope="homepage" defer></script>
   <script src="demo.js" defer></script>
-  <script src="controls.js" defer></script>
+  <script src="controls.js?v=65f85cd479d2" defer></script>
   <script src="table-tennis-engine.js" defer></script>
-  <script src="table-tennis.js" defer></script>
+  <script src="table-tennis.js?v=4f32cef950b8" defer></script>
 </head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -45,38 +45,18 @@
     <p class="intro-copy">Music and table tennis, mostly.<br>Here’s “Regular Friends” by David Tao.</p>
   </div>
   <div class="hobbies">
-    <section class="music-section" aria-labelledby="music-heading">
-      <div class="section-heading"><h2 id="music-heading">On repeat</h2></div>
-      <div class="turntable" id="turntable">
-        <span id="playing-label" class="sr-only" aria-live="polite">Pause</span>
-        <div class="record-scene">
-          <button class="record-hit" id="record-toggle" aria-label="Play song preview" aria-pressed="false">
-            <span class="record-shadow"></span>
-            <span class="vinyl" aria-hidden="true"><span class="record-label"><img id="record-art" alt=""><span class="spindle"></span></span></span>
-          </button>
-          <div class="sleeve"><img id="cover" alt=""><span class="sleeve-edge"></span></div>
-          <span class="record-caption" aria-hidden="true">Click to play</span>
-          <svg class="hand-arrow" viewBox="0 0 80 55" aria-hidden="true"><path d="M8 9c12 32 44 30 62 7m-13 4 13-4-2 14"/></svg>
-        </div>
-        <div class="song-information"><div><h3 id="song-title">Regular Friends</h3><p id="song-artist">David Tao <span>·</span> I’m O.K.</p></div><span class="preview-badge">Chorus preview</span></div>
-        <div class="seek"><label class="sr-only" for="progress">Playback position</label><output class="range-bubble" id="seek-bubble" for="progress" aria-hidden="true">0:00</output><input id="progress" type="range" min="0" max="30" step=".1" value="0"><div class="timestamps"><span id="elapsed">0:00</span><span id="duration">0:30</span></div></div>
-        <div class="player-controls">
-          <button class="key-button icon-button" id="playlist-toggle" aria-label="Show playlist" aria-expanded="false" aria-controls="playlist-panel"><span class="key-face"><svg><use href="#list"/></svg></span></button>
-          <div class="transport"><button class="key-button icon-button" id="previous" aria-label="Previous track"><span class="key-face"><svg class="previous-icon"><use href="#next"/></svg></span></button><button id="play-toggle" class="key-button play-button" aria-label="Play preview"><span class="key-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-half" d="M8 5L13 8.5L13 15.5L8 19Z"/><path class="play-half" d="M13 8.5L18 12L18 12L13 15.5Z"/></svg></span></button><button class="key-button icon-button" id="next-track" aria-label="Next track"><span class="key-face"><svg><use href="#next"/></svg></span></button></div>
-          <div class="volume-control"><button class="volume-button" id="volume-toggle" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/><path class="volume-wave wave-inner" d="M15 8c3 2 3 6 0 8"/><path class="volume-wave wave-outer" d="M18 5c5 4 5 10 0 14"/><path class="volume-cross" d="m16 9 5 6m0-6-5 6"/></svg></button><label class="sr-only" for="volume">Music volume</label><span class="volume-rail"><output class="range-bubble" id="volume-bubble" for="volume" aria-hidden="true">65%</output><input id="volume" type="range" min="0" max="1" step=".05" value=".65"></span></div>
-        </div>
-        <div class="playlist-panel" id="playlist-panel" inert><div><div class="playlist" id="playlist"></div></div></div>
-        <p id="audio-status" role="status" class="audio-status"></p>
-      </div>
-      <div class="music-credit"><span>Previews by Apple Music</span><a id="full-track" target="_blank" rel="noopener noreferrer">Listen to the full song</a></div>
-    </section>
     <section class="ping-section" aria-labelledby="ping-heading">
+      <div class="game-heading">
       <div class="section-heading"><h2 id="ping-heading">Fancy a game?</h2></div>
       <p class="ping-intro">Your mouse is your paddle. Move it to meet the ball.</p>
+      </div>
+      <div class="match-toolbar">
       <div class="opponent-picker" role="group" aria-label="Choose your opponent">
         <button type="button" data-opponent="malong" aria-pressed="false"><strong>Ma Long</strong><span>All-round · Expert</span></button>
         <button type="button" data-opponent="wang" aria-pressed="true"><strong>Wang Chuqin</strong><span>Power · High risk</span></button>
         <button type="button" data-opponent="xuxin" aria-pressed="false"><strong>Xu Xin</strong><span>Spin specialist</span></button>
+      </div>
+      <div class="game-footer"><span>Arrow keys work too</span><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
       </div>
       <div class="match-score" aria-label="Match score">
         <span class="score-side score-side--you">You <b id="player-score">0</b></span>
@@ -111,7 +91,34 @@
       <div class="shot-feedback"><span>Last shot <strong id="shot-label">Ready when you are</strong></span><span class="shot-strength" id="shot-strength" aria-hidden="true"><i></i></span></div>
       <p class="spin-description">Click to toss, then move to swing. Brush up, down or sideways for spin. A faster forward stroke (up the screen) adds pace.</p>
       <p class="game-hint" id="game-hint" role="status">Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.</p>
-      <div class="game-footer"><span>Arrow keys work too</span><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
+
+    </section>
+    <section class="music-section" aria-labelledby="music-heading">
+      <div class="section-heading"><h2 id="music-heading">On repeat</h2></div>
+      <div class="turntable" id="turntable">
+        <span id="playing-label" class="sr-only" aria-live="polite">Pause</span>
+        <div class="record-scene">
+          <button class="record-hit" id="record-toggle" aria-label="Play song preview" aria-pressed="false">
+            <span class="record-shadow"></span>
+            <span class="vinyl" aria-hidden="true"><span class="record-label"><img id="record-art" alt=""><span class="spindle"></span></span></span>
+          </button>
+          <div class="sleeve"><img id="cover" alt=""><span class="sleeve-edge"></span></div>
+          <span class="record-caption" aria-hidden="true">Click to play</span>
+          <svg class="hand-arrow" viewBox="0 0 80 55" aria-hidden="true"><path d="M8 9c12 32 44 30 62 7m-13 4 13-4-2 14"/></svg>
+        </div>
+        <div class="music-player-body">
+        <div class="song-information"><div><h3 id="song-title">Regular Friends</h3><p id="song-artist">David Tao <span>·</span> I’m O.K.</p></div><span class="preview-badge">Chorus preview</span></div>
+        <div class="seek"><label class="sr-only" for="progress">Playback position</label><output class="range-bubble" id="seek-bubble" for="progress" aria-hidden="true">0:00</output><input id="progress" type="range" min="0" max="30" step=".1" value="0"><div class="timestamps"><span id="elapsed">0:00</span><span id="duration">0:30</span></div></div>
+        <div class="player-controls">
+          <button class="key-button icon-button" id="playlist-toggle" aria-label="Show playlist" aria-expanded="false" aria-controls="playlist-panel"><span class="key-face"><svg><use href="#list"/></svg></span></button>
+          <div class="transport"><button class="key-button icon-button" id="previous" aria-label="Previous track"><span class="key-face"><svg class="previous-icon"><use href="#next"/></svg></span></button><button id="play-toggle" class="key-button play-button" aria-label="Play preview"><span class="key-face"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-half" d="M8 5L13 8.5L13 15.5L8 19Z"/><path class="play-half" d="M13 8.5L18 12L18 12L13 15.5Z"/></svg></span></button><button class="key-button icon-button" id="next-track" aria-label="Next track"><span class="key-face"><svg><use href="#next"/></svg></span></button></div>
+          <div class="volume-control"><button class="volume-button" id="volume-toggle" aria-label="Mute music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 6 8H3v8h3l5 4z"/><path class="volume-wave wave-inner" d="M15 8c3 2 3 6 0 8"/><path class="volume-wave wave-outer" d="M18 5c5 4 5 10 0 14"/><path class="volume-cross" d="m16 9 5 6m0-6-5 6"/></svg></button><label class="sr-only" for="volume">Music volume</label><span class="volume-rail"><output class="range-bubble" id="volume-bubble" for="volume" aria-hidden="true">65%</output><input id="volume" type="range" min="0" max="1" step=".05" value=".65"></span></div>
+        </div>
+        <div class="playlist-panel" id="playlist-panel" inert><div><div class="playlist" id="playlist"></div></div></div>
+        <p id="audio-status" role="status" class="audio-status"></p>
+        </div>
+      </div>
+      <div class="music-credit"><span>Previews by Apple Music</span><a id="full-track" target="_blank" rel="noopener noreferrer">Listen to the full song</a></div>
     </section>
   </div>
   <div class="demo-footer"><span>Yongxue Xu</span><a href="../../blog/">Playground</a></div>

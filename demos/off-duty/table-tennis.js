@@ -130,8 +130,10 @@
     if(!['playing','tossing'].includes(game.phase)){game.toss();last=0;reflectState();draw();schedule();}
   }
   function point(event){
-    const rect=stage.getBoundingClientRect();
-    return{x:(event.clientX-rect.left)*400/rect.width,y:(event.clientY-rect.top)*360/rect.height};
+    // The wide desktop court preserves the SVG ratio, leaving horizontal space.
+    // Use its actual screen transform so paddle travel stays aligned at every size.
+    const scene=$('rally-scene'),matrix=scene.getScreenCTM();
+    return new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
   }
   function anchor(event){
     const p=point(event);pointer={id:event.pointerId,y:p.y,z:game.playerZ};

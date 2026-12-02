@@ -1,8 +1,8 @@
 # Off the clock — interest section demo
 
-Local preview: http://127.0.0.1:18743/demos/off-duty/
+Local preview: http://127.0.0.1:18743/blog/#off-duty
 
-Published page: https://jerrysnow.me/demos/off-duty/
+Published section: https://jerrysnow.me/blog/#off-duty
 
 Linked from Playground → Goodies → Music & table tennis. Homepage markup and avatar remain unchanged.
 
@@ -77,3 +77,10 @@ Final verification: 1280/390px actual hover movement, click toss, idle toss miss
 Original studio recordings are retained. Regular Friends and I Love You now use the public Apple Music embed's official 90-second preview assets, discovered from the normal public catalog response (not by modifying or guessing media URLs). They begin at 42s and 24s within those preview clips respectively; Small Town Girl begins at 5.4s within its existing 30-second preview. Cue points were checked against local analysis of the public preview audio. Only original remote streaming URLs are shipped; no downloaded audio or transcript is stored in this demo.
 
 Metadata loading applies each cue before playback. Pause/resume retains the current position; manually seeking backward remains possible; replay after the end returns to the chorus cue. The badge says Chorus preview, and progress/accessible duration follows each actual asset. Browser checks confirm real official-stream playback, initial silence, cue positions, pause/resume, manual rewind, replay and track switching.
+
+## Playground integration (2026-12-02)
+Music and table tennis now expand inside the Playground page. The old demo URL redirects to this section; `?standalone=1` is retained for development. `embed.js` removes the duplicate header in the embedded view, follows the parent theme, reports content height and pauses music/game when collapsed. The frame loads only when opened.
+
+The court appears first at full content width, with a 600px desktop height limit and intact SVG proportions. Pointer coordinates use the SVG screen transform so the wider stage does not displace the paddle. The compact player follows below. Slider hints recompute on resize and remain within the rails.
+
+Verified locally at 1440/1280/390/360px: inline navigation and legacy redirect, no horizontal overflow, dark/light theme, pointer movement, keyboard toss, real song preview playback, collapse/escape pause, playlist expansion and frame height. Existing spin, serve, pace, scoring and opponent tests pass.
