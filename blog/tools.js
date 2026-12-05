@@ -125,6 +125,7 @@
   function suspendSounds() {
     soundRevision++;
     stopSound();
+    window.TableTennisAudio?.stop();
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) suspendSounds();
@@ -140,19 +141,38 @@
     soundEnabled = storedSoundEnabled(event.newValue);
     soundRevision++;
     stopSound();
+    window.TableTennisAudio?.stop();
     updateSoundLabel();
   });
   soundButton?.addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     soundRevision++;
     stopSound();
+    window.TableTennisAudio?.stop();
     try { localStorage.setItem(soundStorageKey, String(soundEnabled)); } catch {}
     updateSoundLabel();
     preloadSounds();
+    if (soundEnabled) window.TableTennisAudio?.prepare(window.Howler?.ctx);
     playSound(soundEnabled ? 'enable' : 'disable', {force: true, group: 'preference'});
   });
   updateSoundLabel();
   preloadSounds();
+  let gameSoundRevision = 0;
+  document.addEventListener('blog:game-sound', async event => {
+    const detail = event.detail || {};
+    if (detail.kind === 'stop') { gameSoundRevision++; window.TableTennisAudio?.stop(); return; }
+    if (!soundEnabled || document.hidden) return;
+    const context = window.Howler?.ctx, revision = soundRevision, gameRevision = gameSoundRevision, started = performance.now();
+    if (!context || context.state === 'closed') return;
+    window.TableTennisAudio?.prepare(context);
+    if (context.state !== 'running') {
+      if (!navigator.userActivation?.isActive) return;
+      try { await context.resume(); } catch { return; }
+    }
+    if (detail.kind === 'unlock') return;
+    if (!soundEnabled || document.hidden || revision !== soundRevision || gameRevision !== gameSoundRevision || performance.now() - started > 150) return;
+    window.TableTennisAudio?.play(context, detail);
+  });
   if (homepageSounds) {
     new MutationObserver(updateSoundLabel).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     document.addEventListener('site:interaction-sound', event => {
@@ -168,15 +188,6 @@
     }, true);
     return;
   }
-  // The embedded table-tennis court shares this document's preference and audio
-  // context, so enabling sound above the iframe also unlocks its game feedback.
-  document.addEventListener('blog:game-sound', event => {
-    const {kind, rate} = event.detail || {};
-    if (kind === 'stop') stopSound('table-tennis');
-    else if (['greet', 'chew', 'on', 'off', 'rising'].includes(kind)) {
-      playSound(kind, {group: 'table-tennis', rate});
-    }
-  });
   // The article counter shares the existing sound preference and playback lifecycle.
   document.addEventListener('blog:counter-sound', event => {
     const kind = event.detail?.kind;

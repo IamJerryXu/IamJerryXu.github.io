@@ -292,8 +292,8 @@
         if (Math.abs(x)>HALF_WIDTH || y<0 || y>2.74) {
           this.award(shot.bounceCount >= shot.expected.length ? shot.side : other(shot.side), 'out'); return;
         }
-        const side=y<NET_Y?'opponent':'player';
-        if (shot.bounceCount >= shot.expected.length) {this.emit('bounce',side,{x,y,z:0});this.award(shot.side,'double-bounce');return;}
+        const side=y<NET_Y?'opponent':'player', impactSpeed=Math.abs(b.vz);
+        if (shot.bounceCount >= shot.expected.length) {this.emit('bounce',side,{x,y,z:0,speed:impactSpeed});this.award(shot.side,'double-bounce');return;}
         if (side!==shot.expected[shot.bounceCount]) {this.award(other(shot.side),'wrong-half');return;}
         shot.bounceCount++; b.vz=Math.abs(b.vz)*RESTITUTION;
         b.vy*=1+b.spinTop*.18;
@@ -302,7 +302,7 @@
         b.vx+=b.spinSide*.22;
         b.vz*=1-.12*Math.max(0,b.spinTop)+.04*Math.max(0,-b.spinTop);
         b.spinTop*=.7;b.spinSide*=.8;
-        this.emit('bounce',side,{x,y,z:0,serve:shot.serve});
+        this.emit('bounce',side,{x,y,z:0,serve:shot.serve,speed:impactSpeed});
       }
       const near = shot.receiver==='player';
       if(near&&this.assisted&&b.vy>0&&shot.bounceCount===shot.expected.length&&b.y>=2.4&&prev.y<=3.1){

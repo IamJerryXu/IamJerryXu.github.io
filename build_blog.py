@@ -159,7 +159,7 @@ def render_blog(root, tr, theme_init, theme_button):
 <p>{tr('Source and setup instructions:','来源与使用说明：')} <a href="{note['source_url']}" target="_blank" rel="noopener noreferrer">AstraDraw README</a>. {tr('Example file:','示例文件：')} <a href="https://github.com/IamJerryXu/AstraDraw/blob/main/output/paper-method/method.pptx">{tr('Editable PowerPoint','可编辑 PowerPoint')}</a>.</p>
 '''
 
-    (root/'blog/index.html').write_text(page('Blog','Notes on research, making things, and following curiosity.',index,'blog/',True,extra_head=f'<link rel="stylesheet" href="{asset("blog/off-duty.css")}"><script src="{asset("blog/off-duty.js")}" defer></script>'))
+    (root/'blog/index.html').write_text(page('Blog','Notes on research, making things, and following curiosity.',index,'blog/',True,extra_head=f'<script src="{asset("blog/table-tennis-audio.js")}" defer></script><link rel="stylesheet" href="{asset("blog/off-duty.css")}"><script src="{asset("blog/off-duty.js")}" defer></script>'))
     render_article(note, article_content, sections)
     for post in research_posts:
         article_sections = [(section['id'],section['title_en'],section['title_zh']) for section in post['sections']]

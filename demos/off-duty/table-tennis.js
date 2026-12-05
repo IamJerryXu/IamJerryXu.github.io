@@ -4,9 +4,9 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   // Embedded games use the surrounding Blog's already-unlocked audio context.
   // A second iframe context can stay suspended after the parent sound switch is used.
-  let soundDocument=document, soundEvent='site:interaction-sound';
-  try { if(window!==window.parent&&parent.location.origin===location.origin){soundDocument=parent.document;soundEvent='blog:game-sound';} } catch {}
-  const sound=(kind,rate=1)=>soundDocument.dispatchEvent(new CustomEvent(soundEvent,{detail:{kind,rate,group:'table-tennis'}}));
+  let soundDocument=document;
+  try { if(window!==window.parent&&parent.location.origin===location.origin){soundDocument=parent.document;} } catch {}
+  const sound=(kind,contact={})=>soundDocument.dispatchEvent(new CustomEvent('blog:game-sound',{detail:{kind,side:contact.side,x:contact.x,speed:contact.speed,brush:Math.min(1,Math.hypot(contact.brushTop??(contact.motionZ||0)/2.1,contact.brushSide??(contact.motionX||0)/3.2))}}));
   const gameSound=$('game-sound-toggle'), sharedSound=soundDocument.querySelector('#sound-toggle');
   function reflectGameSound(){
     const enabled=sharedSound?.getAttribute('aria-pressed')==='true';
@@ -17,6 +17,8 @@
   gameSound.addEventListener('click',()=>{sharedSound?.click();reflectGameSound();});
   if(sharedSound)new MutationObserver(reflectGameSound).observe(sharedSound,{attributes:true,attributeFilter:['aria-pressed']});
   reflectGameSound();
+  stage.addEventListener('pointerdown',()=>sound('unlock'));
+  stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
   let frame=0,last=0,paused=false;
   let farStroke=0,farDive=0,farDiveSign=1;
   const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin'};
@@ -45,14 +47,14 @@
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       spark={...project(event.x,event.y,event.z),life:1};
       $('rally-status').textContent=`${game.hits} ${game.hits===1?'shot':'shots'} · ${event.side==='player'?shotName(event):'Opponent · '+(farDive?'Dive smash · ':'')+shotName(event)}`;
-      sound('greet',event.side==='player'?1.12:.94);
+      sound('paddle',event);
     }
-    if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('chew',1.2);}
-    if(event.type==='net'){sound('off');}
+    if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('table',event);}
+    if(event.type==='net'){sound('net',event);}
     if(event.type==='toss'){
       trail.length=0;paused=false;clearShot();
       $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':'Your opponent is tossing. Get ready.';
-      $('rally-status').textContent=event.side==='player'?'Swing to serve':'Opponent getting ready';sound('on');
+      $('rally-status').textContent=event.side==='player'?'Swing to serve':'Opponent getting ready';
     }
     if(event.type==='toss-miss'){
       $('game-hint').textContent='Missed that toss. Click to try again.';
@@ -64,14 +66,14 @@
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       $('game-hint').textContent=event.side==='player'?'Serve’s away. Get ready for the return.':'Opponent’s serve. Let it bounce on your side, then return it.';
-      $('rally-status').textContent=event.side==='player'?'Your serve':'Opponent’s serve';sound('on');
+      $('rally-status').textContent=event.side==='player'?'Your serve':'Opponent’s serve';sound('paddle',event);
     }
     if(event.type==='point'){
       const who=event.side==='player'?'Your point':'Opponent’s point';
       $('game-hint').textContent=`${who} · ${reasons[event.reason]||'Point over'}. ${event.finished?(event.side==='player'?'You win the match!':'Your opponent wins the match.'):'Click to toss for the next point.'}`;
       $('stage-prompt').textContent=event.finished?(event.side==='player'?'You win! Play again?':'Another game?'):'Click for the next point';
       if(!reduce.matches){const score=$(event.side==='player'?'player-score':'opponent-score');score.getAnimations().forEach(a=>a.cancel());score.animate([{transform:'scale(1)'},{transform:'scale(1.24)',offset:.35},{transform:'scale(1)'}],{duration:300});}
-      sound(event.side==='player'?'rising':'off');settleUntil=performance.now()+400;
+      settleUntil=performance.now()+400;
     }
     reflectState();
   }});
@@ -195,6 +197,7 @@
     else schedule();reflectState();
   });
   function resetMatch(){
+    sound('stop');
     paused=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
     clearShot();
     farDive=0;

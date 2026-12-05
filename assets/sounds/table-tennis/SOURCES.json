@@ -1,0 +1,28 @@
+[
+  {
+    "file": "paddle.wav",
+    "source": "https://freesound.org/people/el_boss/sounds/628635/",
+    "author": "el_boss",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "cropStartSeconds": 0.6639455782312925,
+    "cropEndSeconds": 0.8489455782312925,
+    "sampleRate": 44100,
+    "duration": 0.18498866213151927,
+    "peak": 0.719970703125,
+    "processing": "mono; tiny DC correction; linear peak normalization to 0.72; 0.4ms attack and 35ms tail fade; no compressor"
+  },
+  {
+    "file": "table.wav",
+    "source": "https://opengameart.org/content/ping-pong-sounds",
+    "author": "Aj_",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "cropStartSeconds": 0.0,
+    "cropEndSeconds": 0.19,
+    "sampleRate": 8000,
+    "duration": 0.19,
+    "peak": 0.719970703125,
+    "processing": "mono; tiny DC correction; linear peak normalization to 0.72; 0.4ms attack and 35ms tail fade; no compressor"
+  }
+]
