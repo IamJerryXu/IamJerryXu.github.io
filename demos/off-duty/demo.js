@@ -221,8 +221,6 @@
     $('music-source-credit').textContent = audio.mode === 'full' ? 'Official videos on YouTube' : 'Previews by Apple Music';
     selectTrack(selected);
   });
-  $('turntable').classList.add('full-mode');
-  $('volume-toggle').disabled = true; $('volume').disabled = true;
   selectTrack(tracks.findIndex(track => track.id === '905206479'));
 
   window.addEventListener('pagehide', () => {

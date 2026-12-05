@@ -22,7 +22,7 @@ function fixture() {
 }
 (async () => {
   {
-    const f = fixture(); f.audio.select(tracks[1]);
+    const f = fixture(); assert.equal(f.audio.mode, 'preview'); assert.equal(f.audio.paused, true); f.audio.setMode('full'); f.audio.select(tracks[1]);
     assert.equal(f.audio.mode, 'full'); assert.equal(f.opened.length, 0, 'entry and selection must remain silent');
     assert.equal(f.audio.paused, true); assert.ok(Number.isNaN(f.audio.duration)); assert.equal(f.audio.currentTime, 0);
     let detail; f.audio.addEventListener('externalopen', event => detail = event.detail);
@@ -36,7 +36,7 @@ function fixture() {
     assert.equal(f.audio.paused, true, 'separate tab playback cannot be reported as locally playing');
   }
   {
-    const f = fixture(); f.nodes['auto-next'].checked = false; f.audio.select(tracks[2]); await f.audio.play();
+    const f = fixture(); f.audio.setMode('full'); f.nodes['auto-next'].checked = false; f.audio.select(tracks[2]); await f.audio.play();
     assert.equal(f.opened[0][0], tracks[2].fullSongUrl, 'auto-next off opens the individual official song');
     f.nodes['auto-next'].checked = true;
     assert.equal(new URL(f.audio.fullSongUrl).searchParams.get('video_ids'), 'c,a,b', 'URL reflects checkbox immediately');
@@ -49,7 +49,7 @@ function fixture() {
     assert.equal(f.opened.length, 0); f.audio.currentTime = 12; assert.equal(f.audio.currentTime, 12);
     f.audio.pause(); assert.equal(f.native.paused, true);
     await f.audio.play(); f.audio.setMode('full'); f.audio.select(tracks[0]);
-    assert.equal(f.native.paused, true); assert.equal(f.native.src, undefined); assert.equal(modes, 2);
+    assert.equal(f.native.paused, true); assert.equal(f.native.src, undefined); assert.equal(modes, 1);
     f.native.dispatchEvent(new Event('playing')); assert.equal(playing, 2, 'late native playback events ignored in full mode');
     f.audio.setMode('other'); assert.equal(f.audio.mode, 'full');
   }

@@ -4,7 +4,7 @@
   class Playback extends EventTarget {
     constructor() {
       super();
-      this.mode = 'full'; this.track = null;
+      this.mode = 'preview'; this.track = null;
       for (const type of ['playing', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'canplay', 'error', 'volumechange']) {
         native.addEventListener(type, () => { if (this.mode === 'preview') this.emit(type); });
       }

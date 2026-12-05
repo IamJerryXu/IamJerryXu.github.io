@@ -7,7 +7,7 @@ Published section: https://jerrysnow.me/blog/#off-duty
 Linked from Playground → Goodies → Music & table tennis. Homepage markup and avatar remain unchanged.
 
 ## Behavior
-- Nine songs: David Tao’s 普通朋友、爱很简单、小镇姑娘、就是爱你、二十二、天天、寂寞的季节、蝴蝶 and Bruno Mars’s Talking to the Moon. Default Full songs mode opens official YouTube videos in a new tab; optional Previews mode streams Apple’s official preview URLs. No full-song media is stored here.
+- Nine songs: David Tao’s 普通朋友、爱很简单、小镇姑娘、就是爱你、二十二、天天、寂寞的季节、蝴蝶 and Bruno Mars’s Talking to the Moon. Optional Full songs mode opens official YouTube videos in a new tab; default Previews mode streams Apple’s official preview URLs. No full-song media is stored here.
 - Music starts paused. Transport, seek after loading, volume, record click, playlist and official full-track links work. Loading/error/end states are visible.
 - Existing Blog sound preference and recordings are reused separately from music playback.
 - Over-net table-tennis match: legal serve bounces, paddle contact, table bounce, net/out/miss scoring, 11-point win-by-two. Mouse/touch/four arrow keys control the actual paddle trajectory; spin is sampled at contact, never selected from a mode button.
@@ -90,7 +90,7 @@ Verified locally at 1440/1280/390/360px: inline navigation and legacy redirect, 
 - Games finish at 11 or more points with a two-point lead. Service alternates every two points until 10–10, then every point.
 - Nine official full recordings, including Butterfly, are listed in tracks.js. YouTube embeds returned error 150 in browser verification, so Full songs explicitly opens the official platform instead of shipping an unavailable embedded player.
 - With Auto-next enabled, the full-song action opens YouTube's temporary nine-song playlist, rotated to begin with the selected song. With it disabled, it opens the selected official video. Once opened, YouTube controls playback. Platform/network availability and its own autoplay preference apply.
-- Optional Previews mode retains the native player, official Apple previews, the existing chorus cues, and automatic advance (including wraparound). Auto-next can be disabled; preference is saved locally.
+- Default Previews mode retains the native player, official Apple previews, the existing chorus cues, and automatic advance (including wraparound). Auto-next can be disabled; preference is saved locally.
 - Initial entry, mode changes and reopening the section remain paused. Collapsing stops the in-page preview; an independently opened YouTube tab has its own playback controls.
 
 Verified: 11-point/deuce/service and physics regressions; full-playlist URL rotation, single-song choice, preview transport and pause tests; browser preview auto-next/on-off, section collapse pause, new-tab full nine-song playlist, and light/dark controls. Embedded full-song failure 150 was reproduced in Chrome and removed from the shipped experience.
