@@ -73,14 +73,14 @@
   }
   document.addEventListener('pointerdown', event => {
     const button = event.target.closest('button');
-    if (event.button === 0 && button && !button.matches('#ping-stage,#sound-toggle,#theme-toggle,#playlist-toggle')) sound('down');
+    if (event.button === 0 && button && !button.matches('#ping-stage,#game-sound-toggle,#sound-toggle,#theme-toggle,#playlist-toggle')) sound('down');
   });
-  document.addEventListener('keydown',event=>{const button=event.target.closest('button');if(!event.repeat&&['Enter',' '].includes(event.key)&&button&&!button.matches('#ping-stage,#sound-toggle,#theme-toggle,#playlist-toggle'))sound('down');});
+  document.addEventListener('keydown',event=>{const button=event.target.closest('button');if(!event.repeat&&['Enter',' '].includes(event.key)&&button&&!button.matches('#ping-stage,#game-sound-toggle,#sound-toggle,#theme-toggle,#playlist-toggle'))sound('down');});
   window.addEventListener('pointercancel',()=>sound('stop'));
   window.addEventListener('blur',()=>sound('stop'));
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
-    if (button && !button.matches('#ping-stage,#sound-toggle,#theme-toggle,#playlist-toggle')) sound('on');
+    if (button && !button.matches('#ping-stage,#game-sound-toggle,#sound-toggle,#theme-toggle,#playlist-toggle')) sound('on');
   });
 
   $('theme-toggle').addEventListener('click', () => {
@@ -133,7 +133,7 @@
     $('song-artist').textContent = `${track.artist} · ${track.album}`;
     $('full-track').href = audio.mode === 'full' ? track.fullSongUrl : track.trackViewUrl;
     $('full-track').textContent = audio.mode === 'full' ? 'Open song on YouTube ↗' : 'Full song on Apple Music';
-    document.querySelector('.preview-badge').textContent = audio.mode === 'full' ? 'Full song ↗ YouTube' : 'Apple Music preview';
+    document.querySelector('.preview-badge').textContent = audio.mode === 'full' ? 'Full song ↗ YouTube' : '90-second preview · Apple Music';
     $('audio-status').textContent = '';
     $('progress').disabled = true;
     progress();

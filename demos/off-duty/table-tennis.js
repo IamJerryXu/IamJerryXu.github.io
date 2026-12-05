@@ -2,7 +2,21 @@
   'use strict';
   const $=id=>document.getElementById(id), stage=$('ping-stage');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  const sound=kind=>document.dispatchEvent(new CustomEvent('site:interaction-sound',{detail:{kind,group:'table-tennis'}}));
+  // Embedded games use the surrounding Blog's already-unlocked audio context.
+  // A second iframe context can stay suspended after the parent sound switch is used.
+  let soundDocument=document, soundEvent='site:interaction-sound';
+  try { if(window!==window.parent&&parent.location.origin===location.origin){soundDocument=parent.document;soundEvent='blog:game-sound';} } catch {}
+  const sound=(kind,rate=1)=>soundDocument.dispatchEvent(new CustomEvent(soundEvent,{detail:{kind,rate,group:'table-tennis'}}));
+  const gameSound=$('game-sound-toggle'), sharedSound=soundDocument.querySelector('#sound-toggle');
+  function reflectGameSound(){
+    const enabled=sharedSound?.getAttribute('aria-pressed')==='true';
+    gameSound.setAttribute('aria-pressed',String(enabled));
+    gameSound.setAttribute('aria-label',enabled?'Turn game sound off':'Turn game sound on');
+    gameSound.querySelector('span').textContent=enabled?'Sound on':'Sound off';
+  }
+  gameSound.addEventListener('click',()=>{sharedSound?.click();reflectGameSound();});
+  if(sharedSound)new MutationObserver(reflectGameSound).observe(sharedSound,{attributes:true,attributeFilter:['aria-pressed']});
+  reflectGameSound();
   let frame=0,last=0,paused=false;
   let farStroke=0,farDive=0,farDiveSign=1;
   const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin'};
@@ -31,9 +45,9 @@
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       spark={...project(event.x,event.y,event.z),life:1};
       $('rally-status').textContent=`${game.hits} ${game.hits===1?'shot':'shots'} · ${event.side==='player'?shotName(event):'Opponent · '+(farDive?'Dive smash · ':'')+shotName(event)}`;
-      sound(event.side==='player'?'greet':'chew');
+      sound('greet',event.side==='player'?1.12:.94);
     }
-    if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('chew');}
+    if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('chew',1.2);}
     if(event.type==='net'){sound('off');}
     if(event.type==='toss'){
       trail.length=0;paused=false;clearShot();
@@ -177,7 +191,7 @@
   $('pause-game').addEventListener('click',()=>{
     if(!['playing','tossing'].includes(game.phase))return;
     paused=!paused;last=0;
-    if(paused){cancelAnimationFrame(frame);frame=0;resetMotion();$('stage-prompt').textContent='Paused · Click to resume';}
+    if(paused){cancelAnimationFrame(frame);frame=0;resetMotion();sound('stop');$('stage-prompt').textContent='Paused · Click to resume';}
     else schedule();reflectState();
   });
   function resetMatch(){
@@ -192,7 +206,7 @@
     reflectOpponent();
     $('game-hint').textContent=`Opponent: ${opponentNames[game.opponentProfile]}. Click to toss and start a new match.`;
   }));
-  function suspend(){cancelAnimationFrame(frame);frame=0;last=0;resetMotion();}
+  function suspend(){cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(['playing','tossing'].includes(game.phase))schedule();});
   window.addEventListener('pagehide',suspend);
   window.addEventListener('pageshow',()=>{if(['playing','tossing'].includes(game.phase))schedule();});

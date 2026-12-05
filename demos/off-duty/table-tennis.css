@@ -29,3 +29,8 @@
 @media(prefers-reduced-motion:reduce){.opponent-picker button{transition:none}}
 
 @media(max-width:760px){.match-toolbar{gap:9px;flex-wrap:wrap}.opponent-picker{flex-basis:100%;max-width:none}.opponent-picker button{padding:7px 3px}.opponent-picker strong{font-size:13px}.opponent-picker span{font-size:9px}.match-toolbar .game-footer{width:100%;font-size:11px}.match-score{padding:9px 4px}.score-side{gap:7px;font-size:12px}.score-side b{font-size:26px}.shot-feedback{font-size:11px;gap:8px}.shot-feedback strong{margin-left:5px}.shot-strength{flex:none;width:45px}}
+
+.game-sound-toggle{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.game-sound-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.game-sound-toggle[aria-pressed=false] svg{opacity:.55}
+.game-sound-toggle[aria-pressed=true]{color:var(--blue)}

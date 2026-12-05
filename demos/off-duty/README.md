@@ -94,3 +94,10 @@ Verified locally at 1440/1280/390/360px: inline navigation and legacy redirect, 
 - Initial entry, mode changes and reopening the section remain paused. Collapsing stops the in-page preview; an independently opened YouTube tab has its own playback controls.
 
 Verified: 11-point/deuce/service and physics regressions; full-playlist URL rotation, single-song choice, preview transport and pause tests; browser preview auto-next/on-off, section collapse pause, new-tab full nine-song playlist, and light/dark controls. Embedded full-song failure 150 was reproduced in Chrome and removed from the shipped experience.
+
+
+## Extended previews (2026-12-06)
+All nine tracks now use official 90-second previews returned by Apple Music’s public web-embed catalog. Seven formerly short tracks were measured with ffprobe before replacement, including Butterfly and Talking to the Moon. Existing Regular Friends and I Love You chorus cues remain; other new long excerpts begin at zero. Small Town Girl’s old cue was specific to its 30-second asset and is reset for the new excerpt. Source pages and measured durations are recorded in tracks.js. No full music or authentication material is stored in the site.
+
+## Game sound control (2026-12-06)
+The embedded court now shares the parent Blog’s sound preference and unlocked audio context. A visible Sound on/off control beside the match controls mirrors the Blog sound switch; first visits stay muted. Paddle contact, table bounce, toss and points use the existing Blog recordings with distinct rates. Pausing and leaving stop the game’s sound group. Browser verification used actual Howler play events through a real game iframe: enabled play produced feedback; disabling via the court also disabled the parent and subsequent play remained silent.

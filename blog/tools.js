@@ -156,9 +156,9 @@
   if (homepageSounds) {
     new MutationObserver(updateSoundLabel).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     document.addEventListener('site:interaction-sound', event => {
-      const {kind, group = 'control'} = event.detail || {};
+      const {kind, group = 'control', rate} = event.detail || {};
       if (kind === 'stop') stopSound('home-' + group);
-      else if (voices[kind]) playSound(kind, {group: 'home-' + group});
+      else if (voices[kind]) playSound(kind, {group: 'home-' + group, rate});
     });
     // Share the Blog's exact light/dark voices, without mounting its search,
     // menu, rainbow or article interactions on the academic homepage.
@@ -168,6 +168,15 @@
     }, true);
     return;
   }
+  // The embedded table-tennis court shares this document's preference and audio
+  // context, so enabling sound above the iframe also unlocks its game feedback.
+  document.addEventListener('blog:game-sound', event => {
+    const {kind, rate} = event.detail || {};
+    if (kind === 'stop') stopSound('table-tennis');
+    else if (['greet', 'chew', 'on', 'off', 'rising'].includes(kind)) {
+      playSound(kind, {group: 'table-tennis', rate});
+    }
+  });
   // The article counter shares the existing sound preference and playback lifecycle.
   document.addEventListener('blog:counter-sound', event => {
     const kind = event.detail?.kind;
