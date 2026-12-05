@@ -7,10 +7,10 @@ Published section: https://jerrysnow.me/blog/#off-duty
 Linked from Playground → Goodies → Music & table tennis. Homepage markup and avatar remain unchanged.
 
 ## Behavior
-- David Tao: 爱，很简单 / 普通朋友 / 小镇姑娘. Official Apple Music previews, streamed directly from Apple's URLs; no full songs stored here.
+- Nine songs: David Tao’s 普通朋友、爱很简单、小镇姑娘、就是爱你、二十二、天天、寂寞的季节、蝴蝶 and Bruno Mars’s Talking to the Moon. Default Full songs mode opens official YouTube videos in a new tab; optional Previews mode streams Apple’s official preview URLs. No full-song media is stored here.
 - Music starts paused. Transport, seek after loading, volume, record click, playlist and official full-track links work. Loading/error/end states are visible.
 - Existing Blog sound preference and recordings are reused separately from music playback.
-- Over-net table-tennis match: legal serve bounces, paddle contact, table bounce, net/out/miss scoring, 5-point win-by-two. Mouse/touch/four arrow keys control the actual paddle trajectory; spin is sampled at contact, never selected from a mode button.
+- Over-net table-tennis match: legal serve bounces, paddle contact, table bounce, net/out/miss scoring, 11-point win-by-two. Mouse/touch/four arrow keys control the actual paddle trajectory; spin is sampled at contact, never selected from a mode button.
 - Light/dark and reduced-motion support.
 
 ## Reference sources
@@ -84,3 +84,13 @@ Music and table tennis now expand inside the Playground page. The old demo URL r
 The court appears first at full content width, with a 600px desktop height limit and intact SVG proportions. Pointer coordinates use the SVG screen transform so the wider stage does not displace the paddle. The compact player follows below. Slider hints recompute on resize and remain within the rails.
 
 Verified locally at 1440/1280/390/360px: inline navigation and legacy redirect, no horizontal overflow, dark/light theme, pointer movement, keyboard toss, real song preview playback, collapse/escape pause, playlist expansion and frame height. Existing spin, serve, pace, scoring and opponent tests pass.
+
+
+## Full songs and 11-point games (2026-12-05)
+- Games finish at 11 or more points with a two-point lead. Service alternates every two points until 10–10, then every point.
+- Nine official full recordings, including Butterfly, are listed in tracks.js. YouTube embeds returned error 150 in browser verification, so Full songs explicitly opens the official platform instead of shipping an unavailable embedded player.
+- With Auto-next enabled, the full-song action opens YouTube's temporary nine-song playlist, rotated to begin with the selected song. With it disabled, it opens the selected official video. Once opened, YouTube controls playback. Platform/network availability and its own autoplay preference apply.
+- Optional Previews mode retains the native player, official Apple previews, the existing chorus cues, and automatic advance (including wraparound). Auto-next can be disabled; preference is saved locally.
+- Initial entry, mode changes and reopening the section remain paused. Collapsing stops the in-page preview; an independently opened YouTube tab has its own playback controls.
+
+Verified: 11-point/deuce/service and physics regressions; full-playlist URL rotation, single-song choice, preview transport and pause tests; browser preview auto-next/on-off, section collapse pause, new-tab full nine-song playlist, and light/dark controls. Embedded full-song failure 150 was reproduced in Chrome and removed from the shipped experience.

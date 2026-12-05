@@ -30,7 +30,7 @@
         }
       }
       if (event.data?.type === 'off-duty:pause') {
-        document.getElementById('audio').pause();
+        window.HobbyPlayback.pause();
         const pause = document.getElementById('pause-game');
         if (!pause.disabled && pause.textContent.trim() === 'Pause') pause.click();
         document.dispatchEvent(new CustomEvent('site:interaction-sound', {detail: {kind: 'stop'}}));

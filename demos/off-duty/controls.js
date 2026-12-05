@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const audio = $('audio');
+  const audio = window.HobbyPlayback;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = kind => document.dispatchEvent(new CustomEvent('site:interaction-sound', {detail:{kind,group:'hobby-control'}}));
   let held = null;

@@ -78,7 +78,7 @@
     }
     serverForScore() {
       const {player:p, opponent:o} = this.scores, total = p + o;
-      const turn = p >= 4 && o >= 4 ? total - 8 : Math.floor(total / 2);
+      const turn = p >= 10 && o >= 10 ? total - 20 : Math.floor(total / 2);
       return turn % 2 ? (this.assisted?'opponent':'player') : (this.assisted?'player':'opponent');
     }
     serve() {
@@ -161,7 +161,7 @@
       if (this.phase !== 'playing') return;
       this.scores[winner]++; this.winner = winner; this.pointReason = reason;
       const p = this.scores.player, o = this.scores.opponent;
-      this.phase = Math.max(p,o) >= 5 && Math.abs(p-o) >= 2 ? 'finished' : 'point';
+      this.phase = Math.max(p,o) >= 11 && Math.abs(p-o) >= 2 ? 'finished' : 'point';
       this.ball.vx = this.ball.vy = this.ball.vz = 0;
       this.server = this.serverForScore();
       this.emit('point', winner, {reason, finished:this.phase === 'finished'});

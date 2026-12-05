@@ -4,7 +4,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const sound = (kind, group = 'hobby-control') => document.dispatchEvent(new CustomEvent('site:interaction-sound', { detail: { kind, group } }));
   const tracks = window.HOBBY_TRACKS;
-  const audio = $('audio');
+  const audio = window.HobbyPlayback;
   let selected = 0, revision = 0, cuePending = false;
   const time = seconds => `${Math.floor((seconds || 0) / 60)}:${String(Math.floor((seconds || 0) % 60)).padStart(2, '0')}`;
   const useIcon = (node, name) => node.querySelector('use').setAttribute('href', '#' + name);
@@ -93,29 +93,29 @@
     $('turntable').classList.toggle('is-playing', playing);
     setPlayShape(playing);
     $('play-toggle').setAttribute('aria-pressed',String(playing));
-    $('play-toggle').setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
-    $('record-toggle').setAttribute('aria-label', playing ? 'Pause song preview' : 'Play song preview');
+    $('play-toggle').setAttribute('aria-label', audio.mode === 'full' ? 'Open full song on YouTube in a new tab' : (playing ? 'Pause song' : 'Play song'));
+    $('record-toggle').setAttribute('aria-label', audio.mode === 'full' ? 'Open full song on YouTube in a new tab' : (playing ? 'Pause song' : 'Play song'));
     $('record-toggle').setAttribute('aria-pressed', String(playing));
     $('playing-label').textContent = playing ? 'Playing' : 'Paused';
     document.querySelector('.record-caption').textContent = playing ? 'Click to pause' : 'Click to play';
     $('playlist').querySelectorAll('.track').forEach((node, i) => {
       node.setAttribute('aria-current', String(i === selected));
-      node.setAttribute('aria-label', `${i === selected && playing ? 'Pause preview of' : 'Play preview of'} ${tracks[i].title}`);
+      node.setAttribute('aria-label', `${i === selected && playing ? 'Pause' : 'Play'} ${tracks[i].title}`);
       useIcon(node, i === selected && playing ? 'pause' : 'play');
     });
   }
   function progress() {
     if ($('progress').dataset.dragging === 'true') return;
-    const duration = Number.isFinite(audio.duration) ? audio.duration : (tracks[selected].previewDurationSeconds||30);
+    const duration = Number.isFinite(audio.duration) ? audio.duration : (audio.mode === 'preview' ? (tracks[selected].previewDurationSeconds || 30) : 1);
     $('progress').max = duration;
     $('progress').value = audio.currentTime;
     $('elapsed').textContent = time(audio.currentTime);
-    $('duration').textContent = time(duration);
+    $('duration').textContent = audio.mode === 'full' && !Number.isFinite(audio.duration) ? '—:—' : time(duration);
     $('progress').setAttribute('aria-valuetext',`${time(audio.currentTime)} of ${time(duration)}`);
     fillRange($('progress'));
   }
   function cuePreview(){
-    if(!cuePending||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+    if(audio.mode !== 'preview' || !cuePending||!Number.isFinite(audio.duration)||audio.duration<=0)return;
     const start=Math.max(0,Math.min(tracks[selected].previewStartSeconds||0,audio.duration-.5));
     try{audio.currentTime=start;cuePending=false;}catch{ /* Retry once the media is seekable. */ }
   }
@@ -125,13 +125,15 @@
     selected = (index + tracks.length) % tracks.length;
     const track = tracks[selected];
     cuePending = true;
-    audio.src = track.previewUrl;
+    audio.select(track);
     $('cover').src = track.artworkUrl;
     $('cover').alt = `${track.album} album cover`;
     $('record-art').src = track.artworkUrl;
     $('song-title').textContent = track.title;
     $('song-artist').textContent = `${track.artist} · ${track.album}`;
-    $('full-track').href = track.trackViewUrl;
+    $('full-track').href = audio.mode === 'full' ? track.fullSongUrl : track.trackViewUrl;
+    $('full-track').textContent = audio.mode === 'full' ? 'Open song on YouTube ↗' : 'Full song on Apple Music';
+    document.querySelector('.preview-badge').textContent = audio.mode === 'full' ? 'Full song ↗ YouTube' : 'Apple Music preview';
     $('audio-status').textContent = '';
     $('progress').disabled = true;
     progress();
@@ -141,15 +143,15 @@
     const request = ++revision;
     if(audio.ended||(Number.isFinite(audio.duration)&&audio.currentTime>=audio.duration-.05))cuePending=true;
     cuePreview();
-    $('audio-status').textContent = 'Loading preview…';
+    $('audio-status').textContent = audio.mode === 'full' ? '' : 'Loading preview…';
     try {
       await audio.play();
       if (request !== revision) return;
-      $('audio-status').textContent = '';
+      // Playback state events, including blocked/error, own the status message.
     } catch (error) {
       if (request !== revision || error.name === 'AbortError') return;
       reflectPlayback(false);
-      $('audio-status').textContent = 'Preview unavailable. Try again or open the full song.';
+      $('audio-status').textContent = audio.mode === 'full' ? 'Full-song playback is unavailable here. Try Previews or open the official song on YouTube.' : 'Preview unavailable. Try another song or open Apple Music.';
     }
   }
   function toggle() {
@@ -160,10 +162,10 @@
     const button = document.createElement('button');
     button.className = 'track';
     button.type = 'button';
-    button.setAttribute('aria-label', `Play preview of ${track.title}`);
+    button.setAttribute('aria-label', `Play ${track.title}`);
     const img = document.createElement('img'); img.src = track.artworkUrl; img.alt = ''; img.loading = 'lazy';
     const text = document.createElement('span'); text.className = 'track-text'; text.textContent = track.title;
-    const subtitle = document.createElement('small'); subtitle.textContent = track.album; text.append(subtitle);
+    const subtitle = document.createElement('small'); subtitle.textContent = [track.originalTitle !== track.title ? track.originalTitle : '', track.artist].filter(Boolean).join(' · '); text.append(subtitle);
     button.append(img, text);
     button.insertAdjacentHTML('beforeend', '<svg class="track-icon" aria-hidden="true"><use href="#play"/></svg>');
     button.addEventListener('click', () => {if (selected === index) toggle(); else {selectTrack(index); play();}});
@@ -178,7 +180,12 @@
   audio.volume = .65;
   audio.addEventListener('playing', () => {reflectPlayback(true); $('audio-status').textContent = '';});
   audio.addEventListener('pause', () => reflectPlayback(false));
-  audio.addEventListener('ended', () => {reflectPlayback(false); $('audio-status').textContent = 'Preview ended. Listen to the full song on Apple Music.';});
+  audio.addEventListener('ended', () => {
+    reflectPlayback(false);
+    if ($('auto-next').checked) { selectTrack(selected + 1); play(); }
+    else $('audio-status').textContent = audio.mode === 'full' ? 'Song ended.' : 'Preview ended.';
+  });
+  audio.addEventListener('externalopen', () => { $('audio-status').textContent = 'Opened on YouTube. Playback controls are in the new tab.'; });
   audio.addEventListener('timeupdate', progress);
   audio.addEventListener('loadedmetadata', () => {cuePreview();$('progress').disabled = false; progress();});
   audio.addEventListener('canplay',cuePreview);
@@ -187,7 +194,7 @@
   audio.addEventListener('playing',()=>{if(!playbackFrame)playbackFrame=requestAnimationFrame(smoothProgress);});
   audio.addEventListener('pause',()=>{cancelAnimationFrame(playbackFrame);playbackFrame=0;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(playbackFrame);playbackFrame=0;}else if(!audio.paused&&!playbackFrame)playbackFrame=requestAnimationFrame(smoothProgress);});
-  audio.addEventListener('error', () => {reflectPlayback(false); $('audio-status').textContent = 'Preview unavailable. Try again or open the full song.';});
+  audio.addEventListener('error', () => {reflectPlayback(false); $('audio-status').textContent = audio.mode === 'full' ? 'Full-song playback is unavailable here. Try Previews or open the official song on YouTube.' : 'Preview unavailable. Try another song or open Apple Music.';});
   $('playlist-toggle').addEventListener('click', () => {
     const open = $('playlist-toggle').getAttribute('aria-expanded') !== 'true';
     $('playlist-toggle').setAttribute('aria-expanded', String(open));
@@ -200,6 +207,22 @@
     });
     sound(open ? 'open' : 'close', 'hobby-panel');
   });
+  try { $('auto-next').checked = localStorage.getItem('hobby-auto-next') !== 'false'; } catch {}
+  function updateFullAction() { $('full-song-action').textContent = $('auto-next').checked ? 'Play full playlist ↗' : 'Play full song ↗'; }
+  updateFullAction();
+  $('auto-next').addEventListener('change', () => { updateFullAction(); try { localStorage.setItem('hobby-auto-next', String($('auto-next').checked)); } catch {} });
+  document.querySelectorAll('[data-playback-mode]').forEach(button => button.addEventListener('click', () => audio.setMode(button.dataset.playbackMode)));
+  audio.addEventListener('modechange', () => {
+    document.querySelectorAll('[data-playback-mode]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.playbackMode === audio.mode)));
+    $('full-song-panel').hidden = audio.mode !== 'full';
+    $('turntable').classList.toggle('full-mode', audio.mode === 'full');
+    $('volume-toggle').disabled = audio.mode === 'full';
+    $('volume').disabled = audio.mode === 'full';
+    $('music-source-credit').textContent = audio.mode === 'full' ? 'Official videos on YouTube' : 'Previews by Apple Music';
+    selectTrack(selected);
+  });
+  $('turntable').classList.add('full-mode');
+  $('volume-toggle').disabled = true; $('volume').disabled = true;
   selectTrack(tracks.findIndex(track => track.id === '905206479'));
 
   window.addEventListener('pagehide', () => {

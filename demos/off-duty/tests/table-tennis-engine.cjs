@@ -30,7 +30,46 @@ const shot={side:'player',receiver:'opponent',serve:false,bounceCount:0,expected
 let net=fixture({x:0,y:1.4,z:.1,vx:0,vy:-3,vz:0},{...shot});net.step(.03);assert.equal(net.pointReason,'net');assert.equal(net.scores.opponent,1);
 let out=fixture({x:.9,y:.5,z:.01,vx:0,vy:-1,vz:-1},{...shot});out.step(.03);assert.equal(out.pointReason,'out');assert.equal(out.scores.opponent,1);
 let double=fixture({x:0,y:.5,z:.01,vx:0,vy:-.1,vz:-1},{...shot,bounceCount:1});double.step(.03);assert.equal(double.pointReason,'double-bounce');assert.equal(double.scores.player,1);
-let score=new Game();score.scores={player:4,opponent:4};assert.equal(score.serverForScore(),'opponent');score.phase='playing';score.award('player','miss');assert.equal(score.phase,'point');assert.equal(score.server,'player');score.phase='playing';score.award('player','miss');assert.equal(score.phase,'finished');assert.equal(score.serve(),false);score.reset();assert.deepEqual(score.scores,{player:0,opponent:0});
+// Eleven-point games require a two-point margin. Both starting-server modes
+// keep two serves per turn until 10-all, then alternate after every point.
+for(const assisted of [false,true]){
+  const score=new Game({assisted}),first=assisted?'player':'opponent',second=assisted?'opponent':'player';
+  for(const [player,opponent,server] of [
+    [0,0,first],[1,0,first],[1,1,second],[2,1,second],[2,2,first],
+    [4,4,first],[5,4,first],[5,5,second],[9,8,first],[9,9,second],
+    [10,9,second],[9,10,second],[10,10,first],[11,10,second],
+    [10,11,second],[11,11,first],[12,11,second],[11,12,second],[12,12,first]
+  ]){
+    score.scores={player,opponent};
+    assert.equal(score.serverForScore(),server,`server at ${player}:${opponent}, assisted=${assisted}`);
+  }
+  for(const winner of ['player','opponent']){
+    const loser=winner==='player'?'opponent':'player';
+    for(const [before,against,finished] of [[4,0,false],[5,4,false],[9,0,false],[10,0,true],[10,9,true],[10,10,false],[11,11,false],[11,10,true],[12,12,false],[13,12,true]]){
+      score.reset();score.scores={[winner]:before,[loser]:against};score.phase='playing';
+      score.award(winner,'miss');
+      assert.equal(score.scores[winner],before+1);
+      assert.equal(score.phase,finished?'finished':'point',`${winner} at ${before+1}:${against}`);
+      assert.equal(score.winner,winner);assert.equal(score.lastEvent.finished,finished);
+      assert.equal(score.server,score.serverForScore());
+      if(finished){
+        assert.equal(score.serve(),false);assert.equal(score.toss(),false);
+        score.award(loser,'miss');assert.equal(score.scores[loser],against);
+      }else assert.equal(score.serve(),true);
+    }
+  }
+  score.reset();score.scores={player:9,opponent:9};
+  for(const [winner,server,finished] of [
+    ['player',second,false],['opponent',first,false],['player',second,false],
+    ['opponent',first,false],['opponent',second,false],['opponent',first,true]
+  ]){
+    score.phase='playing';score.award(winner,'miss');
+    assert.equal(score.server,server);assert.equal(score.lastEvent.finished,finished);
+  }
+  assert.deepEqual(score.scores,{player:11,opponent:13});assert.equal(score.phase,'finished');
+  score.reset();assert.deepEqual(score.scores,{player:0,opponent:0});assert.equal(score.server,first);assert.equal(score.phase,'ready');
+}
+console.log('PASS: eleven-point win-by-two for either side; no early finish; two serves before 10-all; every-point serving after deuce; extended deuce; finished-game guard and reset in both control modes.');
 console.log('PASS: actual up/down/left/right/mixed paddle-motion spin; strength; no stationary/cancelled residual; 30/60/120/144fps consistency; physical curve; legal serve/rallies; height miss; net/out/double bounce; scoring.');
 console.log('First-hit spin values:',{up:firstHit(0,.12).g.lastContact.spinTop,down:firstHit(0,-.12).g.lastContact.spinTop,right:firstHit(.12,0).g.lastContact.spinSide,mixed:firstHit(.08,.08).g.lastContact});
 
