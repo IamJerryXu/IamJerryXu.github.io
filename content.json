@@ -20,11 +20,6 @@
       "加入 <a href=\"https://cloud.simpleai.tech/simple-world-lab/\" target=\"_blank\" rel=\"noopener noreferrer\">SimpleAI · Simple World Lab</a> 担任研究实习生，参与构建具身基础模型 Omni-Simple-World，并开展生成式模型与具身智能方向的前沿研究。"
     ],
     [
-      "2026-09-24",
-      "We release <a href=\"#last\">LaST</a>, preserving object geometry and appearance across occlusion and reappearance in long-video generation.",
-      "我们发布了 <a href=\"#last\">LaST</a>，在长视频生成中保持对象遮挡或离开视野后重现时的几何与外观一致性。"
-    ],
-    [
       "2026-09-20",
       "We release <a href=\"#trace\">TRACE</a> for conversational humanoid motion editing with typed references.",
       "我们发布了 <a href=\"#trace\">TRACE</a>，通过类型化参照实现对话式人形动作编辑。"
@@ -62,35 +57,25 @@
   ],
   "papers": [
     {
-      "id": "last",
-      "short": "LaST",
-      "title": "LaST: Latent State Tracking for Persistent Object Memory in Video World Models",
-      "authors": "<strong>Yongxue Xu</strong> and Harry Yang<sup>&dagger;</sup>",
-      "bib": "@misc{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  year={2026},\n  note={Submitted to ICLR 2027. Corresponding author: Harry Yang}\n}",
-      "links": [],
-      "image": "last-demo.png",
-      "venue": "Submitted to ICLR 2027",
-      "venue_zh": "已投稿 ICLR 2027"
-    },
-    {
-      "id": "trace",
-      "short": "TRACE",
-      "title": "TRACE: Typed Reference-Aware Conversational Editing for Humanoid Motion Diffusion",
-      "authors": "Zejian Kang<sup>*</sup>, Yifu Luo<sup>*</sup>, Boyang Shen<sup>*</sup>, Jingxuan Li, Zekai Chen, Zekun Shi, <strong>Yongxue Xu</strong>, Zhenyu Hou, Bingqian Wu, Shaolei Zhang, Wentao Yang, and Xiangru Huang",
-      "bib": "@article{kang2026trace,\n  title={TRACE: Typed Reference-Aware Conversational Editing for Humanoid Motion Diffusion},\n  author={Kang, Zejian and Luo, Yifu and Shen, Boyang and Li, Jingxuan and Chen, Zekai and Shi, Zekun and Xu, Yongxue and Hou, Zhenyu and Wu, Bingqian and Zhang, Shaolei and Yang, Wentao and Huang, Xiangru},\n  journal={arXiv preprint arXiv:2610.21515},\n  url={https://arxiv.org/abs/2610.21515},\n  year={2026},\n  note={Submitted to ICLR 2027. Equal contribution: Zejian Kang, Yifu Luo, and Boyang Shen}\n}",
+      "id": "track4d",
+      "short": "LMM-Track4D",
+      "title": "LMM-Track4D: Eliciting 4D Dynamic Reasoning in LMMs via Trajectory-Grounded Dialogue",
+      "authors": "Chaoyue Li<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Jie Feng<sup>*</sup>, and Jiayu Ding<sup>&dagger;</sup>",
+      "bib": "@article{li2026lmmtrack4d,\n  title={LMM-Track4D: Eliciting 4D Dynamic Reasoning in LMMs via Trajectory-Grounded Dialogue},\n  author={Li, Chaoyue and Xu, Yongxue and Feng, Jie and Ding, Jiayu},\n  journal={arXiv preprint arXiv:2605.19390},\n  note={Equal contribution: Chaoyue Li, Yongxue Xu, and Jie Feng. Corresponding author: Jiayu Ding},\n  year={2026}\n}",
       "links": [
         [
           "arXiv",
-          "https://arxiv.org/abs/2610.21515"
+          "https://arxiv.org/abs/2605.19390"
         ],
         [
           "Code",
-          "https://github.com/Multimodal-Perception-Action/TRACE"
+          "https://github.com/mikubaka88/LMM-Track4D"
         ]
       ],
-      "image": "trace.png",
+      "image": "lmm-track4d-figure1.webp",
       "venue": "Submitted to ICLR 2027",
-      "venue_zh": "已投稿 ICLR 2027"
+      "venue_zh": "已投稿 ICLR 2027",
+      "image_full": "img/publication_preview/lmm-track4d-figure1-full.webp"
     },
     {
       "id": "evigda",
@@ -138,25 +123,24 @@
       "image_full": "img/publication_preview/influence-full.webp"
     },
     {
-      "id": "track4d",
-      "short": "LMM-Track4D",
-      "title": "LMM-Track4D: Eliciting 4D Dynamic Reasoning in LMMs via Trajectory-Grounded Dialogue",
-      "authors": "Chaoyue Li<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Jie Feng<sup>*</sup>, and Jiayu Ding<sup>&dagger;</sup>",
-      "bib": "@article{li2026lmmtrack4d,\n  title={LMM-Track4D: Eliciting 4D Dynamic Reasoning in LMMs via Trajectory-Grounded Dialogue},\n  author={Li, Chaoyue and Xu, Yongxue and Feng, Jie and Ding, Jiayu},\n  journal={arXiv preprint arXiv:2605.19390},\n  note={Equal contribution: Chaoyue Li, Yongxue Xu, and Jie Feng. Corresponding author: Jiayu Ding},\n  year={2026}\n}",
+      "id": "trace",
+      "short": "TRACE",
+      "title": "TRACE: Typed Reference-Aware Conversational Editing for Humanoid Motion Diffusion",
+      "authors": "Zejian Kang<sup>*</sup>, Yifu Luo<sup>*</sup>, Boyang Shen<sup>*</sup>, Jingxuan Li, Zekai Chen, Zekun Shi, <strong>Yongxue Xu</strong>, Zhenyu Hou, Bingqian Wu, Shaolei Zhang, Wentao Yang, and Xiangru Huang",
+      "bib": "@article{kang2026trace,\n  title={TRACE: Typed Reference-Aware Conversational Editing for Humanoid Motion Diffusion},\n  author={Kang, Zejian and Luo, Yifu and Shen, Boyang and Li, Jingxuan and Chen, Zekai and Shi, Zekun and Xu, Yongxue and Hou, Zhenyu and Wu, Bingqian and Zhang, Shaolei and Yang, Wentao and Huang, Xiangru},\n  journal={arXiv preprint arXiv:2610.21515},\n  url={https://arxiv.org/abs/2610.21515},\n  year={2026},\n  note={Submitted to ICLR 2027. Equal contribution: Zejian Kang, Yifu Luo, and Boyang Shen}\n}",
       "links": [
         [
           "arXiv",
-          "https://arxiv.org/abs/2605.19390"
+          "https://arxiv.org/abs/2610.21515"
         ],
         [
           "Code",
-          "https://github.com/mikubaka88/LMM-Track4D"
+          "https://github.com/Multimodal-Perception-Action/TRACE"
         ]
       ],
-      "image": "lmm-track4d-figure1.webp",
-      "venue": "Submitted to NeurIPS 2026",
-      "venue_zh": "已投稿 NeurIPS 2026",
-      "image_full": "img/publication_preview/lmm-track4d-figure1-full.webp"
+      "image": "trace.png",
+      "venue": "Submitted to ICLR 2027",
+      "venue_zh": "已投稿 ICLR 2027"
     },
     {
       "id": "road",
