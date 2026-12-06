@@ -98,7 +98,7 @@
       "short": "POSReasoner",
       "title": "Learning to Reason with Persistent Object States for Video Instance Segmentation",
       "authors": "<strong>Yongxue Xu<sup>*</sup></strong>, Boxue Yang<sup>*</sup>, Ziqian Liu, Shaoqiu Zhang, Rui Qian, and Haopeng Chen<sup>&dagger;</sup>",
-      "bib": "@article{xu2026posreasoner,\n  title={Learning to Reason with Persistent Object States for Video Instance Segmentation},\n  author={Xu, Yongxue and Yang, Boxue and Liu, Ziqian and Zhang, Shaoqiu and Qian, Rui and Chen, Haopeng},\n  journal={arXiv preprint arXiv:2609.35539},\n  url={https://arxiv.org/abs/2609.35539},\n  note={Submitted to AAAI 2027. Equal contribution: Yongxue Xu and Boxue Yang. Corresponding author: Haopeng Chen},\n  year={2026}\n}",
+      "bib": "@article{xu2026posreasoner,\n  title={Learning to Reason with Persistent Object States for Video Instance Segmentation},\n  author={Xu, Yongxue and Yang, Boxue and Liu, Ziqian and Zhang, Shaoqiu and Qian, Rui and Chen, Haopeng},\n  journal={arXiv preprint arXiv:2609.35539},\n  url={https://arxiv.org/abs/2609.35539},\n  note={Equal contribution: Yongxue Xu and Boxue Yang. Corresponding author: Haopeng Chen},\n  year={2026}\n}",
       "links": [
         [
           "arXiv",
@@ -106,8 +106,8 @@
         ]
       ],
       "image": "posreasoner.png",
-      "venue": "Submitted to AAAI 2027",
-      "venue_zh": "已投稿 AAAI 2027",
+      "venue": "",
+      "venue_zh": "",
       "image_full": "img/publication_preview/posreasoner-full.png"
     },
     {
