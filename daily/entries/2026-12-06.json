@@ -1,0 +1,519 @@
+{
+  "date": "2026-12-06",
+  "scope_note": "北京时间 12 月 6 日整理：顺序请求六个 arXiv Atom 分类各 150 条（重复保留在抓取计数，跨类去重后 743 个 ID），16/36 小时内均没有首次提交。另核对六类官方新公告（均为 12 月 4 日，新文与交叉列入去重后 785 项；替换不视为新文），并补读订阅间隔中未收录的早期本周论文。此处不是周日新公告，也不是对 12 月 2–3 日批次的完整补录。",
+  "papers": [
+    {
+      "arxiv_id": "2612.04759v1",
+      "title": "Nostos: Towards Place Permanence in Interactive World Generation",
+      "authors": [
+        "Guoxi Huang"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "camera-return",
+        "video-world-model",
+        "video-generation"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。因果回访实验与消融直接，但动态写回并未解决。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "相机回到已知地点，生成器要保住建筑、道路和布置，却不能把走动的人也送回过去。单纯保留全程 KV 只保证旧特征还在，不能保证它们在当前相机中对得上。"
+      ],
+      "summary": [
+        "Nostos 给冻结的 Hy-Nomas 增加一个投影记忆读取器，把生成历史对齐到当前视角，再选择性约束去噪。"
+      ],
+      "insight": [
+        "历史里分近邻和长时两个槽位，用三维视锥重叠挑候选。以单目深度和相机位姿重投影旧 RGB，在当前视角重新编码；覆盖和几何可靠性线索帮助读取器判断哪些位置能信。静态表面先验负责定位可保留的结构，交叉注意力还可以把权重分给空槽，而不是被迫从某一帧抄内容。读取器先通过因果历史前缀学习，再适配少步采样；高噪声阶段才接入历史，用来定粗布局，后面的细节让原生成器复原，尽量不把错位纹理画进去。",
+        "在第三人称游戏环路，回访背景 PSNR 从 10.78 到 16.46 dB；保留测试的第一人称终点从 9.72 到 13.67 dB。前者主要量背景，后者在相同控制命令下记录的出程像素位移更短（199 对 310），不能把整段提升全归因于相同探索幅度下的记忆修复。0.115% 是可训练参数增量，不是推理开销；论文的 288 帧实测记录了额外显存和用时。"
+      ],
+      "connection": [
+        "它是「从哪里读、何时读」的强对照；要检验「该不该更新」，应另设同一路径的未变与已变场景，并分开量背景和对象最新状态。"
+      ],
+      "limitations": [
+        "附录 C 明说没有为看似静态却被主动开合或移动的物体提供更新机制。单目重投影容易在细结构和长平移上错位，接近静止的前景也可能被错误复用。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.05396v1",
+      "title": "WBench-Long: Benchmarking Interactive World Models from Minute to Hour",
+      "authors": [
+        "Kaining Ying",
+        "Hengrui Hu",
+        "Siyu Ren",
+        "Fengjiao Chen",
+        "Xuezhi Cao",
+        "Henghui Ding"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "camera-return",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。回访门槛和长跨度诊断直接，仍非对象更新评测。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "回到旧地方的高相似度可能来自系统压根没有离开。分钟级测试也分不清长时间运行后失稳，与只是某条记忆放得太久。"
+      ],
+      "summary": [
+        "WBench-Long 用可逆相机动作和多个时长档评测交互世界，分别检查控制、回访、画质和开销。"
+      ],
+      "insight": [
+        "把脚本上的回访拆为已走到对应步、有效画面、真正离开以及端点外观相符；另看实际位姿闭合和邻近的错误视角，避免把随便一个相似画面算成功。论文区分「跟起始图相似」和「找回曾经自己生成的视图」，同时分清回忆间隔与系统已运行时间。以 WorldCrafter 为例，间隔半分钟到两分钟的回访通过率为 82.52%，十分钟以上只剩 19.39%；再要求测得位姿闭合，超过十分钟这档为 5.58%。矩阵游戏模型的关闭检索消融降低了回访通过率，未降低其离开率。"
+      ],
+      "connection": [
+        "短实验一样可借用这些门槛：记录出程、返程、视角可读性，然后才给对象最新状态打分，不把没离开、没回来或画面崩掉混成一次记忆错误。"
+      ],
+      "limitations": [
+        "长序列位姿估计本身会漂移，严格闭合率可能偏低。外观像旧视角也不代表旧视角里已经合法变化的物体得到了更新。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.05733v1",
+      "title": "Think Less, Act Better: Adaptive Reasoning for Vision-Language-Action Models",
+      "authors": [
+        "Simon Sukup",
+        "Albert Wilcox",
+        "Giuliano Albanese",
+        "Carl Brander",
+        "Isar Meijer",
+        "Reuben Tan",
+        "Marc Pollefeys",
+        "Oier Mees"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。等预算错相位干预直接，长期推理效用尚未覆盖。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "控制过程中不总需要完整推理，同样数量的 token 放在错误阶段，甚至可能让动作更差。"
+      ],
+      "summary": [
+        "AWARE 离线为每条示范筛选对当前动作有用的推理片段，再蒸馏给一个可自行跳过片段的 AR VLA。"
+      ],
+      "insight": [
+        "先让冻结的完整推理策略拿到不同保留组合，按示范动作的预测表现筛选更短的推理；学生用保留的文字、示范动作和完整推理教师在动作 token 处的分布及隐藏状态学习。推理时一个调用自行生成推理和动作，跳过某种推理用一个专用 token，不再枚举组合。错相位干预把看起来合理却属于另一个操作阶段的内容移过来，成功率由 88.0% 降到 46.2%；真实 WidowX 实验平均跳过约 41% 的推理片段，推理解码每次少约 239 ms，并保持与完整推理相近的任务表现。"
+      ],
+      "connection": [
+        "对动态推理，比较「思考内容是否对时」比只算 token 更重要。固定预算时可用正确阶段和错误阶段的互换，分开检验省算力与保控制。"
+      ],
+      "limitations": [
+        "当前动作预测误差可能错过只对更远步骤有用的推理；依赖预先定义的推理片段，解码延迟也不是机器人做出有效纠正的完整延迟。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.04415v1",
+      "title": "InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning",
+      "authors": [
+        "Junwei Yu",
+        "Tsung-Han Wu",
+        "Zirui Wang",
+        "Fangzhou Zhao",
+        "Guanyou Li",
+        "Joseph E. Gonzalez",
+        "Adam Yala",
+        "David M. Chan",
+        "XuDong Wang",
+        "Trevor Darrell"
+      ],
+      "published": "2026-12-01",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。双系统干预与跨执行器实验清楚，训练依赖真值验证。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "语言规划器发现机器人没完成上一步了吗？低层抓取失败后继续下达「把手里的东西放进去」，往往不是指令不够细，而是规划器没有核对执行结果。"
+      ],
+      "summary": [
+        "InSync 固定 System 1，用强化学习训练接收观察和历史的 System 2 规划器，让它发出与当前世界状态相符的子指令。"
+      ],
+      "insight": [
+        "每轮规划器给出子指令，冻结的技能执行器或 VLA/WAM 落地，再返回新观察。训练中的环境验证器通过模拟器状态识别出现前置条件错误或进度自相矛盾的回合，给对应规划回合分配惩罚，而不是只在任务收尾时给整条轨迹一个分数。EB-ALFRED 消融表明，把不一致惩罚仅并到轨迹级奖励，并未改善不一致比例；改到回合级分配才是这组消融里的关键。RoboLab-120 的模糊指令下，冻结 π0.5 时，规划器从 13.9% 到 30.3%；换 Cosmos3-Nano-Policy 做低层时为 40.8%，比文中对应 GRPO 高 6.6 个百分点。"
+      ],
+      "connection": [
+        "这提供了重新规划的归因视角：先看低层有没有改变世界，再判高层是不是基于错误状态继续做。用端到端成功率，无法区分这两种错误。"
+      ],
+      "limitations": [
+        "训练验证器能读取模拟器真值；这一条件不等于真机开放场景有同样可靠的状态判断，也没有回答何时值得额外计算来重想。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.06153v1",
+      "title": "Aligning Imagination to Action: Self-Imagination Post-Training for World Action Models",
+      "authors": [
+        "Bofang Jia",
+        "Xinyang Song",
+        "Runxu He",
+        "Wei Xiao",
+        "Fengyin Ke",
+        "Haichao Liu",
+        "Qi Zhang",
+        "Bairan Zhang",
+        "Zhenyu Wu",
+        "Peizhi Tang",
+        "Minghui Lin",
+        "Shizhe Zhang",
+        "Jingsong Liang",
+        "Jingbo Gao",
+        "Yuquan Xue",
+        "Yudong Lin",
+        "Wanhua Li",
+        "Ziwei Wang"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。直接比较两类世界模型训练目标，远端未来归因尚弱。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "像真实视频的预测，不见得是当前逆动力学专家能执行的预测；把预测画得更像记录，未必能提高闭环成功率。"
+      ],
+      "summary": [
+        "SIP 从模型自己在成功闭环中产生的未来 latent 取训练目标，冻结动作专家，用原本的 flow matching 再训练世界模型。"
+      ],
+      "insight": [
+        "当前观察和语言先给世界模型，它采样未来 latent；逆动力学专家从同一次想象解码动作，执行前段，再用新的真实观察重来。训练先跑当前策略，每条轨迹只需一个最终成败标签；成功轨迹中的自生成 latent 作为监督，而非重编码随后真正记录的视频。这是按结果过滤的自训练，不能当成每一步都有回报，也不是新增一个推理时选择多分支的规划器。正文表 3 的同一批闭环轨迹对照里，FastWAM-IDM 从 76.08% 出发，拟合真实记录后到 68.49%，拟合成功轨迹中的想象 latent 后到 77.32%。附录报告 32 步想象、每 4 步记一个 latent，执行 10 步后重新决策。因而 +4、+8 还在当前执行前缀内，+12 以后可能已经受下一次决策影响。"
+      ],
+      "connection": [
+        "最有用的是把「有用的想象」从像素一致性拆开；若看动作是否真受它支配，可分开统计首次重规划之前的预测与之后才实现的结果。"
+      ],
+      "limitations": [
+        "成功是整回合标签；后续策略可以纠正前一轮错误。不能据此断言整段设想都被执行，也不能把记录 latent 对照的差距归因给唯一因素。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.04706v1",
+      "title": "Memory Matters: A Diagnostic Memory Benchmark for Online 3D Reconstruction",
+      "authors": [
+        "Zhipeng Du",
+        "Jan Eric Lenssen",
+        "Hakan Bilen"
+      ],
+      "published": "2026-12-02",
+      "tags": [
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。竞争记忆与读写诊断有效，任务是重建而非视频生成。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "长期记忆不只是「忘没忘」。对象已经搬走时，坚持复原旧位置同样是错误；过快改写也可能把不该变的背景一起动掉。"
+      ],
+      "summary": [
+        "Memory Matters 用 Memo3R 对在线三维重建拆测记忆持久性、可塑性和选择性，主动制造过去与当前证据相矛盾的条件。"
+      ],
+      "insight": [
+        "评测不靠出一个综合重建分。保持实验拉长重访间隔，塑性实验让陈旧状态先进入记忆，再提供改变之后的观测；前景的目标是跟上新几何，背景的目标是不要跟着漂。与新状态条件或不同长度的记忆相比，可以把「旧内容干扰」和「只因为流跑得更长」区分开来。在相同协议里，某些显式保留空间指针、关键帧或 KV 的方法随间隔增长更稳定；作者并没有据此给所有显式记忆结构宣告胜利，因为内容能保留不等于在冲突时能选对。"
+      ],
+      "connection": [
+        "把前景和背景两项分数放在一起，比比较开关记忆后的一个总误差更诊断性。换成视频生成，首先需要确保两组回到可比的相机位置，再判断最新状态有没有被陈旧参考覆盖。"
+      ],
+      "limitations": [
+        "这里输入真实的后续画面，任务是复原观测后的三维场景；不测试无观测情况下能不能正确预测隐藏事件。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.04959v1",
+      "title": "What to Cache for Consistent Autoregressive Video Generation",
+      "authors": [
+        "Yishan Huang",
+        "Xiaoxi Liang",
+        "Haonan An",
+        "Jiasheng Zhang",
+        "Renlong Chen"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "video-generation",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。多骨干等预算与缓存干预，缺少状态失效规则。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "流式视频常把固定预算分给第一帧和最近帧，夹在中间的历史被清掉。身份漂移不一定是最近窗口太小，也可能是再也找不到没漂移之前的样子。"
+      ],
+      "summary": [
+        "SedimentKV 在起始锚点和短时窗口之外留一小块中段缓存。它不修改模型权重，也不为每次生成扫描整段历史。"
+      ],
+      "insight": [
+        "旧帧刚从短时窗口退出时进入候选流，按绝对时刻为每帧分配衰减权重，再用随机优先级保留有限容量；早期中段帧更易留住，但晚来的帧仍有机会。和均匀蓄水池对比时，同样的布局、候选和缓存预算只改变保留权重。论文另外干预、替换中段 KV，显示对后续画面具有影响。在四骨干同预算的 I2V 指令切换里，Wan2.1 的 ID Drop（越低越好）从 7.2 降到 2.7，指令遵循从 2.94 到 2.98；这不是把动作全部冻结来换身份指标，但指标也不能检查每个局部对象是否变对。"
+      ],
+      "connection": [
+        "可作为无需训练的历史采样基线。对同一对象，身份的早期干净证据可能仍有效，开合等可变属性的旧证据却可能已失效；两者是否应该使用同一个年龄权重值得单独测。"
+      ],
+      "limitations": [
+        "方法没有根据新观测对已失效状态做标注或撤销，也不是针对相机回访的几何检索器。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.03795v1",
+      "title": "MotionCast: Motion Forecasting for Dynamic Memory in Real-Time World Models",
+      "authors": [
+        "Zhiyuan Zhang",
+        "Wangguandong Zheng",
+        "Yansong Qu",
+        "Quanjian Song",
+        "Zesong Yang",
+        "Anbang Wang",
+        "Yuhao Liu",
+        "Jing Liao"
+      ],
+      "published": "2026-12-02",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5、证据 2/3、创新或可用性 1/2。轨迹驱动读写思路贴题，闭环错误传播未充分隔离。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "动态物体不是适合贴进静态地图的一块纹理。相机转走再回来，即便还要画同一个行人，也要在新的地方和姿态画他。"
+      ],
+      "summary": [
+        "MotionCast 先预测实例去哪，再读取该实例以前的外观，将外观放到新位置后生成下一段 RGB。"
+      ],
+      "insight": [
+        "维护场景记忆和对象外观。RGB 主干训练用 flow matching，并随机放入动态对象 patch 来适应有无动态条件；再用 LoRA、联合 RGB 与轨迹的 flow matching，让主干短暂预测两种模态。推理只取第一步粗轨迹，丢掉该次 RGB 预测，用彩色实例区域指导旧外观检索和位置合成，随后关闭轨迹 LoRA，剩余去噪用 RGB 主干完成。新生成帧经实例跟踪写回，成为下一段可用的历史。论文实时结果约 11 fps，使用 4 张 H20。"
+      ],
+      "connection": [
+        "这把「是谁」和「在哪里」分别交给外观检索与轨迹预测。理想诊断应将摆放位置、ID 和外观稳定三件事分开，不把一张看起来连贯的返回帧当作全对。"
+      ],
+      "limitations": [
+        "新的证据主要来自生成结果，预测错了也可能写回；未证明能依据独立观测撤销旧状态，或遵从任意遮挡期间事件。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.06308v1",
+      "title": "Introspective Features for Failure Prediction in Vision-Language-Action Models",
+      "authors": [
+        "Ziyao Shangguan",
+        "Ann Song",
+        "Tesca Fitzgerald"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5、证据 3/3、创新或可用性 1/2。跨三类动作策略与因果时序评测，但不执行恢复动作。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "低层策略注视点变了、连续动作段不一致，哪一种是必要调整，哪一种才是失控先兆？只看输出概率可能错过较早的信号。"
+      ],
+      "summary": [
+        "WAIT 从冻结 VLA 的内部活动和执行历史抽取时间特征，再拟合一个预测任务最终失败的监视器。"
+      ],
+      "insight": [
+        "论文将特征分为世界敏感性、注意力与归因的一致性、不同部件之间的协调、跨时间一致性。比如比较相邻两次调用在重叠控制步上的动作，也比较图像与本体状态变化时内部活动跟不跟着变。时间模型以回合最终成败为标签；同一失败回合的每个时刻并没有独立的错误真值。三类策略和两组 LIBERO 设置中，监视器在固定成功回合误报门槛下通常探测更早；文中部分提前量只对已经被正确检出的失败统计，不能理解成每个失败均有这么多缓冲时间。"
+      ],
+      "connection": [
+        "好的后续对照是先在相同误报率下计漏报和触发提前量，再真的执行一次重算动作或重想子目标，独立衡量有没有救回任务。"
+      ],
+      "limitations": [
+        "一些输入依赖梯度或模型内部访问；实机总延迟没有从这些结果推出。检测成功不等于存在可用补救，也不等于补救值得计算成本。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.06185v1",
+      "title": "WAX: Grounding World-Action Representation for Cross-Embodiment Robot Learning",
+      "authors": [
+        "Zhihao Sun",
+        "Xinjiang Wang",
+        "Yujian Hu",
+        "Liu Liu",
+        "Yuhan Guo",
+        "Haoyi Jiang",
+        "Xia Chen",
+        "Taojun Ding",
+        "Zhizhong Su",
+        "Yu-Gang Jiang",
+        "Zuxuan Wu"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5、证据 2/3、创新或可用性 1/2。坐标选择的对照很有用，联合输出的因果解释有限。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "把不同机器人或人手的数据放进同一个模型，动作数字未必表示同一件事：同样的右移会随参考相机和末端坐标的变化变义。"
+      ],
+      "summary": [
+        "WAX 给视频动态和末端运动选用共享的视觉参考框与任务空间表示，使模型能复用不同形态执行者的操作经验。"
+      ],
+      "insight": [
+        "条件侧以当前视觉和任务为起点，动作侧把不同来源运动转换成任务空间末端位姿，并用当前决策相机定下空间参考；后续时刻的动作并不是各自在新相机下重新定义。模型联合学习未来视觉动态与动作，用共享语义进行多来源训练。正文分别考察视觉参考和共享末端动作的影响，所以不应把跨形态结果全归因于数据更多。可先用一个不动的物体、一个在移动的相机检查数据：把同一个三维点映射回固定参考后，轨迹应该保持不动。"
+      ],
+      "connection": [
+        "共享坐标能少学一层无谓的视角变化，也值得作为 VLA 数据验收项；时间戳和左右臂约定仍须分别验。"
+      ],
+      "limitations": [
+        "方法对相机外参与末端参考定义有依赖。联合生成视觉和动作并不自动等同于给模型任意输入动作、就能做可验证的反事实模拟。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.06293v1",
+      "title": "Not All Tokens Are Worth Seeing: The Role of Background Tokens in Object-Centric Video Reasoning",
+      "authors": [
+        "Saman Motamed",
+        "Minghao Chen",
+        "Luc Van Gool",
+        "Iro Laina"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "video-mllm",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5、证据 3/3、创新或可用性 1/2。对视觉编码器做了较强因果对照，任务不在生成端。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "只按物体掩码裁视觉 token，可能以为保住了所有对象信息；但编码器在计算前景与背景之间的注意力时，已经把一些信息挪到了轮廓外围。"
+      ],
+      "summary": [
+        "论文用遮掉输入像素和只筛最后送入语言模型的 token 两种干预，证实紧邻物体的背景 token 可以携带物体信息。"
+      ],
+      "insight": [
+        "Plausibility 测试里，Qwen3-VL 的语言端只收到 halo token 时，若视觉编码器看到完整画面，识别物理违规为 61.0%；预先抹去物体、仍只给语言端同一圈 token，就只剩 7.2%。固定像素再改位置编码，或者只阻断特定编码器注意力，进一步区别了邻域携带的信息与背景像素自身的线索。邻域有用并非因为多看了任何几块 patch：搬到远处的位置或打乱空间关系会明显掉分。"
+      ],
+      "connection": [
+        "做对象中心压缩时，可在相同 token 预算下比较「物体加紧邻一圈」和「物体加远处对照」，不要把扩大预算误当成邻域作用。"
+      ],
+      "limitations": [
+        "这是冻结视觉语言模型在受控视频问答上的结果；没有证明相同 halo 能保持生成对象身份或改善闭环动作。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.02452v1",
+      "title": "CohereWorld: Reinforcing Spatial and Long-Horizon Consistency in Interactive World Models",
+      "authors": [
+        "Junyuan Xiao",
+        "Yawen Shao",
+        "Siyu Ren",
+        "Xin Zhou",
+        "Jingqi Tian",
+        "Cheng Chen",
+        "Kepan Nan",
+        "Chen Zhao",
+        "Zhennan Chen",
+        "Zhehan Kan",
+        "Yanlin Liu",
+        "FengJiao Chen",
+        "Xuezhi Cao",
+        "Wenming Yang",
+        "Dingkang Liang"
+      ],
+      "published": "2026-12-01",
+      "tags": [
+        "camera-return",
+        "video-world-model",
+        "video-generation"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5、证据 2/3、创新或可用性 1/2。以姿态对应刻画长环路，但动态区域并非主指标。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "只约束回到起点时的最后画面，会让模型之间的比较漏掉出程和返程一路发生的几何漂移。"
+      ],
+      "summary": [
+        "CohereWorld 对环路上目标相机位姿相对应的中间状态评分，并把长时一致性信号用于世界模型训练。"
+      ],
+      "insight": [
+        "作者把动作路径反向拼成环路，再在多个相位找相同目标姿态，用静态区域的特征与几何打分，密集化「该从哪里检查回访」这个信号。表格把常规动作准确率、单环端点、返程路径和重复环路相位拆开。381 帧档，单环端点 0.8440 对 WorldCompass 的 0.8007；同档常规动作准确率却是 47.80%，低于 LingBot-v2 的 57.15%。这两列并不矛盾：画面能回到像起点的位置，不代表每一个动作都跟随得更好。"
+      ],
+      "connection": [
+        "分开看给定命令、实际画面位姿和对象状态。目标命令一致时，也应排查模型是否靠缩小运动范围让路径一致性更容易。"
+      ],
+      "limitations": [
+        "主证据偏静态区域与特征代理度量，不支持「物体在视野外变化后，系统认出它的最新状态」的结论。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.00098v1",
+      "title": "EvoMA: Evolving Entity Memory Agent for Consistent Long Video Generation",
+      "authors": [
+        "Yifei Jia",
+        "Pengjun Fang",
+        "Yazhou Xing",
+        "Jingyi Fa",
+        "Junhong Ruan",
+        "Runtao Liu",
+        "Yingqing He",
+        "Yaguang Wu",
+        "Xiangjun Huang",
+        "Qifeng Chen"
+      ],
+      "published": "2026-11-30",
+      "tags": [
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5、证据 2/3、创新或可用性 1/2。状态版本与校验贴近问题，叙事转场非相机控制。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "多段生成里经常能画出第一次换装，但隔一镜又穿回去了。身份不变与属性不变是两回事。"
+      ],
+      "summary": [
+        "EvoMA 把长期记忆变成带版本的实体条目，用写入和检索策略分别管理「旧信息是否更新」与「下一镜用哪个版本」。"
+      ],
+      "insight": [
+        "多模态写入器根据已生成画面提议哪些实体属性变了，验证层再检查有无视觉证据；后续镜头由检索器选择参考。作者另外对写入与检索策略做优化。EvoVideo-Interactive 同时评价变更是否出现与后续是否保持。表 2 中起效分数从 Base 的 0.8617 到 GRPO 的 0.9238，而 persistence 从 0.9334 到 0.9205。训练并未让两项同时上涨；只报平均会把这层差别抹平。关闭校验的消融也显示，不受验证的修改会在记忆中积累。"
+      ],
+      "connection": [
+        "把「要求改」「画出来」「写进去」「后来继续用」分开验，才能对付生成器执行失败后却误写新状态，以及执行成功后忘了更新这两类问题。"
+      ],
+      "limitations": [
+        "叙事视频由镜头规划和实体参考驱动，不是同一几何场景的受控相机回访；验证器也可能误读自己的生成画面。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.00090v1",
+      "title": "Chain of Frames Requires Autoregressive Generation",
+      "authors": [
+        "Pablo Acuaviva",
+        "Sebastian Stapf",
+        "Aram Davtyan",
+        "Paolo Favaro"
+      ],
+      "published": "2026-11-30",
+      "tags": [
+        "video-generation",
+        "unified-understanding-generation"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5、证据 3/3、创新或可用性 1/2。顺序与预算对照扎实，证据限定在合成视觉推理。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "中间帧有时真的在做计算，有时只是和最后答案同时生成的插图。要用消融区分两者，不能只看生成视频通不通顺。"
+      ],
+      "summary": [
+        "论文在视觉谜题上比较逐帧自回归、整段联合生成和直接预测答案，检查同样的中间画面是否必须以合适顺序出现。"
+      ],
+      "insight": [
+        "三种生成方式在类似计算量下作比较：AR 让下一帧条件化于已经生成的前缀，联合生成同时去噪整段。Akari 控制把同样的一组灯泡状态按解题顺序或随机顺序重新训练；AR 在两种条件下分别得 84.1% 和 34.5%。这里改变的是训练轨迹顺序，不是对已经训练好的模型测试时乱序。长题上增加联合去噪步数也没有消掉差距。这说明有价值的不只是生成更多图像，而是中间状态以可以被后一步使用的次序出现。"
+      ],
+      "connection": [
+        "视频模型声称逐帧推理时，可用同一组状态、有序与乱序的等预算对照，而不是只与没有中间帧的模型比较。"
+      ],
+      "limitations": [
+        "受控谜题状态可读且解答有规则，不能直接转化成开放世界视频、真实操作或所有联合生成模型的能力排序。"
+      ]
+    }
+  ]
+}

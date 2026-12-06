@@ -103,3 +103,8 @@ SHA-256 values were reverified against the provenance above.
 245,060 bytes; Sans: 192,328 bytes, each with 1,387 codepoints. Both cmap tables
 cover every Han character in the generated archive. Local headless rendered-font
 inspection could not run because the Chromium executable was unavailable.
+
+2026-12-06 refresh: verified both official source checksums and regenerated both
+weight-400 subsets after building the new edition. Each subset covers 1,392
+codepoints, including all Han characters in the generated archive. Serif:
+246,440 bytes; Sans: 193,228 bytes.
