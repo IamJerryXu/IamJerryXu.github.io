@@ -108,3 +108,8 @@ inspection could not run because the Chromium executable was unavailable.
 weight-400 subsets after building the new edition. Each subset covers 1,392
 codepoints, including all Han characters in the generated archive. Serif:
 246,440 bytes; Sans: 193,228 bytes.
+
+2026-12-07 refresh: verified both official source checksums and regenerated both
+weight-400 subsets after building the new edition. Each subset covers 1,401
+codepoints, including all 1,340 Han characters in the generated archive. Serif:
+247,652 bytes; Sans: 194,244 bytes. This reports static glyph coverage.

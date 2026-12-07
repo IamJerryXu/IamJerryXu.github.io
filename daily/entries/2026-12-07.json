@@ -1,0 +1,433 @@
+{
+  "date": "2026-12-07",
+  "scope_note": "Six official Atom category queries retrieved 900 records, 748 distinct, none in the 16h or 36h submission window. All six canonical /new pages still exposed the Dec 4 listing at retrieval. This edition covers verifiably public v1 papers first appearing in the latest API snapshot relative to Dec 6, personally read on official v1 full-text pages; does not assert their official announcement date or complete coverage of a later /new batch.",
+  "papers": [
+    {
+      "arxiv_id": "2612.06631v1",
+      "title": "Ithaca: Geometry-Aware 3D Memory for Revisiting Generated Worlds",
+      "authors": [
+        "Yingwei Song",
+        "Kelly Peng",
+        "Yuan Gao",
+        "James Koppel",
+        "Justin Krenz",
+        "Li Fuxin",
+        "Huanrui Yang"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "camera-return",
+        "video-world-model",
+        "4d-object-centric"
+      ],
+      "score": 10,
+      "score_reason": "回访生成区域与返回真实区域分开量化；长路径写回消融直接。",
+      "motivation": [
+        "相机绕到首图没拍到的地方，生成器第一次自己画了一个柜子，回来时却可能换成另一个。仅检索输入图解决不了这种由模型自己创造的内容。"
+      ],
+      "summary": [
+        "Ithaca 将源图和生成关键帧写入持久的三维高斯记忆，在指定相机位姿渲染特征，同时取回贡献最大的关键帧，再用这些条件驱动 Wan 视频生成。Journey 专门将重走生成区域与回到真实区域拆开。"
+      ],
+      "insight": [
+        "源图由冻结 VGGT-Ω 恢复深度和特征，抬升到世界坐标；生成帧写入时用指令相机而不是从生成图再估相机，并用可重叠记忆对齐深度尺度。每个点带有颜色、特征及来源关键帧，按新段各视角的投影贡献取六张。每段 81 帧，后续段沿用 9 张已知帧；新帧从噪声起步，接收高斯颜色、几何特征、可覆盖区域、相机射线和放大程度。",
+        "写入主要补空白，段间交接处规则例外会替换生成点；它不是按真实物体状态做失效判断。训练只更新部分条件模块和 LoRA，使用流匹配，除了取真实历史也用模型早期滚动样本让训练看到生成误差。",
+        "结果最能说明问题的是难度差异：没有生成写回，短回访的返回 PSNR 只下降 0.07 dB；长路径消融的同位姿生成区域回访 LPIPS 从 0.226 变成 0.590。主表对 Spatia 的回访误差是 0.204 对 0.301，返家真实画面 PSNR 是 16.65 对 11.59 dB。Journey 另查有没有真的转够角度，避免一段几乎不动的画面在自相似分上占便宜。"
+      ],
+      "connection": [
+        "可把它作为固定状态的长回访基线：同相机位置比较未改背景、未改对象和改变对象，不要只看首尾一张合成图。若要研究更新，建议保留写入证据和时间，和这种几何补空规则做匹配对照。"
+      ],
+      "limitations": [
+        "记忆点固定不动，训练只用 RealEstate10K 的 480p 设置；同位姿复现旧画面不意味着能正确处理场景变化。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.07009v1",
+      "title": "Being Before Seeing: Persistent Video Worlds on Geometric Scaffolds",
+      "authors": [
+        "Yi-Hua Huang",
+        "Peter Hedman",
+        "Tuotuo Li",
+        "Ziyi Yang",
+        "Jan-Michael Frahm",
+        "Johannes Kopf",
+        "Xiaojuan Qi"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "camera-return",
+        "video-world-model",
+        "video-generation"
+      ],
+      "score": 10,
+      "score_reason": "先确定几何再回访；同骨干深度对照与写入消融使归因更清楚。",
+      "motivation": [
+        "若不断从新生成的视频重建三维地图，相机偏一点，写入位置就偏一点，下一次读记忆又会放大误差。Onto 不让生成器同时决定相机、几何和像素。"
+      ],
+      "summary": [
+        "Onto 用预先建立的三维场景提供逐帧深度，将外观潜变量写到体素面，再用几步式因果视频模型生成画面。在 125 条路线的消融中关闭记忆，闭环 PSNR 从 24.60 降到 17.85 dB。"
+      ],
+      "insight": [
+        "场景支架可以来自现成扫描、游戏资产或自动搭建的场景，只要求能渲染深度。给定相机后，深度与相机参数决定像素对应哪一面体素；VAE 特征写到这些体素面上，重访时渲染空间记忆图，并由学习的读取支路帮助生成。这里固定的是几何坐标，而不是永远固定颜色：视角和距离会影响是否替换外观记忆。",
+        "训练先用双向教师学深度条件和记忆读取；再让因果模型在教师强制下接续既有视频块；最后通过自身滚动及分布匹配训练少步学生。外部支架深度不受合成漂移反向影响，但模型仍可在几何边界内画错内容。",
+        "与只看首图和相机的系统相比，Onto 拿到额外逐帧深度。因此最有参考价值的是同骨干同深度的 MosaicMem 变体，以及从生成画面估计几何改用支架几何的消融；后者在 32 条闭环测试提高约 0.86–1.27 dB。真实采集的 28 个 DL3DV 场景中，作者报告加记忆后首尾闭环由 19.10 到 22.98 dB。"
+      ],
+      "connection": [
+        "很适合拆开研究「相机有没有回准」与「回准后世界画得对不对」。对有已知物理轨迹的对象，可以再对比由外部状态驱动的渲染与仅靠视频历史的预测，避免把更好的深度输入当成学会动态记忆。"
+      ],
+      "limitations": [
+        "变化可由外部支架或控制信号提供，不是从不可见事件推断；论文承认外观特征记忆可能压制波浪等动态纹理。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06469v1",
+      "title": "DejaVenu: Metric-Free Dynamic Spatial Memory for Mobile Robots in Changing Environments",
+      "authors": [
+        "Juexiao Zhang",
+        "Luca Macesanu",
+        "Yanheng Zhu",
+        "Mohammed K Imam",
+        "Yaxi Wang",
+        "Greta Perez-Haiek",
+        "Prem Sukhadwala",
+        "Xinhao Liu",
+        "Jing Zhang",
+        "Chen Feng"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "camera-return",
+        "4d-object-centric"
+      ],
+      "score": 10,
+      "score_reason": "真场景的新增、移除和搬移；直接消融时间衰减和是否回访。",
+      "motivation": [
+        "在动态环境里，记得曾经见过一个物体还不够。机器人需要知道上次去那个地方时它还在不在，但没回去看也不能凭时间流逝把它判成不存在。"
+      ],
+      "summary": [
+        "DejaVenu 从 RGB 建拓扑地点图，为每个物体按历次访问记录是否看到。DejaZoo 有 12 个重复走访的实景和标注的物体变化，报告 74.06 Macro-F1，比最强对照高 14.3 点。"
+      ],
+      "insight": [
+        "多路相机的地点识别特征用于匹配当前地点，图边记录邻接，不要求全局度量坐标。地点节点存物体外观特征和访问记录，重复观测合并。一次访问是连续归到同一地点的一段时间；离开时，该地点每个物体得到一个是否被检测到的标志。查询时先看是否从未匹配到，再用最相关物体最近一次访问状态区分现存和移除。",
+        "各方法共享 SAM 2 与 SigLIP 前端。去掉访问记录，移除类 F1 变为零；用固定时间衰减替代，能找回一些移除样本，但仍在场类别 F1 从 86.46 掉到 66.01，因为太久没重访的物体也被误删。作者并没有把这个定位到真正的物理消失：只要进入一个地点后始终没检测到，也会记一次缺失。"
+      ],
+      "connection": [
+        "在对象持续性评估里，建议把没有回去、回去了但目标不在视野或被挡、看清旧位置为空拆开。最后一种才是撤销旧位置的强证据。对搬移还需单独检验新位置身份是否正确绑定。"
+      ],
+      "limitations": [
+        "地点粒度较粗，遮挡、漏检和地点误匹配都会污染记录；不是渲染模型，也不支持精确操作的几何推断。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06840v1",
+      "title": "Learning Persistent-State World Models from Video",
+      "authors": [
+        "Danny Tran",
+        "Kristen Grauman"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "video-world-model",
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "状态持续性的序列损失有消融；规划以离线候选选择为主。",
+      "motivation": [
+        "完成某个动作后，画面可能看不出一项前置条件已满足；只预测下一帧容易丢掉这类信息，也很难用单张目标图表达复杂目标。"
+      ],
+      "summary": [
+        "PAST-WM 从过程视频学一个随动作演化的紧凑状态，用语言设定目标；模型在候选步骤上滚动状态，按预测终态与目标的接近程度选择计划。"
+      ],
+      "insight": [
+        "冻结的 PE-G 先把每段视频编码成特征，因果网络读历史得到当前状态。动作同时用文字编码和从后续示范片段推断的潜动作表示；单步损失区分真实与错误动作，多步损失在若干跨度上对比原序列和打乱或替换部分动作的序列。另学语言目标到目标状态的映射，并适配在线步骤错误检测。",
+        "WP-PP 与 PROSE-Bench 分别是 49.6% 和 37.6%；只用观测编码和七段上下文的变体分别低 11.7 和 4.4 个点。去掉多步训练损失后 WP-PP 降到 22.4%，低于四选一机会水平。PROSE-Bench 用其他视频的片段表示候选动作，正解也可以重排原片段顺序，减少照抄拍摄顺序的捷径。"
+      ],
+      "connection": [
+        "借来测试状态是否保留隐含前置条件：起点画面尽量相近，但此前执行的步骤不同，给相同候选动作检查预测后果是否改变。对机器人，另区分从候选示范编码动作与从真实待执行控制指令作预测。"
+      ],
+      "limitations": [
+        "实验不是物理机器人在线控制；潜动作来自候选观测片段，不能等同于拿到了实际机器人执行的动作。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.07511v1",
+      "title": "SpatialMem: Object-Level 3D Memory Boosts Spatial Understanding from Monocular Videos",
+      "authors": [
+        "You Li",
+        "Kaiwen Duan",
+        "Lingxi Xie",
+        "Pengfei Chen",
+        "Xinyue Huo",
+        "Jiannan Ge",
+        "Sida He",
+        "Honggang Qi",
+        "Qi Tian"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "4d-object-centric",
+        "video-mllm"
+      ],
+      "score": 9,
+      "score_reason": "对象分裂与误合并可量化；几何记忆和直接视频的干预有明确对照。",
+      "motivation": [
+        "单目视频重建会把两个挨着的物体粘在一起，也会把一个物体拆成几片。若此时直接给每个点簇一个 ID，计数和空间关系都可能从起点就错。"
+      ],
+      "summary": [
+        "SpatialMem 用跨视角掩码与外观修复候选身份，再把三维支持区域、属性和外观存成对象表，供几何程序或视觉语言模型读取。"
+      ],
+      "insight": [
+        "作者拆分连在一起的点簇，核验物体类别，再判断碎片是否属于同一物体。固定查询程序只变建库时，完整修复让计数、绝对距离、相对方向分别提高 20.9、6.5、8.2 点。加入最后整合后，过数样本由 458 降到 248，但少数有所增加，因此别只看总准确率。相同 64 和 128 帧预算下，ReVSI 七任务均分比 Qwen3-VL-32B 高 6.4、7.7 点。SQA3D 的精确匹配从无记忆主干的 53.2% 到 58.6%；固定读出权重替换对象表的消融能进一步排除增益只来自加了一个头。"
+      ],
+      "connection": [
+        "跨视角身份应同时扣重复与误合并。可让同一物体碎片、相邻同类物体、回访时的状态变化分开，先验证是谁，再问发生了什么。"
+      ],
+      "limitations": [
+        "主要是已采集片段的空间问答，不是在线状态演化；对象记忆构建与问答模型直接观看的帧预算也须分别看。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06836v1",
+      "title": "$Φ$-WAM: A Latent World Action Model Conditioned on Control-Relevant Transitions for Vision-Language Manipulation",
+      "authors": [
+        "Shuaiyang Xie",
+        "Jingyi Zhang",
+        "Yuxi Wang",
+        "He Guan",
+        "Xiuze Xia",
+        "Mingren Jia",
+        "Junyu Dong"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "预测确实参与推理时的动作生成；有门控和预测目标消融。",
+      "motivation": [
+        "未来特征里会混进背景、光照等信息，模型对接触结果也可能预测错。关键是预测哪些变化，以及什么时候该让预测影响动作。"
+      ],
+      "summary": [
+        "Φ-WAM 让 VLM 自回归输出控制相关的未来转移代码，由冻结的潜空间模型预测下一动作块末端的视觉特征，再用带一致性监督的门控影响连续动作生成。"
+      ],
+      "insight": [
+        "训练先学干扰变化的代码，再冻结该分支、从成对观测学控制相关的转移代码。执行时只有当前画面和指令，VLM 自己预测代码，将干扰代码置零，未来特征只作为证据，经残差门加到动作支路。LIBERO-Plus Long 匹配第三视角的结果为 55.0%，反应式对照 39.9%，无门控的通用预测为 43.7%，无门控的控制相关预测为 50.1%。作者的三项真机任务平均 75.6%，底座 UniVLA 40.0%，可作为多阶段接触任务的迁移参考。"
+      ],
+      "connection": [
+        "应分开测试预测内容和门控：同一数据、观测和动作预算下比较背景扰动与真实接触扰动，另把质量门控与收到新观测后的结果检查分开。"
+      ],
+      "limitations": [
+        "不是先下发动作、再拿实测结果和该动作的预测对照；潜转移条件不等于数值控制命令，也没有测试语言重思考。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.07090v1",
+      "title": "MaD-WAM: Unified Masked Discrete World-Action Modeling",
+      "authors": [
+        "Heng Yu",
+        "Alan Zhang",
+        "David D. Yuan",
+        "Juze Zhang",
+        "Ehsan Adeli"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "unified-understanding-generation"
+      ],
+      "score": 9,
+      "score_reason": "同一模型把共生成、正逆动力学和延迟条件放在可比设置中。",
+      "motivation": [
+        "联合输出未来视频和动作，不代表视频对某个具体的候选动作有反应。若生成时仍有旧动作在执行，两个输出也必须对同一段历史达成一致。"
+      ],
+      "summary": [
+        "MaD-WAM 以共享的离散掩码模型填充视频码和动作码；指定哪类 token 已知，可切到共生成、正向或逆向动力学。"
+      ],
+      "insight": [
+        "冻结的 Cosmos tokenizer 编码视觉，各控制维以离散箱表示动作，同一个预测器通过掩码重建训练。Push-T 规划中由固定外部策略给候选，真状态或预测视频作评分，执行前缀后再规划，故存在真正的动作条件对照。LIBERO-Long 延迟消融固定同一模型和已承诺动作：先补视频、再由其补未来动作，在注入 16 步延迟时比联合解码高 8.4–13.4 个百分点；无延迟时两者接近。"
+      ],
+      "connection": [
+        "判断视频条件是否有用，先匹配已经承诺的动作前缀和实际预算，再比较动作扰动是否改变预测及最终策略表现。"
+      ],
+      "limitations": [
+        "它是掩码离散扩散而非逐 token 纯 AR；模拟延迟与真实设备队列不同，不能从延迟消融推断语言规划有效。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06653v1",
+      "title": "GazeWAM: Intent-Aware Egocentric World Action Models",
+      "authors": [
+        "Dongze Wu",
+        "Lingni Ma",
+        "Yao Xie",
+        "Ali Behrooz",
+        "Conny Lu"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "意图线索做了输入干预，并用只看不动作为负例。",
+      "motivation": [
+        "第一视角中手附近往往有好几个物体。视觉预测很自然不等于选对交互对象，看到某物也不意味着一定准备触碰。"
+      ],
+      "summary": [
+        "GazeWAM 从过去 0.75 秒的视频、头腕运动与视线联合预测接下来 2 秒的视频与运动；视线既用于裁剪关注区域，也作为位置 token 输入。"
+      ],
+      "insight": [
+        "作者在未见地点上区分看后触碰、只看不碰，并从预测腕轨迹和三维候选框评估目标。至少三个干扰物更靠近手时，正确到达从 53.9% 到 61.9%；只看不碰时，误接近从 14.7% 到 11.1%。固定其他输入，改成盯一个可见干扰物，整体正确率少 9.5 点，误选该干扰物的频率变为 2.5 倍，说明模型确实依赖视线，而不只是吃到更多训练。"
+      ],
+      "connection": [
+        "评估意图和动作关联时要留一组动作本不该发生的片段，并分开目标是否选对、是否应该动、真实接触结果是否发生。"
+      ],
+      "limitations": [
+        "是人类运动预测，需要眼动设备和敏感数据；腕靠近三维框不是实际接触，也不等于可闭环控制机器人。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06925v1",
+      "title": "OmniStage: Directable Video Generation by Routing Unaligned Appearance References to Coarse 3D Geometry",
+      "authors": [
+        "Jiayi Wu",
+        "Zhimin Chen",
+        "Rui Zhao",
+        "Florian Schiffers",
+        "Xinjie Li",
+        "Zhenyu Liao",
+        "Yezhou Yang",
+        "Vimal Bhat"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "参考、几何和身份的条件路由清楚；适合身份控制而非动态推断。",
+      "motivation": [
+        "参考图和目标帧经常姿态不同，若先合成几张对齐的中间帧，一次身份粘错就会传到整段视频。"
+      ],
+      "summary": [
+        "OmniStage 从粗三维场景渲染带实例编号的法线图，直接将不对齐的主体外观和背景作为条件送进视频扩散。"
+      ],
+      "insight": [
+        "训练从普通视频估法线、追踪实例、生成参考和说明，并独立扰动参考的姿势、视点与上下文以减少复制捷径。粗几何提供位置、轮廓和相机，随机布局的外观参考没有目标时间戳，前景使用同一实例 ID 绑定。以 LoRA 适配 Wan2.2-14B，用同一流匹配目标做外观路由和合成。作者用 500 段 OmniVid-Eval 同时量相机和人体姿态；另在 735 个 HUMOTO 片段测对象轨迹，未支持某类控制的对照需分开看。"
+      ],
+      "connection": [
+        "若想判断身份一致是否来自显式 ID，可以在固定几何路径时换一组外观参考；若只对最终输出评分，容易把几何控制准确错算成对象身份正确。"
+      ],
+      "limitations": [
+        "显式 ID、法线和运动由外部提供；不验证遮挡期间是否自动保持或更新场景状态。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.07124v1",
+      "title": "ReMind: Selective Memory Access for Streaming Video Understanding",
+      "authors": [
+        "Yi Lu",
+        "Yutong Feng",
+        "Tong Bu",
+        "Zhebo Wang",
+        "Zhaofei Yu",
+        "Ge Li"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "video-mllm"
+      ],
+      "score": 8,
+      "score_reason": "在线历史路由消融包含实时精度、回查精度和成本三条线。",
+      "motivation": [
+        "历史看得太多，不仅慢，还会干扰本来只看最近帧就能答对的问题。困难在于检索之前先决定是否需要历史，检索之后再决定相信哪些证据。"
+      ],
+      "summary": [
+        "ReMind 把连续视频分为事件，分别保存原始帧和描述；提问时先判断能否直接回答，确有必要才检索并筛选历史帧，再和最近观察一起回答。"
+      ],
+      "insight": [
+        "生成式路由可换成一次前向的 Jev 判别头，并保留生成式问答。OVO-Bench 路由消融在同一阅读设置下，始终回忆的实时与历史回溯分别为 75.92% 和 61.45%，自适应为 79.86% 和 60.77%，平均耗时从 3.894 秒到 1.940 秒。作者还对照了只用最近帧以及不筛选检索候选的方案，故可以看清是访问路径而非一味增加上下文长度的收益。"
+      ],
+      "connection": [
+        "在回访时把「要不要找旧证据」和「找到了是否仍有效」分开调试，可从不读取、只读取适用记录和把旧记录全塞进去三组起步。"
+      ],
+      "limitations": [
+        "论文是视频问答而非生成、行动或记忆失效模型。门控依赖事件切分和查询，不能证明视觉世界在不可见期间被正确更新。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.06538v1",
+      "title": "TrajPhysBench: Simulation-Grounded, Trajectory-Level Evaluation of Physical Realism in Video Generation",
+      "authors": [
+        "Zerui Wang"
+      ],
+      "published": "2026-12-03",
+      "tags": [
+        "video-generation",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "先验证评估仪器并报告误报；适合做物理轨迹测量参考。",
+      "motivation": [
+        "视频像不像真的，无法直接告诉我们摆动周期对不对、物体有没有真的碰撞，尤其相机也在同时移动。"
+      ],
+      "summary": [
+        "TrajPhysBench 先在模拟器定义可行轨迹及允许区间，再从视频中跟踪并补偿相机运动，用轨迹几何、动力规律和事件时刻等评分。"
+      ],
+      "insight": [
+        "作者以稠密点轨迹估二维单应变换并找最显著刚性运动组，轨迹配准只允许变时间原点、不许变播放速度，否则错误重力可被时长和比例吸收。798 段已知轨迹的渲染视频中，被跟踪目标的中位位置误差约为运动范围的 1%；但冻结阈值在恢复轨迹上误报 38 个真实合理的 114 个片段，且双体碰撞的第二物体丢失率为 58%。评估测得的偏差可能来自识别，不一定是生成错。"
+      ],
+      "connection": [
+        "建议先用已知真值和相同相机路径检验计分器，再用它给模型打分；无法可靠追踪的片段加显式未知，另测相机变化和物体动力学。"
+      ],
+      "limitations": [
+        "这一版没有生成器得分或排名；单应近似在强视差或多个对象同时运动时尤其值得检查。"
+      ],
+      "reading_depth": "partial_text"
+    },
+    {
+      "arxiv_id": "2612.07358v1",
+      "title": "ExAbs-JEPA: Learning Execution-Aware Abstractions for Hierarchical World Models",
+      "authors": [
+        "Junhao Chen",
+        "Zhen Tian",
+        "Ling Chen",
+        "Liangjian Wen",
+        "Xia Hua",
+        "Richard Yu"
+      ],
+      "published": "2026-12-04",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 8,
+      "score_reason": "以动作预算定义可执行性，包含候选和真机证据；限于具体控制器。",
+      "motivation": [
+        "在图像或潜变量里两个状态很像，不表示现有低层控制器能在给定时间内从其中一个到另一个。把不可执行子目标交给高层只会浪费后续动作预算。"
+      ],
+      "summary": [
+        "ExAbs-JEPA 在预训练世界模型上学习面向执行的抽象，用低层控制器在预算内能不能完成来筛选规划子目标。"
+      ],
+      "insight": [
+        "论文在仿真和真机中用同一个最终目标比较分层与平坦规划，并做同源候选诊断，将十步预算下是否完成与潜空间远近比较。Reach-Wall 的 96 个请求中，同为 100 步预算，平坦、普通分层和 ExAbs 分别达到目标 31、33、44 次；用最终时刻仍成功计分，三者分别为 21、28、35 次。这说明曾经到达和最后保持也应分开报告。真机另测先按按钮再开窗或抽屉的多阶段问题，没有提前给阶段标签。"
+      ],
+      "connection": [
+        "可用已确认的前置条件是否能由当前控制器在预算内恢复，区分轻微偏差和真正需要改变子目标的失败；固定起点与预算再比较建议。"
+      ],
+      "limitations": [
+        "它证明的是特定规划层和低层控制器的可执行性，不是通用语义理解或端到端语言重思考。"
+      ],
+      "reading_depth": "partial_text"
+    }
+  ]
+}
