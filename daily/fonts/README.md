@@ -113,3 +113,8 @@ codepoints, including all Han characters in the generated archive. Serif:
 weight-400 subsets after building the new edition. Each subset covers 1,401
 codepoints, including all 1,340 Han characters in the generated archive. Serif:
 247,652 bytes; Sans: 194,244 bytes. This reports static glyph coverage.
+
+2026-12-08 refresh: verified both official source checksums and regenerated both
+weight-400 subsets from the updated archive. Each cmap covers all 1,351 Han
+characters, including 11 new characters. Serif: 249,436 bytes; Sans:
+195,788 bytes. This is static glyph coverage.
