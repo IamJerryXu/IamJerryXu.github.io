@@ -147,7 +147,7 @@ function tossedServe(axis='x',direction=1,fps=240){
   }
   assert.equal(g.phase,'playing');const served=events.find(e=>e.type==='serve'&&e.side==='player');assert(served);
   assert(served[axis==='x'?'spinSide':'spinTop']*direction>.05,JSON.stringify({axis,direction,fps,served}));
-  assert.equal(served[axis==='x'?'spinTop':'spinSide'],0);assert(Math.hypot(served.spinTop,served.spinSide)<=.55);
+  assert.equal(served[axis==='x'?'spinTop':'spinSide'],0);assert(Math.hypot(served.spinTop,served.spinSide)<=(served.spinTop<0?.95:.55));
   const serveBall={...g.ball},serveShot={...g.shot,expected:[...g.shot.expected]};
   assert(g.ball.z>.24);assert(g.ball.vy<0);assert.deepEqual(g.shot.expected,['player','opponent']);
   assert(!g.toss());
@@ -222,3 +222,63 @@ const powers=[0,.8,3].map(poweredReturn);assert(powers[0].lastContact.power<powe
 function poweredServe(velocity){const events=[],g=new Game({assisted:true,random:()=>.5,onEvent:e=>events.push(e)});g._heightAssist=false;g.phase='tossing';g.server='player';g.ball={x:0,y:2.88,z:.65,vx:0,vy:0,vz:-1,spinTop:0,spinSide:0,rotation:0};g._lastPoseTime=0;g.playerVelocityZ=velocity;g.strikeServe();while(g.phase==='playing'&&g.hits===0)g.step(1/240);assert.deepEqual(events.filter(e=>e.type==='bounce').slice(0,2).map(e=>e.side),['player','opponent']);return events.find(e=>e.type==='serve');}
 const servePowers=[0,.8,3].map(poweredServe);assert(servePowers[0].power<servePowers[1].power&&servePowers[1].power<servePowers[2].power);assert(servePowers[0].speed<servePowers[1].speed&&servePowers[1].speed<servePowers[2].speed);
 console.log('PASS: profile persistence, distinct movement/reaction/power/spin, probabilistic errors and dive event, forward-stroke return/serve speed, legal powered serves.',errorStats);
+
+
+// Down-cut serves use contact-time paddle velocity rather than a diluted
+// 60 ms average. The same real gesture works across render frame rates.
+for(const fps of [30,60,120,144,240]){
+  const cut=tossedServe('z',-1,fps);
+  assert(cut.served.spinTop<-.5,`weak chop at ${fps}: ${cut.served.spinTop}`);
+}
+let lowCutEvents=[],lowCut=new Game({assisted:true,random:()=>.5,onEvent:e=>lowCutEvents.push(e)});
+lowCut.setPlayerPose(0,.28);advance(lowCut,.2);lowCut.toss();const lowCutStart=lowCut.time;
+while(lowCut.phase==='tossing'){
+  const elapsed=lowCut.time-lowCutStart;
+  if(elapsed>.7)lowCut.setPlayerPose(0,.28-(elapsed-.7)*2);
+  lowCut.step(1/240);
+}
+const lowContact=lowCutEvents.find(e=>e.type==='serve');
+assert(lowContact&&lowContact.z<.24&&lowContact.z>.14&&lowContact.spinTop<-.6);
+// Holding the paddle still against a heavy backspin ball now hits the net;
+// a deliberate upward brush clears it, with the same incoming trajectory.
+for(const fps of [30,60,120,144,240]){
+  const passiveCut=transfer(-.5,0),liftedCut=transfer(-.5,0,.55,0);
+  const passiveEvents=[],liftedEvents=[];
+  passiveCut.onEvent=e=>passiveEvents.push(e);liftedCut.onEvent=e=>liftedEvents.push(e);
+  while(passiveCut.phase==='playing'&&passiveCut.hits===1)passiveCut.step(1/fps);
+  while(liftedCut.phase==='playing'&&liftedCut.hits===1)liftedCut.step(1/fps);
+  assert.equal(passiveCut.pointReason,'net');assert.equal(passiveCut.scores.opponent,1);
+  assert(liftedEvents.some(e=>e.type==='bounce'&&e.side==='opponent'));
+  assert(!liftedEvents.some(e=>e.type==='net'));
+}
+// A real Xu Xin chop survives flight and the bounce strongly enough to punish
+// a passive block, instead of relying on an artificially placed spinning ball.
+const xuCutEvents=[],xuCut=assistedFixture({x:0,y:-.14,z:.4,vx:0,vy:-3,vz:0,spinTop:0,spinSide:0,rotation:0},{...shot,bounceCount:1});
+xuCut.setOpponent('xuxin');xuCut.random=()=>.5;xuCut.hits=2;xuCut.onEvent=e=>xuCutEvents.push(e);xuCut.returnBall('opponent');
+advance(xuCut,1.4);assert.equal(xuCut.pointReason,'net');assert.equal(xuCut.scores.opponent,1);
+assert(xuCutEvents.some(e=>e.type==='hit'&&e.side==='player'&&e.incomingTop<-.35));
+console.log('PASS: strong real down-cut serves, low contact, heavy-backspin net error, upward-lift recovery, and Xu Xin chop through a full rally.');
+
+// Contact follows the visible tilted paddle, including high balls and fast
+// sweeps. Clear gaps and pre-bounce/remote overlaps remain misses above.
+function visualFixture(kind){
+  const g=assistedFixture({x:kind==='outside'?.32:kind==='tilted'?.094:0,y:kind==='sweep'?2.95:2.88,z:kind==='tilted'?.7:1.2,vx:0,vy:.1,vz:0,spinTop:0,spinSide:0,rotation:0});
+  g._heightAssist=false;g.playerZ=g.playerTargetZ=kind==='tilted'?.4:1.2;
+  g.playerX=kind==='sweep'?-.2:0;g.playerTarget=kind==='sweep'?.2:0;
+  g._motionHistory=kind==='tilted'?[{time:-.06,x:.18,z:.28},{time:0,x:0,z:.4}]:[{time:0,x:g.playerX,z:g.playerZ}];
+  g._lastPoseTime=0;return g;
+}
+for(const kind of ['high','tilted']){const g=visualFixture(kind);g.step(1/240);assert.equal(g.hits,1,kind);}
+const visibleGap=visualFixture('outside');visibleGap.step(1/240);assert.equal(visibleGap.hits,0);
+for(const fps of [30,60,120,144,240]){const sweep=visualFixture('sweep');advance(sweep,.05,fps);assert.equal(sweep.hits,1);}
+console.log('PASS: high visible contacts, tilted-paddle tip, fast swept hits at five frame rates, and genuine gap misses.');
+
+// A short late-reach window behind the end line should not award a miss while
+// the drawn ball is still crossing the paddle. It still has a finite cutoff.
+const behind=assistedFixture({x:0,y:3.18,z:.7,vx:0,vy:2,vz:0});
+behind._heightAssist=false;behind.playerZ=behind.playerTargetZ=.4;
+behind._motionHistory=[{time:0,x:0,z:.4}];behind.step(1/240);assert.equal(behind.hits,1);
+const tooLate=assistedFixture({x:0,y:3.29,z:.7,vx:0,vy:2,vz:0});
+tooLate._heightAssist=false;tooLate.playerZ=tooLate.playerTargetZ=.4;
+advance(tooLate,.02);assert.equal(tooLate.hits,0);assert.equal(tooLate.pointReason,'miss');
+console.log('PASS: visible late reach behind end line, with a finite miss boundary.');

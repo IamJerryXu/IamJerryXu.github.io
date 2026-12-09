@@ -34,3 +34,13 @@
 .game-sound-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .game-sound-toggle[aria-pressed=false] svg{opacity:.55}
 .game-sound-toggle[aria-pressed=true]{color:var(--blue)}
+
+/* Grip anatomy is separate from the animated paddle so contact stays centered. */
+.opponent-grip--penhold{display:none}
+.rally-stage[data-opponent=malong] .opponent-grip--shakehand{transform:scaleX(-1)}
+.rally-stage[data-opponent=xuxin] .opponent-grip--shakehand{display:none}
+.rally-stage[data-opponent=xuxin] .opponent-grip--penhold{display:inline}
+.racket-hand{fill:#e9c4a1;stroke:#b98d70;stroke-width:.7;stroke-linejoin:round}
+.racket-finger{fill:none;stroke:#efcfaf;stroke-width:4.3;stroke-linecap:round;stroke-linejoin:round}
+.racket-knuckle{fill:none;stroke:#bc9274;stroke-width:.65;stroke-linecap:round}
+.pointer-lock-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:9px 0 3px}

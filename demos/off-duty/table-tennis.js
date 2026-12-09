@@ -25,6 +25,8 @@
   let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
   let pointer=null,press=null,suppressClick=false;
+  let lastPointerType='mouse',lockPending=false,wasLocked=false,releasedAt=-Infinity;
+  const locked=()=>document.pointerLockElement===stage;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const {manualMinZ,manualMaxZ}=TableTennisGame.constants;
   const verticalScale=85*(.72+.28*2.88/2.74);
@@ -80,8 +82,9 @@
   game.setPlayerPose(0,.4);
   reflectOpponent();
   function reflectOpponent(){
+    stage.dataset.opponent=game.opponentProfile;
     $('opponent-name').textContent=opponentNames[game.opponentProfile];
-    document.querySelectorAll('[data-opponent]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.opponent===game.opponentProfile)));
+    document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.opponent===game.opponentProfile)));
   }
   function project(x,y,z=0){const t=y/2.74;return{x:200+(x/.76)*(95+83*t),y:98+194*t-z*85*(.72+.28*t),scale:.66+.34*t};}
   function reflectState(){
@@ -156,7 +159,7 @@
     game.resetPaddleMotion();
   }
   function aim(event){
-    if(paused||event.isPrimary===false)return;
+    if(locked()||paused||event.isPrimary===false)return;
     if(press&&press.id===event.pointerId&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>6)press.dragged=true;
     if(event.pointerType==='touch'&&!stage.hasPointerCapture(event.pointerId))return;
     if(!pointer||pointer.id!==event.pointerId)anchor(event);
@@ -167,11 +170,61 @@
     if(z===manualMinZ||z===manualMaxZ){pointer.z=z;pointer.y=p.y;}
     settleUntil=performance.now()+140;schedule();
   }
-  stage.addEventListener('pointerenter',event=>{if(event.isPrimary!==false&&event.pointerType!=='touch')anchor(event);});
+  function pauseMatch(){
+    if(!['playing','tossing'].includes(game.phase))return;
+    paused=true;cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');
+    $('stage-prompt').textContent='Paused · Click to resume';reflectState();
+  }
+  function releaseMouse(){if(locked())document.exitPointerLock();}
+  function lockFailed(){
+    if(!lockPending)return;
+    lockPending=false;
+    const hint=$('pointer-lock-hint');
+    if(hint)hint.textContent='Mouse lock unavailable · Move to play, or use arrow keys';
+    start();
+  }
+  function lockAndStart(){
+    if(lockPending)return;
+    if(locked()||lastPointerType!=='mouse'||!stage.requestPointerLock){start();return;}
+    lockPending=true;
+    try{const request=stage.requestPointerLock();if(request?.catch)request.catch(lockFailed);}
+    catch{lockFailed();}
+  }
+  document.addEventListener('pointerlockchange',()=>{
+    const active=locked();stage.dataset.pointerLocked=String(active);
+    const hint=$('pointer-lock-hint');
+    if(hint)hint.textContent=active?'Mouse locked · Esc to release and pause':'Click the court to lock the mouse · Esc to release';
+    if(active){
+      wasLocked=true;resetMotion();
+      if(lockPending){lockPending=false;start();}
+    }else if(wasLocked){
+      wasLocked=false;releasedAt=performance.now();lockPending=false;pauseMatch();resetMotion();
+    }
+  });
+  document.addEventListener('pointerlockerror',lockFailed);
+  document.addEventListener('mousemove',event=>{
+    if(!locked()||paused)return;
+    const matrix=$('rally-scene').getScreenCTM();if(!matrix)return;
+    const inverse=matrix.inverse();
+    const dx=inverse.a*event.movementX+inverse.c*event.movementY;
+    const dy=inverse.b*event.movementX+inverse.d*event.movementY;
+    game.setPlayerPose(game.playerTarget+dx/(95+83*(2.88/2.74))*.76,
+      clamp(game.playerTargetZ-dy/verticalScale,manualMinZ,manualMaxZ));
+    settleUntil=performance.now()+140;schedule();
+  });
+  // Keep Escape inside the game instead of closing the surrounding Playground.
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&(locked()||performance.now()-releasedAt<250)){
+      event.preventDefault();event.stopImmediatePropagation();pauseMatch();releaseMouse();
+    }
+  },true);
+  stage.addEventListener('pointerenter',event=>{if(!locked()&&event.isPrimary!==false&&event.pointerType!=='touch')anchor(event);});
   stage.addEventListener('pointermove',aim);
   stage.addEventListener('pointerdown',event=>{
     if(event.button!==0||event.isPrimary===false)return;
-    suppressClick=false;stage.setPointerCapture(event.pointerId);anchor(event);
+    lastPointerType=event.pointerType||'mouse';suppressClick=false;
+    if(locked())return;
+    if(event.pointerType==='touch')stage.setPointerCapture(event.pointerId);anchor(event);
     press={id:event.pointerId,x:event.clientX,y:event.clientY,dragged:false};aim(event);
   });
   stage.addEventListener('pointerup',event=>{
@@ -182,8 +235,8 @@
     settleUntil=performance.now()+240;schedule();
   });
   stage.addEventListener('pointercancel',event=>{if(pointer?.id===event.pointerId){suppressClick=true;resetMotion();}});
-  stage.addEventListener('pointerleave',event=>{if(pointer?.id===event.pointerId&&!stage.hasPointerCapture(event.pointerId))resetMotion();});
-  stage.addEventListener('click',event=>{if(event.detail&&suppressClick){suppressClick=false;return;}start();});
+  stage.addEventListener('pointerleave',event=>{if(!locked()&&pointer?.id===event.pointerId&&!stage.hasPointerCapture(event.pointerId))resetMotion();});
+  stage.addEventListener('click',event=>{if(event.detail&&suppressClick){suppressClick=false;return;}if(event.detail)lockAndStart();else start();});
   stage.addEventListener('keydown',event=>{
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();keys.add(event.key);schedule();}
     if(event.repeat&&['Enter',' '].includes(event.key))event.preventDefault();
@@ -193,7 +246,7 @@
   $('pause-game').addEventListener('click',()=>{
     if(!['playing','tossing'].includes(game.phase))return;
     paused=!paused;last=0;
-    if(paused){cancelAnimationFrame(frame);frame=0;resetMotion();sound('stop');$('stage-prompt').textContent='Paused · Click to resume';}
+    if(paused){pauseMatch();releaseMouse();}
     else schedule();reflectState();
   });
   function resetMatch(){
@@ -204,15 +257,15 @@
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }
   $('reset-game').addEventListener('click',resetMatch);
-  document.querySelectorAll('[data-opponent]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(button=>button.addEventListener('click',()=>{
     game.setOpponent(button.dataset.opponent);resetMatch();
     reflectOpponent();
     $('game-hint').textContent=`Opponent: ${opponentNames[game.opponentProfile]}. Click to toss and start a new match.`;
   }));
-  function suspend(){cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');}
+  function suspend(){pauseMatch();releaseMouse();cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(['playing','tossing'].includes(game.phase))schedule();});
   window.addEventListener('pagehide',suspend);
   window.addEventListener('pageshow',()=>{if(['playing','tossing'].includes(game.phase))schedule();});
-  window.addEventListener('blur',resetMotion);
+  window.addEventListener('blur',()=>{if(locked()){pauseMatch();releaseMouse();}else resetMotion();});
   reflectState();draw();
 })();
