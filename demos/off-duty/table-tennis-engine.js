@@ -7,9 +7,9 @@
   const MANUAL_MIN_Z=-.15, MANUAL_MAX_Z=1.85;
   const TOP_MAGNUS=.65, SIDE_MAGNUS=.70, TOP_TRANSFER=.45, SIDE_TRANSFER=.55;
   const OPPONENTS={
-    malong:{move:1.5,reaction:.07,aim:.045,power:1.12,spin:1.05,error:.055,dive:0},
-    wang:{move:.95,reaction:.15,aim:.15,power:.97,spin:.85,error:.24,dive:.22},
-    xuxin:{move:1.25,reaction:.10,aim:.075,power:1.04,spin:2.1,error:.10,dive:0}
+    malong:{move:1.5,reaction:.07,aim:.045,power:1.12,spin:1.05,read:.94,error:.055,dive:0},
+    wang:{move:.95,reaction:.15,aim:.15,power:.97,spin:.85,read:.62,error:.24,dive:.22},
+    xuxin:{move:1.25,reaction:.10,aim:.075,power:1.04,spin:2.1,read:.88,error:.10,dive:0}
   };
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const other = side => side === 'player' ? 'opponent' : 'player';
@@ -169,7 +169,7 @@
       this.server = this.serverForScore();
       this.emit('point', winner, {reason, finished:this.phase === 'finished'});
     }
-    returnBall(side) {
+    returnBall(side,stroke) {
       const ball = this.ball, direction = side === 'opponent' ? 1 : -1;
       const contact = ball.x - (side === 'player' ? this.playerX : this.opponentX);
       // Off-centre human contact changes the shot angle; an extreme edge can go out.
@@ -179,7 +179,7 @@
       // Brushing direction and strength come from recent *actual paddle motion*.
       // No pointer distance, held mode, or earlier stroke is reused on contact.
       const fresh=side==='player'&&this.time-this._lastPoseTime<=.12;
-      const motionX=fresh?this.playerVelocity:0,motionZ=fresh&&!this._heightAssist?this.playerVelocityZ:0;
+      const motionX=fresh?(stroke?.x??this.playerVelocity):0,motionZ=fresh&&!this._heightAssist?(stroke?.z??this.playerVelocityZ):0;
       const clean=v=>Math.abs(v)<.06?0:v;
       const incomingTop=ball.spinTop||0,incomingSide=ball.spinSide||0;
       const opponent=OPPONENTS[this.opponentProfile];
@@ -188,6 +188,7 @@
       // rotation therefore changes sign when the shot reverses. Paddle friction
       // then adds its own rotation: brushing can cancel or reinforce that spin.
       let brushTop=clamp(clean(motionZ)/2.1,-1,1),brushSide=clamp(clean(motionX)/2.8,-1,1);
+      let backspinResponse=null;
       if(side==='opponent'){
         // AI reads the incoming rotation and compensates most, not all, of it.
         // Its own varied brush is separate from the remaining passive transfer.
@@ -197,6 +198,16 @@
         landingX+=(this.random()-.5)*opponent.aim*2;
         if(this.random()<(dive?.46:opponent.error))landingX=(this.random()<.5?-1:1)*(1.03+this.random()*.12);
         if(dive)this.emit('opponent-action',side,{action:'dive',direction:ball.x>=this.opponentX?1:-1});
+        const backspin=Math.max(0,-incomingTop);
+        if(backspin>.12){
+          // Reading spin selects an actual lifting stroke, not an invisible
+          // exemption from rubber friction. A late flat drive can hit the net.
+          const readChance=opponent.read*(dive?.45:1)/(1+Math.max(0,backspin-.3)*.6);
+          const readsSpin=this.random()<readChance;
+          backspinResponse=readsSpin?'lift':'misread';
+          if(readsSpin)brushTop=Math.max(brushTop,backspin*(.75+.15*this.random()));
+          else brushTop=Math.min(brushTop,.04);
+        }
       }
       let spinTop=clamp(brushTop-incomingTop*TOP_TRANSFER,-1.15,1.15);
       let spinSide=clamp(brushSide-incomingSide*SIDE_TRANSFER,-1.15,1.15);
@@ -216,18 +227,24 @@
       ball.vz+=.5*TOP_MAGNUS*spinTop*Math.abs(ball.vy)*flight*averageDecay;
       // Backspin drags the rebound down at the rubber. The automatic landing
       // solution above must not erase this contact error. A deliberate upward
-      // brush provides lift; AI reads most of the spin but does not cancel it all.
+      // brush provides lift. Both sides must make that stroke to compensate.
       const incomingBackspin=Math.max(0,-incomingTop);
-      const readSpin=side==='opponent'?incomingBackspin*(this.opponentProfile==='malong'?.94:this.opponentProfile==='xuxin'?.9:.66):0;
       const lift=Math.max(0,brushTop)*1.5;
-      const unhandledBackspin=Math.max(0,incomingBackspin-readSpin-lift);
+      const unhandledBackspin=Math.max(0,incomingBackspin-lift);
       ball.vz-=unhandledBackspin*3;
       ball.spinTop=spinTop;ball.spinSide=spinSide;ball.spinMode=spin;
       const speed=Math.hypot(ball.vx,ball.vy,ball.vz);
-      this.lastContact={side,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,time:this.time};
+      this.lastContact={side,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,time:this.time};
       this.shot = {side, receiver:other(side), serve:false, bounceCount:0, expected:[other(side)],spin,spinTop,spinSide};
       this.hits++; this.aiDelay = opponent.reaction;
-      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive});
+      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse});
+    }
+    contactStroke() {
+      // Preserve stable strength between sparse mouse events, but never let a
+      // preparatory stroke override the direction of a reversal at contact.
+      const currentDirection=(recent,current)=>Math.abs(current)>.06&&recent*current<=0?current:recent;
+      return {x:currentDirection(this.playerVelocity,this._paddleVX),
+        z:currentDirection(this.playerVelocityZ,this._paddleVZ)};
     }
     movePaddles(dt) {
       // Exact critically damped integration avoids frame-rate-dependent motion.
@@ -337,7 +354,7 @@
         const z=prev.z+(b.z-prev.z)*t;
         if((x0+dx*t)**2+(y0+dy*t)**2<=1&&z>.02&&z<=MANUAL_MAX_Z+.3){
           b.x=prev.x+(b.x-prev.x)*t;b.y=prev.y+(b.y-prev.y)*t;b.z=z;
-          this.returnBall('player');return;
+          this.returnBall('player',this.contactStroke());return;
         }
       }
       const line=near?(this.assisted?3.30:NEAR):FAR;
@@ -348,7 +365,7 @@
         if(near&&this.assisted){this.award(shot.side,'miss');return;}
         const paddle=near?previousPaddle.x+(this.playerX-previousPaddle.x)*t:previousPaddle.opponentX+(this.opponentX-previousPaddle.opponentX)*t;
         const paddleZ=near?previousPaddle.z+(this.playerZ-previousPaddle.z)*t:previousPaddle.opponentZ+(this.opponentZ-previousPaddle.opponentZ)*t;
-        if (Math.abs(b.x-paddle)<=PADDLE_RADIUS && Math.abs(b.z-paddleZ)<=.30 && b.z>.02 && b.z<.95) this.returnBall(shot.receiver);
+        if (Math.abs(b.x-paddle)<=PADDLE_RADIUS && Math.abs(b.z-paddleZ)<=.30 && b.z>.02 && b.z<.95) this.returnBall(shot.receiver,near?this.contactStroke():undefined);
         else this.award(shot.side,'miss');
       }
       if (this.phase==='playing' && (Math.abs(b.x)>1.7 || b.y < -.5 || b.y > (this.assisted?3.42:3.24))) this.award(shot.bounceCount >= shot.expected.length ? shot.side : other(shot.side),'out');

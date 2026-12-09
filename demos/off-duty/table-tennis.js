@@ -20,7 +20,7 @@
   stage.addEventListener('pointerdown',()=>sound('unlock'));
   stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
   let frame=0,last=0,paused=false;
-  let farStroke=0,farDive=0,farDiveSign=1;
+  let farStroke=0,farDive=0,farDiveSign=1,farLift=false;
   const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin'};
   let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
@@ -34,7 +34,8 @@
     const top=event.spinTop||0,side=event.spinSide||0;
     const vertical=Math.abs(top)>.12?(top>0?'Topspin':'Backspin'):'';
     const lateral=Math.abs(side)>.12?(side>0?'Right sidespin':'Left sidespin'):'';
-    return vertical&&lateral?`${lateral} · ${vertical}`:vertical||lateral||'Flat';
+    const name=vertical&&lateral?`${lateral} · ${vertical}`:vertical||lateral||'Flat';
+    return event.backspinResponse==='lift'?`Lift vs backspin · ${name}`:name;
   }
   function resetMotion(){pointer=null;press=null;keys.clear();game.resetPaddleMotion();paddleTrail.length=0;}
   function clearShot(){ $('shot-label').textContent='Ready when you are';$('shot-strength').style.setProperty('--strength','0'); }
@@ -44,7 +45,7 @@
     if(event.type==='hit'){
       if(event.side==='player'){
         nearKick=1;
-      }else{farKick=1;farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;}
+      }else{farKick=1;farLift=event.backspinResponse==='lift';farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;}
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       spark={...project(event.x,event.y,event.z),life:1};
@@ -108,7 +109,7 @@
     $('paddle-trail').setAttribute('d',paddleTrail.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
     $('paddle-trail').style.opacity=reduce.matches||paused?'0':String(clamp(Math.hypot(game.playerVelocity,game.playerVelocityZ)*.15,0,.45));
     const dive=reduce.matches?0:Math.sin((1-farDive)*Math.PI)*(farDive>0?1:0);
-    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign} ${far.y+farKick*3+dive*17}) rotate(${14+farKick*(23+farStroke)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)})`);
+    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign} ${far.y+farKick*(farLift?-8:3)+dive*17}) rotate(${14+farKick*(23+farStroke)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)})`);
     $('rally-ball').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(.55,p.scale)})`);
     const rotation=(ball.rotation||0),amount=Math.hypot(ball.spinTop||0,ball.spinSide||0);
     const sideWeight=amount>.01?Math.abs(ball.spinSide||0)/amount:0;
@@ -253,7 +254,7 @@
     sound('stop');
     paused=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
     clearShot();
-    farDive=0;
+    farDive=0;farLift=false;
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }
   $('reset-game').addEventListener('click',resetMatch);
