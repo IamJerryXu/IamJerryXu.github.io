@@ -1,0 +1,451 @@
+{
+  "date": "2026-12-10",
+  "announcement_date": "2026-12-09",
+  "scope_note": "六类 Atom 各 150 条（共 900 条、去重 736）；16 小时窗仅 5 条，扩至 36 小时。视觉、学习与人工智能类的 API 上限有截断，使用六类 12 月 9 日官方公告补看新文和交叉列入；跨日按 canonical ID 去重，不将仅更新版本当作首次发布。选读正文方法、评估与限制，12 篇；未复现实验。",
+  "papers": [
+    {
+      "arxiv_id": "2612.14777v1",
+      "score": 10,
+      "score_reason": "相关 5、证据 3、可用性 2：直接测重现，且几何、注入方式和数据都有消融。",
+      "tags": [
+        "video-generation",
+        "video-world-model",
+        "camera-return",
+        "4d-object-centric"
+      ],
+      "motivation": [
+        "粗渲染能告诉模型椅子应该在哪里，却不保证转过身以后，同一把椅子还是原来的材质。单用相机位姿也不够：它描述观察者怎样移动，不标明哪个 token 属于哪件物体。"
+      ],
+      "summary": [
+        "Object Anchor 给每个实例建立固定的 3D 锚点，在视频 DiT 中加入实例感知位置编码；相机可以运动，物体也可以动，但两种运动不必重新定义身份。"
+      ],
+      "insight": [
+        "输入是由已知场景和逐帧相机产生的粗控制视频、可选首帧与文本。每个物体以首帧质心和包围盒坐标轴建立固定世界锚点，之后即使物体移动也不跟着更新。逐帧实例图将视觉 patch 分给占像素最多的实例；InstRoPE 将实例 ID 与相机到该锚点的投影几何带入 attention，让不同帧的 token 在同一实例参考系里比较。DiT 保留原自注意力，并加一条有独立零初始化门控的 InstRoPE 支路；以 LoRA 和新调制参数做 flow-matching 后训练。",
+        "PROWBench Long-horizon 上，MiniMax-H3 版本的重现记忆分数为 66.1，AgentGarten 为 61.3；论文将 30 秒样本均匀子采样至 15 秒。HyperScene 的位置编码消融更能说明问题：标准 RoPE 16.7，RayRoPE 60.1，局部 XYZ 实例编码 65.5，完整 6-DoF InstRoPE 67.8。读数提示大头来自几何匹配，实例参考系是在其上进一步改善，而不是从零解决所有记忆。"
+      ],
+      "connection": [
+        "适合把可控渲染分成两道题：实例标识负责回来看见的仍是同一个对象，外部状态负责回来看到的是它的新姿态。可以用同样的粗几何、不同的身份锚点测第一道题，不能拿外观一致分数代替第二道。"
+      ],
+      "limitations": [
+        "物体的逐帧几何和运动由外部渲染提供；并没有展示模型从离开前的视频自行推断视野外事件。训练依赖实例级 3D 数据，且执行长度不能按数据集中最长视频直接外推。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "Object Anchor: Scaling Instance-Centric Generative Video Rendering",
+      "authors": [
+        "Liujia Ma",
+        "Yiming Hao",
+        "Jiewen Xiao",
+        "Yuantao Chen",
+        "Mutian Xu",
+        "Xiaoguang Han"
+      ],
+      "published": "2026-12-09"
+    },
+    {
+      "arxiv_id": "2612.13043v1",
+      "score": 10,
+      "score_reason": "相关 5、证据 3、可用性 2：回访和闭环路径都测，写入假设尤其值得挑战。",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "motivation": [
+        "把整帧当地址很粗；把 patch 放在估计出的 3D 点上又会受错误深度影响，同一表面越存越多。已知相机的情况下，是否可以只把“从哪条射线看见”存下来？"
+      ],
+      "summary": [
+        "RayMem 不估深度，以像素和来源相机定义射线，按几何与 latent 相似度去重；读取时拼出可能对回访有用的虚拟关键帧。"
+      ],
+      "insight": [
+        "生成块结束后，从选出的帧经 VAE 取 patch latent，记录其像素、来源时间和相机。写入只在相近相机与方向下寻找匹配，通常再检查 latent 是否相似；若相机近乎重合则跳过内容比较，命中就保留最早记录不覆盖。读取用射线是否穿过目标视锥产生保守候选，并排除掠射方向；将候选按方向投到若干旧相机形成虚拟关键帧，以覆盖率贪心选视角，再连同近期缓存给 DiT。当新证据来自同一相机时，这套规则明确优先锚定旧内容，不是中立的融合。",
+        "104 条测试轨迹上，无记忆与 RayMem 的回访 PSNR 为 12.05 和 14.44 dB，DreamSim 从 0.395 降至 0.129。52 条消融中，把地址换成估计 3D 点后 PSNR 为 12.86 dB，完整版本为 14.98 dB；全 KV 的显存负担更大，结果也没有靠记住一切自动改善。"
+      ],
+      "connection": [
+        "它是很干净的抗漂移基线，尤其适合用同一相机、同一历史做“改变”与“未改变”配对。若未改变时最早缓存有效、刻意改变时它又锁死旧状态，就能找到何时需要更新，而不是笼统归咎于记忆不足。"
+      ],
+      "limitations": [
+        "内存算法本身无可学习参数，但生成器为新的虚拟关键帧接口做了 teacher-forcing 微调。最早记录不重写隐含内容应稳定的假设；结果不证明能识别真实视野外变化。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "RayMem: Ray-Indexed Memory for Consistent Video World Models",
+      "authors": [
+        "Chen, Leyan",
+        "Ding, Li",
+        "Hu, Yang",
+        "Shang, Xuanming",
+        "Han, Yuhang",
+        "Yang, Zequn"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.14514v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 2、可用性 2：冻结生成器且有返回镜头对照，几何重访并非主任务。",
+      "tags": [
+        "video-generation",
+        "video-world-model",
+        "camera-return"
+      ],
+      "motivation": [
+        "长视频每次换镜头也常换提示词，只留滑窗就会忘记以前的人或地点；直接延长 KV 既挤显存，也容易召回大量近重复画面。"
+      ],
+      "summary": [
+        "DipMem 用首个完整帧和一组多样 KV token 表示每个镜头；换镜时先按文本找相关旧镜头，再让冻结 AR 生成器访问其记忆。"
+      ],
+      "insight": [
+        "离开局部窗的帧流式写入。每个镜头的首个完整帧作为 shot sink，其余 token 进入固定容量池。压缩在 Key 空间定位最相近的一对并删掉冗余项，而不是平均两者，因此读回去的仍是原 KV 配对。换镜开头，由文本 LLM 比较新提示与历史提示，选出的镜头集合在当前镜头的各层和生成块间复用。历史 KV 与近期 KV 拼接，读取时重做位置编码；生成权重、去噪计划不改。总容量随镜头数增长，并非整部视频恒定。",
+        "回返镜头对照中，Self Forcing 的主体一致分从 43.25 到 56.28，高于 MemRoPE 的 54.42；画面回返对齐从 17.74 到 19.74。不同主干上的增益不能简单看成同样大。这里有用的设计是把镜头级召回和镜头内去重拆开，而非只加长窗口。"
+      ],
+      "connection": [
+        "这是很强的训练免回返记忆基线。若同一个房间先开门再回访，两个镜头的地点和人物文本几乎一样，可以单测路由是否能找中观察到开门的证据，再测生成器是否服从它。"
+      ],
+      "limitations": [
+        "文本相关性不是状态有效性；记忆没有显式实例变更、时间戳冲突优先级或轨迹动力学。返回镜头评估不能等同于精确相机位姿与物理演化的联合测试。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "DipMem: Hour-Scale Narrative Video Generation via Text-Guided Retrieval of Diversity-Preserving Memory",
+      "authors": [
+        "Qixin Hu",
+        "Youngrae Kim",
+        "Hong-En Chen",
+        "C. -C. Jay Kuo"
+      ],
+      "published": "2026-12-09"
+    },
+    {
+      "arxiv_id": "2612.13192v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：把历史、状态更新和执行验证分开，但依赖图写入质量。",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "motivation": [
+        "眼前画面相同，下一步却能完全不同：不透明箱里已经放了几块积木，靠当前帧看不出来。难点不仅是记住过去，还要判断刚才那一步到底有没有完成。"
+      ],
+      "summary": [
+        "GraphGit 把场景关系的变动写成带来源的版本记录，让世界模型预测下一条应该发生的变更；执行后再读图验证。"
+      ],
+      "insight": [
+        "观测得到对象节点与关系边；写入的不是整张图的副本，而是增加或删除某条关系的差分，并记录变化由机器人还是环境造成。给定任务和历史，世界模型提出下一条差分，系统把目标对象投影到图像并变成 VLA 可执行的子目标。若新观测写下了对应关系变更，才把这步标为完成；长时间没有变更，日志还可定位一直没有实现的动作目标。",
+        "在同架构、执行器与数据下，七任务测试中的全历史提示为 64.7%，只给当前快照为 33.0%；限制历史提示至观察可见信息仍有 58.2%。论文另报特权图更新条件下的七任务平均 66.5%；真机 BinFill 为 17/20，对照为 8/20。这些是不同协议，不能混成一张榜。证据链最有趣的是计划和实际观测用同一套关系格式，可以定位哪里没发生，而不是靠文字自评。"
+      ],
+      "connection": [
+        "若回访关心抽屉是否打开，把“已打开”做成可检查状态，并区分观察提交与模型预测，比一张好看的回访帧更容易定位故障。应用到自由视频之前，先测对象对齐或图写入的错误怎样传到结果。"
+      ],
+      "limitations": [
+        "主要模拟结果使用特权图更新；相机更新版本和小规模真机实验不是开放世界验证。预测的是任务需要的关系变更，不是任意动作下的长期视频模拟。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "GraphGit: A Robotic Manipulation System with Scene-Graph Memory and Checkable World Modeling",
+      "authors": [
+        "Xin Long",
+        "Yue Cao",
+        "Ziyue Zhang",
+        "Guanqiu Guo",
+        "Chuan Yan",
+        "Haojia Gao",
+        "Zhuo Zou",
+        "Xueqian Wang",
+        "Bokui Chen"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.12528v2",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：同架构对照与规模预训练都扎实，复训成本高。",
+      "tags": [
+        "vla-world-model"
+      ],
+      "motivation": [
+        "重建好看的视频和选择正确动作不一定需要同一种视觉信息。若背景换了，擅长复刻背景的 latent 可能反而更容易漂移。"
+      ],
+      "summary": [
+        "论文在同一 WAM 架构内比较重建 latent 和表征 latent，再比较把第二个视觉空间作输入还是作辅助目标。"
+      ],
+      "insight": [
+        "世界专家用当前视觉状态、指令预测未来视觉 latent，动作专家读取世界专家隐层，用 flow matching 生成动作块。表征编码器保持冻结，并以训练集拟合的 PCA 对齐接口尺寸；基础比较覆盖 Wan VAE、FLUX.2 AE、SigLIP 2、DINOv3、VGGT-Ω 和 V-JEPA 2.1。REPA 只在训练中对齐第二空间；Feature Forcing 另用一次前向预测第二空间，再读回自身预测，推理不运行第二个编码器。相比之下，输入式融合直接读第二编码器，容易把该空间的分布偏移带到策略。",
+        "RoboTwin 随机场景从头训练时，Wan VAE 和 V-JEPA 2.1 分别为 1.0% 与 20.5%，后者配 Wan VAE 做 Feature Forcing 为 33.0%。约 2.4 万小时预训练后，组合在 LIBERO-Plus 为 87.1%，两个单空间是 77.5% 和 78.8%；但预训练后随机器械场景并未超过单独 V-JEPA 2.1。不要把重建空间粗略判成无用，它在若干相机或机器人初态改动下仍有优势。"
+      ],
+      "connection": [
+        "如果要验证几何 latent 值不值得给控制器，优先做同一主干和预算下的单空间、辅助目标、推理直输三组，不只比较训练 loss。把保留几何、动作有关性和跨域闭环成绩分开看。"
+      ],
+      "limitations": [
+        "只验证一类世界动作架构，编码器原生输入分辨率和跨帧能力不同；真机分布外测试有限，也没使用长期历史。联合预测动作与 latent 不表示支持对任意候选动作做反事实模拟。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "Exploring Visual Representations for World-Action Models",
+      "authors": [
+        "Jiacheng Dong",
+        "Lin-Zhuo Chen",
+        "Fangyi Xu",
+        "Jiayi Zhang",
+        "Yongkun Wen",
+        "Kecheng Zheng",
+        "Yinghao Xu"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.13857v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：明确的动作可干预预测和行动接口消融。",
+      "tags": [
+        "vla-world-model"
+      ],
+      "motivation": [
+        "把原始动作直接喂给视频 latent 模型，就逼世界模型一边学机械臂如何响应控制器，一边学物体接触后怎么办。这两种动态可否拆开？"
+      ],
+      "summary": [
+        "EgoExoWM 先用已知动力学将候选动作滚成机器人的意图状态，再由学习模块预测环境与真实机器人怎样一起变化。"
+      ],
+      "insight": [
+        "从图像编码加本体测量构造当前联合状态。Ego 模型将动作变成关节和夹爪目标，借分析动力学预测后续机器人轨迹；环境模块以这串意图状态为条件，修正接触等因素导致的现实偏差，并预测终点环境 latent。无任务标签的 play 轨迹用于训练预测和正则损失；测试时用候选动作 rollout 的终点 latent 与目标图像编码的距离进行 CEM 搜索。动作确实进入预测路径，而不是与预测同步输出而已。",
+        "OGBench 实验比较同样保留机器人状态、但把原始动作而非意图状态送入模型的变体；把控制频率或 PD 增益改变并告知解析模块时，适配不需要重训。真机 Lift、Place、Pick-and-place 的平均 0.80，去掉 ego 模型的消融为 0.66，测试所用控制条件与真实误差仍受实验装置约束。"
+      ],
+      "connection": [
+        "适合回答“世界模型到底该学什么”：若可直接计算手或相机下一时刻怎么走，就把它作为条件，有限模型容量拿来预测不能直接算清的接触或物体响应。"
+      ],
+      "limitations": [
+        "已知动力学和本体反馈是关键前提。部分规划由扩散策略或脚本初始化；附录有开环执行协议。不能将结果外推成未知机器人无需标定或任意开放场景的长程预测。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "EgoExoWM: Agent-Environment Factorization for World Models",
+      "authors": [
+        "Raktim Gautam Goswami",
+        "Prashanth Krishnamurthy",
+        "Mike Rabbat",
+        "Farshad Khorrami",
+        "Yann LeCun"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.13205v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：同一 DiT 写读且有回访实证，需训练。",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "motivation": [
+        "通常视频模型要么检索人工定义的历史帧，要么让另一个编码器压缩历史。关键问题是，生成器实际能用上的信息，是否可以直接由它自己写进记忆。"
+      ],
+      "summary": [
+        "JanusWorld 用同一个 DiT 压缩已完成的视频块，再让未来视频块读取这些记忆 token。"
+      ],
+      "insight": [
+        "每个视频块从 N 个视觉 token 压为 K 个记忆 token，而不是留下整块。写入时用专门的记忆查询和注意力掩码，把当前块信息汇总到可复用 token；读取时让噪声目标视频块访问历史记忆，再预测 flow velocity。写和生成共用 DiT 参数，并把写入合进最后一次去噪调用。训练不仅做未来视频条件生成，也通过重建监督约束记忆不能只存下一瞬间碰巧有用的信息。",
+        "MBench 平均为 83.89，Infinite-World 为 68.43，HY-WorldPlay 为 76.33；但 HY-WorldPlay 的 epipolar 项反而更高，不能说每个几何维度都赢了。另一个回访比较上 LPIPS 0.525，对照 LOCI 0.643。把可写 latent 接到生成器而非另训一个通用视频压缩器，是值得迁移的核心。"
+      ],
+      "connection": [
+        "和显式状态方案相比，这是不固定状态结构的强对照。可以分别询问记忆能否读回身份、新姿态与变化证据，而不是只看最终帧像不像同一个地方。"
+      ],
+      "limitations": [
+        "每块固定 K 不等于整段固定存储，历史块越多记忆银行越大。文中的重建和重访指标也不等价于正确预测未观测因果事件。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "JanusWorld: Your World Generator is Also a World Memorizer",
+      "authors": [
+        "Wei, Zhengxuan",
+        "Huang, Hanzhuo",
+        "Li, Xinghui",
+        "Guo, Xu",
+        "Xiang, Xunzhi",
+        "Guo, Shengbin",
+        "Zhang, Shaofeng",
+        "Fan, Qi"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.13168v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 2、可用性 2：训练免控制与记忆拆分贴题，且有共享历史消融。",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "motivation": [
+        "生成器既要靠文字推几何、又要维持过去的场景时，控制与记忆容易一起出错。可以把可检查的空间计划和历史证据放在模型外面，只让模型负责生成画面。"
+      ],
+      "summary": [
+        "WorldRehearsal 用外部代理维护有坐标的世界代理和历史证据，把指令转成可渲染条件，再喂给冻结的视频模型。"
+      ],
+      "insight": [
+        "首帧由 VGGT 估深度与相机、VLM 提名实体并调用 SAM3，掩码像素反投影成带来源的可见表面。外部状态区分静态背景、跟随观察者的部件和要受控移动的对象。指令编成相机轨迹及必要的对象运动，输给结构渲染器；历史存身份参考图、已生成段的候选视图及文本观察，读时先限制可用对象，再选接近预期终点相机的旧视图。历史图只给代理看，不直接喂视频模型；代理将仍成立的属性转成提示词，当前状态优先于旧图里的过期动作。生成的观察还能反馈给后续段。",
+        "§4.3 把模板、参考图、去噪阶段和记忆分开考察；LTX 的同一 84 案例子集用共享设定，记忆实验从相同历史前缀继续。能把某类失败定位到条件本身而不是主干，实际比一个综合得分更有价值。"
+      ],
+      "connection": [
+        "可以将它与 RayMem 并排看：前者显式编译要发生的轨迹，再用历史稳身份；后者主要寻找能恢复原貌的视觉证据。两者并不是同一类记忆。"
+      ],
+      "limitations": [
+        "部分基准运动的方向和次序来自任务定义；外部系统建立代理并编排动作，不应描述成冻结生成器自行学到了长期物理。不同模块的消融增益不可直接相加。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "WorldRehearsal: A Training-Free Agent System for Control and Memory in Video World Models",
+      "authors": [
+        "Bian, Yangbo",
+        "Hong, Donghai",
+        "Zhou, Jiayi",
+        "Yang, Yaodong",
+        "Dai, Juntao",
+        "Ji, Jiaming",
+        "Chen, Boyuan"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.11841v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：显式更新与历史分层，匹配遮挡与黑屏实验。",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "motivation": [
+        "持久状态需要记得旧证据，却不能因为记忆强就拒绝接受新画面。机械臂换视角时尤其要区分暂时没看见、看到原先位置确实空了，以及确实搬动了目标。"
+      ],
+      "summary": [
+        "StateWAM 分开维护可修订的空间体素与压缩的历史状态，两类 token 都直接条件化视频和动作生成。"
+      ],
+      "insight": [
+        "把多视角 RGB 的 VAE 特征按深度和相机外参抬升到共享体素银行。当前视线能反证的旧证据可被移除；当前看不到的区域保留。定额查询从体素选出空间 token，另外保存局部连续状态和有差异的旧状态摘要，避免当前地图更新后丢掉任务历史。Wan 主干前置这两类 token，与视频、本体和动作流一起训练，使视频、动作通过结构化注意力读取状态。",
+        "RoboTwin 2.0 的 Clean/Random 为 93.6/93.1%；去空间更新为 88.1/87.9，去历史保留为 91.1/90.4。真机四任务平均 68.5%，X-WAM 为 26.0%；另有多相机黑屏测试。空间更新和历史记录各自有消融，比只与无记忆模型比一场更有说服力。"
+      ],
+      "connection": [
+        "用同一套写入规则做三类片段：不变化、离开之前能看到变化、只在离开时变化。当前可见反证可以更新地图，但不能把完全未观测的变化强行当作可预测真值。"
+      ],
+      "limitations": [
+        "实验依赖深度和标定外参；实际实现用单独深度模型及手眼标定，不能直接替代无 Pose 的纯视频记忆。固定读出 token 预算也不等同于底层体素存储恒定。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "StateWAM: Persistent World State for World Action Models",
+      "authors": [
+        "Zhao, Guiyu",
+        "Guo, Longteng",
+        "Fu, Jun",
+        "Cao, Bin",
+        "Mei, Yanghong",
+        "Zhu, Junyou",
+        "Zhao, Rui",
+        "Liu, Jing"
+      ],
+      "published": "2026-12-06"
+    },
+    {
+      "arxiv_id": "2612.13504v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 3、可用性 1：冻结骨干的同模型对照和显存证据清楚。",
+      "tags": [
+        "video-world-model",
+        "video-generation"
+      ],
+      "motivation": [
+        "历史不只有一种用途。一些注意力头可能需要某次看清的细节，另一些更需要多帧累积的大意；让每层每头都看同一份长缓存，未必划算。"
+      ],
+      "summary": [
+        "AptMem 为不同注意力头分配原始样本、学习型摘要或两者，保持近期窗口完整，用全历史模型作蒸馏老师。"
+      ],
+      "insight": [
+        "在冻结的 LingBot-World v2 上，离开局部窗的 KV 分别进入代表项选择器和摘要编码器。每个头仍能读同样的近期与当前块 token，再按分配的模式读历史：原始样本、摘要，或分区读两者；首帧前缀和代表项去重，以免同一证据重复加权。摘要用头级响应与模型输出匹配学习，老师和学生看的是同一批固定历史，只是读取方式不同。",
+        "论文表中总分 78.30，对比全历史 KV 的 78.13；KV 从 110.45 GiB 降到 27.34 GiB，但不如最快方法，交互子分也低于全 KV。只用样本、只用摘要和随机分头都在同骨干做了对照。这说明有用的历史信息不一定需要原样全存。"
+      ],
+      "connection": [
+        "一个可迁移的对照：在相同 token 和延迟预算下比较只存细节、只存摘要、分头混用，再分别测回访细节和动态状态，而不是只看视频平均分。"
+      ],
+      "limitations": [
+        "蒸馏逼近的是原模型全历史响应，不能纠正老师自身错误；总分接近不代表对每种变化都可靠。未证明头的分工能跨骨干直接迁移。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "What Memory Do World Models Need?",
+      "authors": [
+        "Cui, Mingxuan",
+        "Zhang, Shihua",
+        "Lu, Haiquan",
+        "Wang, Xinchao"
+      ],
+      "published": "2026-12-08"
+    },
+    {
+      "arxiv_id": "2612.11880v1",
+      "score": 9,
+      "score_reason": "相关 5、证据 2、可用性 2：直接把程序状态转成实时生成画面，工程边界明确。",
+      "tags": [
+        "video-world-model",
+        "video-generation"
+      ],
+      "motivation": [
+        "Code2Game 给得出可执行状态，却常只有粗糙白模；纯视频模型画得好看，又未必能忠实响应玩家动作。把两者接起来，需要一个能追上引擎更新的渲染器。"
+      ],
+      "summary": [
+        "EdenLive 让上游程序维护状态和物理，视频模型只负责把逐块的粗参考视频渲染成目标风格的画面。"
+      ],
+      "insight": [
+        "玩家输入先进入游戏引擎，不直接驱动视频模型；引擎 roll 出当前块的粗参考帧，也可附带事件描述。冻结视觉编码器从参考提取密集特征，连同目标首帧、文本一起给 Wan 派生的块因果去噪模型。训练使用真实或游戏视频的细到粗变换、以及代理场景的粗到细合成，过滤空间和时间不同步的配对；再面向少步流式采样适配。用此前已录制的视频作参考时，也能切换到离线重渲染。",
+        "论文吞吐表的一个单 H100 5B 配置，在 832×480 为 73.52 FPS，1280×704 是 29.80 FPS，这是生成吞吐口径，不是从按键到屏幕的整链路延迟。它最能说明低保真参考不必等同于低保真输出，但质量仍要看动作和事件是否忠实传过来。"
+      ],
+      "connection": [
+        "评估程序到生成画面时，可以固定同一可执行游戏，逐个改变代理中是否提供实例 ID、深度或事件文本；单看演示好看，不能知道结构条件是否真的被用到。"
+      ],
+      "limitations": [
+        "离屏状态由外部输入提供，并非视频模型自主预测；跨引擎可迁移性与时延不能从单硬件吞吐推断。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "EdenLive: Real-Time Generative Rendering from Any Visual Reference",
+      "authors": [
+        "Huang, Zehuan",
+        "Xu, Tian-Xing",
+        "Peng, Chunli",
+        "Zhang, Cheng",
+        "Zheng, Zeyi",
+        "Song, Yifei",
+        "Gu, Zekai",
+        "Yu, Zhipeng",
+        "Wang, Peng",
+        "Cao, Yan-Pei"
+      ],
+      "published": "2026-12-07"
+    },
+    {
+      "arxiv_id": "2612.12341v1",
+      "score": 8,
+      "score_reason": "相关 5、证据 2、可用性 1：写入并入生成且有定向读回，动态状态证据不足。",
+      "tags": [
+        "video-world-model",
+        "video-generation"
+      ],
+      "motivation": [
+        "常见流式视频的记忆是在生成完后压缩 KV。若让记忆跟每一块视频一起生成，模型是否更容易学到该带到下一块的状态？"
+      ],
+      "summary": [
+        "ARMem 将持续携带的 latent 与视频 token 放进同一 DiT，以非对称注意力控制读取和写入，再用历史读回训练维持人物身份。"
+      ],
+      "insight": [
+        "每步带入上一段记忆，同时去噪当前视频与接下去要保留的记忆。注意力掩码为视频读旧记忆和新记忆吸收当前块分别规定信息路线，训练再将记忆读和写的优化拆开，以减轻两种目标干扰。仅用下一块生成不足以保证早期内容还留着，所以额外让读回 token 只通过旧记忆重构同一身份的不同姿态、视角 crop。这个监督是在直接规定历史状态应该能回答哪类问题。",
+        "论文在 Wan 和 LTX 骨干报告 VBench 等质量与长序列对照，并做历史读回、训练策略消融；如 Wan 上 5 秒 T2V 总分 84.57，自回归对照 Self Forcing 为 83.84。这不是主要卖点，关键是固定携带的状态是否比事后压缩更经得起多次更新。"
+      ],
+      "connection": [
+        "读回目标可以按问题改：身份应稳定，姿态和开关状态应反映最近有效证据。想要两者，不该只用身份 crop 监督所有记忆 token。"
+      ],
+      "limitations": [
+        "方法不是训练免；训练读回主要针对身份。长视频一致性与审美指标不能证明模型做对了特定物体的视野外演化。"
+      ],
+      "reading_depth": "partial_text",
+      "title": "ARMem: Autoregressive Latent Memory for Streaming Video Generation",
+      "authors": [
+        "Wang, Ruoyu",
+        "He, Qingdong",
+        "Peng, Xu",
+        "Wu, Yu",
+        "Wang, Yabiao"
+      ],
+      "published": "2026-12-08"
+    }
+  ]
+}
