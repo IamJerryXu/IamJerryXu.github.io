@@ -20,9 +20,9 @@
 .shot-feedback strong{display:inline-block;margin-left:9px;color:var(--fg);font-weight:500}.shot-strength{width:50px;height:4px;border-radius:4px;background:var(--line);overflow:hidden}.shot-strength i{display:block;width:100%;height:100%;background:var(--blue);transform:scaleX(var(--strength,0));transform-origin:left;transition:transform 180ms;border-radius:inherit}
 @media(prefers-reduced-motion:reduce){#paddle-trail{display:none}.shot-strength i{transition:none}}
 
-.match-toolbar{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.match-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .match-toolbar .game-footer{padding:0;border:0;gap:18px}
-.opponent-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0;flex:1;max-width:540px}
+.opponent-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0;flex:1 1 560px;max-width:660px}
 .opponent-picker button{padding:7px 12px;border-radius:7px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);transition:background 160ms,color 160ms,transform 150ms}
 .opponent-picker strong,.opponent-picker span{display:block}.opponent-picker strong{font-size:14px;font-weight:500;color:var(--fg)}.opponent-picker span{font-size:10px;margin-top:3px;white-space:nowrap}
 .opponent-picker button:hover{background:var(--surface)}.opponent-picker button[aria-pressed=true]{background:var(--pill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 28%,transparent);color:var(--blue)}.opponent-picker button[aria-pressed=true] strong{color:var(--blue)}.opponent-picker button:active{transform:translateY(2px)}
@@ -37,10 +37,12 @@
 
 /* Grip anatomy is separate from the animated paddle so contact stays centered. */
 .opponent-grip--penhold{display:none}
-.rally-stage[data-opponent=malong] .opponent-grip--shakehand{transform:scaleX(-1)}
+.rally-stage[data-opponent=malong] .opponent-grip--shakehand,.rally-stage[data-opponent=joo] .opponent-grip--shakehand{transform:scaleX(-1)}
 .rally-stage[data-opponent=xuxin] .opponent-grip--shakehand{display:none}
 .rally-stage[data-opponent=xuxin] .opponent-grip--penhold{display:inline}
 .racket-hand{fill:#e9c4a1;stroke:#b98d70;stroke-width:.7;stroke-linejoin:round}
 .racket-finger{fill:none;stroke:#efcfaf;stroke-width:4.3;stroke-linecap:round;stroke-linejoin:round}
 .racket-knuckle{fill:none;stroke:#bc9274;stroke-width:.65;stroke-linecap:round}
 .pointer-lock-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:9px 0 3px}
+.opponent-hint{font-size:12px;line-height:1.6;color:var(--blue);margin:5px 0}
+@media(max-width:760px){.opponent-picker{grid-template-columns:repeat(2,minmax(0,1fr))}}

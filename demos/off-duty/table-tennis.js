@@ -20,8 +20,8 @@
   stage.addEventListener('pointerdown',()=>sound('unlock'));
   stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
   let frame=0,last=0,paused=false;
-  let farStroke=0,farDive=0,farDiveSign=1,farLift=false;
-  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin'};
+  let farStroke=0,farDive=0,farDiveSign=1,farLift=false,farStrokeType='',farFaceOpen=0;
+  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk'};
   let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
   let pointer=null,press=null,suppressClick=false;
@@ -35,6 +35,8 @@
     const vertical=Math.abs(top)>.12?(top>0?'Topspin':'Backspin'):'';
     const lateral=Math.abs(side)>.12?(side>0?'Right sidespin':'Left sidespin'):'';
     const name=vertical&&lateral?`${lateral} · ${vertical}`:vertical||lateral||'Flat';
+    const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop'};
+    if(strokeNames[event.strokeType])return `${strokeNames[event.strokeType]} · ${name}`;
     return event.backspinResponse==='lift'?`Lift vs backspin · ${name}`:name;
   }
   function resetMotion(){pointer=null;press=null;keys.clear();game.resetPaddleMotion();paddleTrail.length=0;}
@@ -45,7 +47,11 @@
     if(event.type==='hit'){
       if(event.side==='player'){
         nearKick=1;
-      }else{farKick=1;farLift=event.backspinResponse==='lift';farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;}
+      }else{
+        farKick=1;farLift=event.backspinResponse==='lift';farStrokeType=event.strokeType||'';
+        farFaceOpen=clamp(event.faceOpen||0,0,1);
+        farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;
+      }
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       spark={...project(event.x,event.y,event.z),life:1};
@@ -65,7 +71,7 @@
     }
     if(event.type==='serve'){
       trail.length=0;paused=false;
-      if(event.side==='player')nearKick=1;else farKick=1;
+      if(event.side==='player')nearKick=1;else{farKick=1;farStrokeType='';farFaceOpen=0;farLift=false;}
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
       $('game-hint').textContent=event.side==='player'?'Serve’s away. Get ready for the return.':'Opponent’s serve. Let it bounce on your side, then return it.';
@@ -85,6 +91,8 @@
   function reflectOpponent(){
     stage.dataset.opponent=game.opponentProfile;
     $('opponent-name').textContent=opponentNames[game.opponentProfile];
+    $('opponent-hint').hidden=game.opponentProfile!=='joo';
+    stage.setAttribute('aria-describedby',game.opponentProfile==='joo'?'pointer-lock-hint opponent-hint':'pointer-lock-hint');
     document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.opponent===game.opponentProfile)));
   }
   function project(x,y,z=0){const t=y/2.74;return{x:200+(x/.76)*(95+83*t),y:98+194*t-z*85*(.72+.28*t),scale:.66+.34*t};}
@@ -109,7 +117,10 @@
     $('paddle-trail').setAttribute('d',paddleTrail.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
     $('paddle-trail').style.opacity=reduce.matches||paused?'0':String(clamp(Math.hypot(game.playerVelocity,game.playerVelocityZ)*.15,0,.45));
     const dive=reduce.matches?0:Math.sin((1-farDive)*Math.PI)*(farDive>0?1:0);
-    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign} ${far.y+farKick*(farLift?-8:3)+dive*17}) rotate(${14+farKick*(23+farStroke)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)})`);
+    const chopping=farStrokeType==='chop',floating=farStrokeType==='float',countering=farStrokeType==='counter';
+    const strokeDrop=chopping?13:floating?7:countering?-6:farLift?-8:3;
+    const strokeAngle=chopping?-48:floating?-26:countering?52:23+farStroke;
+    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign} ${far.y+farKick*strokeDrop+dive*17}) rotate(${14+farKick*(strokeAngle-farFaceOpen*18)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(1-farKick*farFaceOpen*.35)})`);
     $('rally-ball').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(.55,p.scale)})`);
     const rotation=(ball.rotation||0),amount=Math.hypot(ball.spinTop||0,ball.spinSide||0);
     const sideWeight=amount>.01?Math.abs(ball.spinSide||0)/amount:0;
@@ -254,7 +265,7 @@
     sound('stop');
     paused=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
     clearShot();
-    farDive=0;farLift=false;
+    farDive=0;farLift=false;farStrokeType='';farFaceOpen=0;
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }
   $('reset-game').addEventListener('click',resetMatch);

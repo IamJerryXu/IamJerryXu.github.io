@@ -15,7 +15,7 @@ function fixture(mode='success'){
   }
   const node=id=>{if(!nodes.has(id))nodes.set(id,new Target());return nodes.get(id);};
   const document=new Target(),window=new Target(),stage=node('ping-stage');
-  const opponents=['malong','wang','xuxin'].map(id=>{const n=new Target();n.dataset.opponent=id;return n;});
+  const opponents=['malong','wang','xuxin','joo'].map(id=>{const n=new Target();n.dataset.opponent=id;return n;});
   document.getElementById=node;document.querySelector=()=>null;
   document.querySelectorAll=selector=>selector==='.opponent-picker button[data-opponent]'?opponents:[...opponents,...(stage.dataset.opponent?[stage]:[])];
   document.pointerLockElement=null;document.hidden=false;
@@ -44,5 +44,22 @@ function fixture(mode='success'){
  f=fixture('error');f.stage.fire('click',{detail:1});await Promise.resolve();assert.equal(f.game.phase,'tossing');assert.match(f.node('pointer-lock-hint').textContent,/unavailable/);
  f=fixture();f.stage.fire('click',{detail:0});assert.equal(f.requests(),0,'keyboard activation stays unlocked');assert.equal(f.game.phase,'tossing');
  f=fixture();const touch={pointerType:'touch',pointerId:2,button:0,clientX:200,clientY:240};f.stage.fire('pointerdown',touch);f.stage.fire('pointerup',touch);f.stage.fire('click',{detail:1});assert.equal(f.requests(),0);assert.equal(f.game.phase,'tossing');
- console.log('PASS: lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, profile clicks, denial fallback, keyboard and touch.');
+ f=fixture();assert.equal(f.node('opponent-hint').hidden,true);
+ f.opponents[3].fire('click');assert.equal(f.game.opponentProfile,'joo');assert.equal(f.stage.dataset.opponent,'joo');
+ assert.equal(f.node('opponent-name').textContent,'Joo Sae-hyuk');assert.equal(f.node('opponent-hint').hidden,false);
+ assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint opponent-hint');
+ assert.equal(f.opponents[3].getAttribute('aria-pressed'),'true');assert.equal(f.opponents.filter(n=>n.getAttribute('aria-pressed')==='true').length,1);
+ const pose=()=>{f.stage.fire('keydown',{key:'ArrowRight'});const [id,draw]=f.frames.entries().next().value;f.frames.delete(id);draw(1016);f.stage.fire('keyup',{key:'ArrowRight'});return f.node('far-racket').getAttribute('transform');};
+ const feedback=(strokeType,spinTop,faceOpen=0)=>f.game.emit('hit','opponent',{x:0,y:0,z:.3,strokeType,spinTop,faceOpen});
+ feedback('chop',-.8,.7);assert.match(f.node('shot-label').textContent,/Opponent · Chop · Backspin/);assert.match(f.node('rally-status').textContent,/Chop/);const chopPose=pose();
+ feedback('float',0,.7);assert.match(f.node('shot-label').textContent,/Float · Flat/);const floatPose=pose();assert.notEqual(chopPose,floatPose,'chop and float strokes have distinct gestures');
+ feedback('counter',.6);assert.match(f.node('shot-label').textContent,/Counterattack · Topspin/);assert.notEqual(pose(),chopPose,'counterattack gesture differs from a chop');
+ feedback('chop',-.8,0);assert.notEqual(pose(),chopPose,'an open racket face is visible');
+ for(const [strokeType,label] of [['high-loop','High loop'],['power-loop','Power loop']]){
+   f.game.emit('hit','player',{x:0,y:2.7,z:.3,spinTop:.8,strokeType});assert.equal(f.node('shot-label').textContent,`You · ${label} · Topspin`);
+ }
+ f.node('reset-game').fire('click');assert.equal(f.game.opponentProfile,'joo');assert.equal(f.node('opponent-hint').hidden,false);assert.equal(f.node('shot-label').textContent,'Ready when you are');
+ f.opponents[0].fire('click');assert.equal(f.stage.dataset.opponent,'malong');assert.equal(f.node('opponent-hint').hidden,true);
+ assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint');
+ console.log('PASS: lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, four profile choices, Joo guidance and stroke feedback, denial fallback, keyboard and touch.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

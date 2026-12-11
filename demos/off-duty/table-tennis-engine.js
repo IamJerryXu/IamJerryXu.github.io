@@ -9,7 +9,8 @@
   const OPPONENTS={
     malong:{move:1.5,reaction:.07,aim:.045,power:1.12,spin:1.05,read:.94,error:.055,dive:0},
     wang:{move:.95,reaction:.15,aim:.15,power:.97,spin:.85,read:.62,error:.24,dive:.22},
-    xuxin:{move:1.25,reaction:.10,aim:.075,power:1.04,spin:2.1,read:.88,error:.10,dive:0}
+    xuxin:{move:1.25,reaction:.10,aim:.075,power:1.04,spin:2.1,read:.88,error:.10,dive:0},
+    joo:{move:1.35,reaction:.09,aim:.055,power:.90,spin:1.2,read:.93,error:.065,dive:0}
   };
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const other = side => side === 'player' ? 'opponent' : 'player';
@@ -188,7 +189,7 @@
       // rotation therefore changes sign when the shot reverses. Paddle friction
       // then adds its own rotation: brushing can cancel or reinforce that spin.
       let brushTop=clamp(clean(motionZ)/2.1,-1,1),brushSide=clamp(clean(motionX)/2.8,-1,1);
-      let backspinResponse=null;
+      let backspinResponse=null,strokeType=null,faceOpen=0;
       if(side==='opponent'){
         // AI reads the incoming rotation and compensates most, not all, of it.
         // Its own varied brush is separate from the remaining passive transfer.
@@ -198,6 +199,16 @@
         landingX+=(this.random()-.5)*opponent.aim*2;
         if(this.random()<(dive?.46:opponent.error))landingX=(this.random()<.5?-1:1)*(1.03+this.random()*.12);
         if(dive)this.emit('opponent-action',side,{action:'dive',direction:ball.x>=this.opponentX?1:-1});
+        if(this.opponentProfile==='joo'){
+          // Defend most balls; attack only a high, reachable, weak return.
+          const opportunity=ball.z>.56&&Math.abs(ball.vy)<5.1&&incomingTop>-.25&&Math.abs(contact)<.18;
+          strokeType=opportunity&&this.random()<.62?'counter':this.random()<.74?'chop':'float';
+          const targetTop=strokeType==='chop'?-(.96+this.random()*.18):strokeType==='float'?(this.random()-.5)*.06:.62;
+          // Compensate inherited rotation with an actual stroke so the float
+          // remains unspun even after a heavy incoming topspin.
+          brushTop=targetTop+incomingTop*TOP_TRANSFER;
+          brushSide=incomingSide*SIDE_TRANSFER;
+        }
         const backspin=Math.max(0,-incomingTop);
         if(backspin>.12){
           // Reading spin selects an actual lifting stroke, not an invisible
@@ -205,7 +216,11 @@
           const readChance=opponent.read*(dive?.45:1)/(1+Math.max(0,backspin-.3)*.6);
           const readsSpin=this.random()<readChance;
           backspinResponse=readsSpin?'lift':'misread';
-          if(readsSpin)brushTop=Math.max(brushTop,backspin*(.75+.15*this.random()));
+          if(readsSpin&&this.opponentProfile==='joo'&&strokeType!=='counter'){
+            // An opened defensive face supplies lift while a downward brush
+            // retains the chop. The renderer shows this angle at contact.
+            backspinResponse='open-face';faceOpen=clamp(backspin/1.15,0,1);
+          }else if(readsSpin)brushTop=Math.max(brushTop,backspin*(.75+.15*this.random()));
           else brushTop=Math.min(brushTop,.04);
         }
       }
@@ -215,8 +230,12 @@
       if(magnitude>1.25){spinTop*=1.25/magnitude;spinSide*=1.25/magnitude;}
       const spin=spinName(spinTop,spinSide);
       const landingY = side === 'opponent' ? 2.19 : .55;
-      const requestedPower=side==='player'?1+.6*(1-Math.exp(-Math.max(0,motionZ)/2.5)):opponent.power*(dive?1.4:1);
-      const flight=clamp(.65/requestedPower,.43,.75),power=.65/flight,height = Math.max(.08, ball.z);
+      const incomingBackspin=Math.max(0,-incomingTop);
+      if(side==='player'&&incomingBackspin>.32&&motionZ>.65)strokeType=motionZ<1.8?'high-loop':'power-loop';
+      const requestedPower=side==='player'?1+.6*(1-Math.exp(-Math.max(0,motionZ)/2.5)):(strokeType==='counter'?1.28:opponent.power)*(dive?1.4:1);
+      // A measured upward brush lifts a higher, slower arc; a fast upward
+      // stroke drives forward. Neither is selected by horizontal speed alone.
+      const flight=strokeType==='high-loop'?.75:clamp(.65/requestedPower,.43,.75),power=.65/flight,height = Math.max(.08, ball.z);
       ball.vx = (landingX - ball.x) / flight;
       ball.vy = (landingY - ball.y) / flight;
       ball.vz = (.5 * G * flight * flight - height) / flight;
@@ -228,16 +247,15 @@
       // Backspin drags the rebound down at the rubber. The automatic landing
       // solution above must not erase this contact error. A deliberate upward
       // brush provides lift. Both sides must make that stroke to compensate.
-      const incomingBackspin=Math.max(0,-incomingTop);
-      const lift=Math.max(0,brushTop)*1.5;
+      const lift=Math.max(0,brushTop)*1.5+faceOpen*1.15;
       const unhandledBackspin=Math.max(0,incomingBackspin-lift);
       ball.vz-=unhandledBackspin*3;
       ball.spinTop=spinTop;ball.spinSide=spinSide;ball.spinMode=spin;
       const speed=Math.hypot(ball.vx,ball.vy,ball.vz);
-      this.lastContact={side,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,time:this.time};
+      this.lastContact={side,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen,time:this.time};
       this.shot = {side, receiver:other(side), serve:false, bounceCount:0, expected:[other(side)],spin,spinTop,spinSide};
       this.hits++; this.aiDelay = opponent.reaction;
-      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse});
+      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen});
     }
     contactStroke() {
       // Preserve stable strength between sparse mouse events, but never let a

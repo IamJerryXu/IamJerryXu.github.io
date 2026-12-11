@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../blog/identity.css">
   <link rel="stylesheet" href="editorial.css?v=a4ac09033d02">
   <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
-  <link rel="stylesheet" href="table-tennis.css?v=46a8b15da518"><link rel="stylesheet" href="embed.css?v=864474700d7f">
+  <link rel="stylesheet" href="table-tennis.css?v=53216e0df828"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js?v=c7fda247179a" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
   <script src="../../blog/table-tennis-audio.js?v=10e81e00df8a" defer></script>
@@ -15,8 +15,8 @@
   <script src="playback.js?v=b116664d4b54" defer></script>
   <script src="demo.js?v=eda70fda331a" defer></script>
   <script src="controls.js?v=3b383fa495f3" defer></script>
-  <script src="table-tennis-engine.js?v=7b41c21ef244" defer></script>
-  <script src="table-tennis.js?v=0cfd85c40dd7" defer></script>
+  <script src="table-tennis-engine.js?v=de5f27419448" defer></script>
+  <script src="table-tennis.js?v=cc863aefd498" defer></script>
 <link rel="icon" href="/favicon.ico?v=cheese-1" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=cheese-1" sizes="any"></head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -57,6 +57,7 @@
         <button type="button" data-opponent="malong" aria-pressed="false" title="Right-handed shakehand grip"><strong>Ma Long</strong><span>All-round · Expert</span></button>
         <button type="button" data-opponent="wang" aria-pressed="true" title="Left-handed shakehand grip"><strong>Wang Chuqin</strong><span>Power · High risk</span></button>
         <button type="button" data-opponent="xuxin" aria-pressed="false" title="Left-handed penhold grip"><strong>Xu Xin</strong><span>Spin specialist</span></button>
+        <button type="button" data-opponent="joo" aria-pressed="false" title="Right-handed shakehand grip"><strong>Joo Sae-hyuk</strong><span>Chop · Counterattack</span></button>
       </div>
       <div class="game-footer"><span>Arrow keys work too</span><button class="text-button game-sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false" aria-label="Turn game sound on"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Sound off</span></button><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
       </div>
@@ -109,6 +110,7 @@
       <div class="shot-feedback"><span>Last shot <strong id="shot-label">Ready when you are</strong></span><span class="shot-strength" id="shot-strength" aria-hidden="true"><i></i></span></div>
       <p class="pointer-lock-hint" id="pointer-lock-hint" role="status">Click the table to lock your mouse. Esc releases it and pauses. Touch: drag to swing. Keyboard: arrows and Space.</p>
       <p class="spin-description">Click to toss, then move to swing. Brush down for backspin, up for topspin, or sideways for sidespin. Lift against heavy backspin. A faster upward stroke adds pace.</p>
+      <p class="opponent-hint" id="opponent-hint" hidden>Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.</p>
       <p class="game-hint" id="game-hint" role="status">Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.</p>
 
     </section>
