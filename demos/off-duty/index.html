@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../blog/identity.css">
   <link rel="stylesheet" href="editorial.css?v=a4ac09033d02">
   <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
-  <link rel="stylesheet" href="table-tennis.css?v=a76ac67f2363"><link rel="stylesheet" href="embed.css?v=864474700d7f">
+  <link rel="stylesheet" href="table-tennis.css?v=77c5754f7959"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js?v=c7fda247179a" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
   <script src="../../blog/table-tennis-audio.js?v=10e81e00df8a" defer></script>
@@ -15,8 +15,8 @@
   <script src="playback.js?v=b116664d4b54" defer></script>
   <script src="demo.js?v=eda70fda331a" defer></script>
   <script src="controls.js?v=3b383fa495f3" defer></script>
-  <script src="table-tennis-engine.js?v=ba380b380aab" defer></script>
-  <script src="table-tennis.js?v=f0170d661cc1" defer></script>
+  <script src="table-tennis-engine.js?v=2398cd1948c7" defer></script>
+  <script src="table-tennis.js?v=0482c70128ce" defer></script>
 <link rel="icon" href="/favicon.ico?v=cheese-1" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=cheese-1" sizes="any"></head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -59,7 +59,9 @@
         <button type="button" data-opponent="xuxin" aria-pressed="false" title="Left-handed penhold grip"><strong>Xu Xin</strong><span>Spin specialist</span></button>
         <button type="button" data-opponent="joo" aria-pressed="false" title="Right-handed shakehand grip"><strong>Joo Sae-hyuk</strong><span>Chop · Counterattack</span></button>
         <button type="button" data-opponent="ovtcharov" aria-pressed="false" title="Dimitrij Ovtcharov · Right-handed shakehand grip"><strong>Ovtcharov</strong><span>Power · Spin serves</span></button>
+        <button type="button" data-opponent="zhang" aria-pressed="false" title="Zhang Jike · Right-handed shakehand grip"><strong>Zhang Jike</strong><span>Reverse serve · Banana flick</span></button>
       </div>
+      <div class="view-picker" role="group" aria-label="Camera view"><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="first-person" aria-pressed="false">First person</button></div>
       <div class="game-footer"><span>Arrow keys work too</span><button class="text-button game-sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false" aria-label="Turn game sound on"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Sound off</span></button><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
       </div>
       <div class="match-score" aria-label="Match score">
@@ -67,6 +69,7 @@
         <span class="score-format">First to 11<br>Win by 2</span>
         <span class="score-side score-side--opponent"><b id="opponent-score">0</b> <span id="opponent-name">Wang Chuqin</span></span>
       </div>
+      <div class="court-shell">
       <button class="ping-stage rally-stage" id="ping-stage" data-opponent="wang" aria-describedby="pointer-lock-hint" aria-label="Click to lock your mouse and toss, then move to swing. Press Escape to release the mouse and pause. Drag on touchscreens, or use arrow keys and Space.">
         <svg class="rally-scene" id="rally-scene" viewBox="0 0 400 360" aria-hidden="true">
           <defs>
@@ -74,11 +77,11 @@
             <radialGradient id="rally-ball-shade" cx=".3" cy=".25" r=".8"><stop stop-color="#fff"/><stop offset=".75" stop-color="#fff8e6"/><stop offset="1" stop-color="#d8cdb0"/></radialGradient>
             <pattern id="net-mesh" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H7V6" fill="none" stroke="var(--muted)" stroke-width=".55" opacity=".7"/></pattern>
           </defs>
-          <ellipse cx="200" cy="314" rx="160" ry="16" class="table-floor-shadow"/>
-          <path d="M48 293 55 326M352 293 345 326M113 104 117 131M287 104 283 131" class="table-legs"/>
-          <path d="M105 98H295L378 292V301H22V292Z" class="table-thickness"/>
-          <path d="M105 98H295L378 292H22Z" class="rally-table-top"/>
-          <path d="M109 103H291L368 286H32ZM200 103V286" class="rally-table-lines"/>
+          <ellipse cx="200" cy="314" rx="160" ry="16" id="table-floor-shadow" class="table-floor-shadow"/>
+          <path d="M48 293 55 326M352 293 345 326M113 104 117 131M287 104 283 131" id="table-legs" class="table-legs"/>
+          <path d="M105 98H295L378 292V301H22V292Z" id="table-thickness" class="table-thickness"/>
+          <path d="M105 98H295L378 292H22Z" id="table-top" class="rally-table-top"/>
+          <path d="M109 103H291L368 286H32ZM200 103V286" id="table-lines" class="rally-table-lines"/>
           <g id="far-racket" class="rally-racket racket-far">
             <g class="opponent-grip opponent-grip--shakehand">
               <path d="M16-5 31-5Q40-6 49-8L51 5Q41 4 31 5L16 5Z" class="racket-handle"/>
@@ -98,7 +101,7 @@
           </g>
           <ellipse id="rally-shadow" class="rally-shadow" rx="7" ry="3"/>
           <g id="bounce-ripple" opacity="0"><ellipse rx="14" ry="5"/></g>
-          <g id="net-group"><path d="M63 196V180H337V196" class="rally-net-fill"/><path d="M63 180H337V196H63Z" fill="url(#net-mesh)" stroke="none"/><path d="M63 180H337M63 178V199M337 178V199" class="rally-net-frame"/></g>
+          <g id="net-group"><path d="M63 196V180H337V196" id="net-fill" class="rally-net-fill"/><path id="net-mesh-face" d="M63 180H337V196H63Z" fill="url(#net-mesh)" stroke="none"/><path d="M63 180H337M63 178V199M337 178V199" id="net-frame" class="rally-net-frame"/></g>
           <g id="far-serve-head" opacity="0">
             <path d="M18 8Q37 3 49 17L55 32 26 31 12 19Z" class="serve-shirt"/>
             <path d="M8 10 21 8 27 21 14 24Z" class="racket-hand"/>
@@ -115,9 +118,33 @@
         <span class="match-prompt" id="stage-prompt">Click to toss</span>
         <span class="rally-status" id="rally-status">Ready to serve</span>
       </button>
+      <aside class="umpire-panel" id="umpire-panel" data-decision="ready" aria-label="Courtside umpire">
+        <div class="umpire-figure" aria-hidden="true"><svg viewBox="0 0 120 112">
+          <path d="M25 106V61H94V106M31 85H89" class="umpire-chair"/>
+          <path d="M40 104 44 74H76L81 104" class="umpire-trousers"/>
+          <path d="M40 41Q60 33 80 41L89 72H31Z" class="umpire-jacket"/>
+          <path d="M52 39 60 62 68 39" class="umpire-shirt"/>
+          <path d="M57 45 63 45 65 54 60 59 55 54Z" class="umpire-tie"/>
+          <g id="umpire-arm"><path d="M78 45 94 58 101 34" class="umpire-sleeve"/><path d="M101 35V24" class="umpire-skin-stroke"/></g>
+          <path d="M42 46 29 65 44 71" class="umpire-sleeve"/>
+          <path d="M44 71 52 69" class="umpire-skin-stroke"/>
+          <path d="M53 29V40Q60 47 67 40V29" class="umpire-skin"/>
+          <ellipse cx="60" cy="22" rx="15" ry="18" class="umpire-skin"/>
+          <path d="M45 23Q41 0 62 3 80 5 75 24L70 15Q57 19 50 13Z" class="umpire-hair"/>
+          <path d="M53 24H56M65 24H68M56 32Q60 35 64 32" class="umpire-features"/>
+        </svg></div>
+        <div class="umpire-content"><span class="umpire-title">COURTSIDE UMPIRE</span>
+          <div class="umpire-scoreboard" aria-label="Umpire score"><div><span>You</span><b id="umpire-player-score">0</b></div><i>:</i><div><span>Opponent</span><b id="umpire-opponent-score">0</b></div></div>
+          <p id="umpire-call" role="status">Ready to play</p>
+          <div class="serve-clock" id="serve-clock"><span id="serve-clock-label">Game serve clock</span><b id="serve-clock-value">10s</b></div>
+          <span class="serve-clock-note">10-second house rule</span>
+        </div>
+      </aside>
+      </div>
       <div class="shot-feedback"><span>Last shot <strong id="shot-label">Ready when you are</strong></span><span class="shot-strength" id="shot-strength" aria-hidden="true"><i></i></span></div>
       <p class="pointer-lock-hint" id="pointer-lock-hint" role="status">Click the table to lock your mouse. Esc releases it and pauses. Touch: drag to swing. Keyboard: arrows and Space.</p>
       <p class="spin-description">Click to toss, then move to swing. Brush down for backspin, up for topspin, or sideways for sidespin. Faster brushes add stronger spin and pace. Lift against heavy backspin.</p>
+      <details class="umpire-rules"><summary>Umpire &amp; game rules</summary><p>This is a simplified game inspired by ITTF rules. The first doubtful serve receives a warning and is replayed at the same score. A later doubtful serve, a clearly hidden serve or a missed toss loses the point. Keep the ball visible throughout service.</p><p>This game allows 10 seconds to prepare each serve, after a 2-second break between points. The clock pauses with the game. This is a custom game rule, not a universal WTT time limit. A timeout loses one point, then waits for you to restart.</p><p id="umpire-rules-links"><a href="https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf" target="_blank" rel="noopener noreferrer">ITTF 2026 rules</a>: service visibility (§2.6.4), doubtful serves (§2.6.6.1), service faults (§2.10.1.1), 11 points and a two-point lead (§2.11.1), continuous play (§3.4.4.1). These are game portrayals, not claims about real players.</p></details>
       <p class="opponent-hint" id="opponent-hint" hidden>Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.</p>
       <p class="game-hint" id="game-hint" role="status">Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.</p>
 

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const Game=require('../table-tennis-engine.js');
 const source=fs.readFileSync(require.resolve('../table-tennis.js'),'utf8');
-function fixture(mode='success',reducedMotion=true){
+function fixture(mode='success',reducedMotion=true,savedView=null){
   const nodes=new Map(),frames=new Map();let nextFrame=0,game,requests=0;
   class Target{
     constructor(){this.events={};this.dataset={};this.style={setProperty(){}};this.attrs={};this.textContent='';this.captures=new Set();}
@@ -15,19 +15,45 @@ function fixture(mode='success',reducedMotion=true){
   }
   const node=id=>{if(!nodes.has(id))nodes.set(id,new Target());return nodes.get(id);};
   const document=new Target(),window=new Target(),stage=node('ping-stage');
-  const opponents=['malong','wang','xuxin','joo','ovtcharov'].map(id=>{const n=new Target();n.dataset.opponent=id;return n;});
+  const opponents=['malong','wang','xuxin','joo','ovtcharov','zhang'].map(id=>{const n=new Target();n.dataset.opponent=id;return n;});
+  const views=['overview','first-person'].map(view=>{const n=new Target();n.dataset.view=view;return n;});
+  const storage=new Map(savedView?[['table-tennis-view',savedView]]:[]);
   document.getElementById=node;document.querySelector=()=>null;
-  document.querySelectorAll=selector=>selector==='.opponent-picker button[data-opponent]'?opponents:[...opponents,...(stage.dataset.opponent?[stage]:[])];
+  document.querySelectorAll=selector=>selector==='.opponent-picker button[data-opponent]'?opponents:selector==='.view-picker button[data-view]'?views:[...opponents,...(stage.dataset.opponent?[stage]:[])];
   document.pointerLockElement=null;document.hidden=false;
   document.exitPointerLock=()=>{document.pointerLockElement=null;document.fire('pointerlockchange');};
   stage.requestPointerLock=()=>{requests++;if(mode==='error')return Promise.reject(Error('Denied'));document.pointerLockElement=stage;document.fire('pointerlockchange');return Promise.resolve();};
   node('rally-scene').getScreenCTM=()=>({inverse:()=>({a:.5,b:0,c:0,d:.5})});
   window.parent=window;
   class TestGame extends Game{constructor(opts){super(opts);game=this;}}
-  vm.runInNewContext(source,{document,window,TableTennisGame:TestGame,matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>1000},CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},DOMPoint:class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}},requestAnimationFrame:fn=>{frames.set(++nextFrame,fn);return nextFrame;},cancelAnimationFrame:id=>frames.delete(id),Math,Set,MutationObserver:class{observe(){}}});
-  return {document,window,stage,node,opponents,game,frames,requests:()=>requests};
+  vm.runInNewContext(source,{localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},document,window,TableTennisGame:TestGame,matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>1000},CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},DOMPoint:class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}},requestAnimationFrame:fn=>{frames.set(++nextFrame,fn);return nextFrame;},cancelAnimationFrame:id=>frames.delete(id),Math,Set,MutationObserver:class{observe(){}}});
+  return {document,window,stage,node,opponents,views,storage,game,frames,requests:()=>requests};
 }
 (async()=>{
+ const camera=fixture();
+ assert.equal(camera.stage.dataset.view,'overview');
+ camera.stage.fire('click',{detail:0});camera.game.scores.player=3;
+ camera.game.setPlayerPose(.4,.8);camera.game.step(.03);
+ const before={ball:{...camera.game.ball},phase:camera.game.phase,opponent:camera.game.opponentProfile};
+ const table=camera.node('table-top').getAttribute('d');
+ camera.views[1].fire('click');
+ assert.equal(camera.stage.dataset.view,'first-person');assert.equal(camera.views[1].getAttribute('aria-pressed'),'true');
+ assert.equal(camera.views[0].getAttribute('aria-pressed'),'false');assert.equal(camera.game.scores.player,3);
+ assert.deepEqual({...camera.game.ball},before.ball);assert.equal(camera.game.phase,before.phase);assert.equal(camera.game.opponentProfile,before.opponent);
+ assert.equal(camera.game.playerVelocity,0);assert.equal(camera.game._paddleVZ,0);
+ assert.notEqual(camera.node('table-top').getAttribute('d'),table);assert.equal(camera.node('paddle-trail').getAttribute('d'),'');
+ assert.equal(camera.storage.get('table-tennis-view'),'first-person');
+ camera.node('reset-game').fire('click');assert.equal(camera.game.view,'first-person','new matches retain the chosen view');
+ assert.equal(fixture('success',true,'first-person').stage.dataset.view,'first-person');
+ assert.equal(fixture('success',true,'invalid').stage.dataset.view,'overview');
+ const touchCamera={pointerType:'touch',pointerId:22,button:0,clientX:200,clientY:220};
+ camera.stage.fire('pointerdown',touchCamera);
+ const oldZ=camera.game.playerTargetZ;
+ camera.stage.fire('pointermove',{...touchCamera,clientX:250,clientY:200});
+ assert(Math.abs(camera.game.playerTarget-camera.game.unprojectPaddle(250,200).x)<1e-9);
+ assert(Math.abs(camera.game.playerTargetZ-oldZ-camera.game.paddleInputDelta(0,-20).z)<1e-9);
+ camera.stage.fire('pointerup',{...touchCamera,clientX:250,clientY:200});
+
  let f=fixture();f.stage.fire('click',{detail:1});assert.equal(f.requests(),1);assert.equal(f.game.phase,'tossing');assert.equal(f.stage.dataset.pointerLocked,'true');
  assert.equal(f.game.time,0);assert.equal(f.game.scores.player,0);
  const x=f.game.playerTarget,z=f.game.playerTargetZ;
@@ -44,7 +70,7 @@ function fixture(mode='success',reducedMotion=true){
  f=fixture('error');f.stage.fire('click',{detail:1});await Promise.resolve();assert.equal(f.game.phase,'tossing');assert.match(f.node('pointer-lock-hint').textContent,/unavailable/);
  f=fixture();f.stage.fire('click',{detail:0});assert.equal(f.requests(),0,'keyboard activation stays unlocked');assert.equal(f.game.phase,'tossing');
  f=fixture();const touch={pointerType:'touch',pointerId:2,button:0,clientX:200,clientY:240};f.stage.fire('pointerdown',touch);f.stage.fire('pointerup',touch);f.stage.fire('click',{detail:1});assert.equal(f.requests(),0);assert.equal(f.game.phase,'tossing');
- f=fixture();assert.equal(f.node('opponent-hint').hidden,false);assert.match(f.node('opponent-hint').textContent,/hides his racket behind his head/);
+ f=fixture();assert.equal(f.node('opponent-hint').hidden,false);assert.match(f.node('opponent-hint').textContent,/umpire checks service visibility/);
  f.opponents[3].fire('click');assert.equal(f.game.opponentProfile,'joo');assert.equal(f.stage.dataset.opponent,'joo');
  assert.equal(f.node('opponent-name').textContent,'Joo Sae-hyuk');assert.equal(f.node('opponent-hint').hidden,false);
  assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint opponent-hint');
@@ -61,7 +87,7 @@ function fixture(mode='success',reducedMotion=true){
  f.node('reset-game').fire('click');assert.equal(f.game.opponentProfile,'joo');assert.equal(f.node('opponent-hint').hidden,false);assert.equal(f.node('shot-label').textContent,'Ready when you are');
  f.opponents[0].fire('click');assert.equal(f.stage.dataset.opponent,'malong');assert.equal(f.node('opponent-hint').hidden,true);
  assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint');
- for(const button of f.opponents){
+ for(const button of f.opponents.slice(0,5)){
    button.fire('click');assert.equal(f.game.opponentProfile,button.dataset.opponent);assert.equal(f.stage.dataset.opponent,button.dataset.opponent);
    assert.equal(button.getAttribute('aria-pressed'),'true');assert.equal(f.opponents.filter(n=>n.getAttribute('aria-pressed')==='true').length,1);
  }
@@ -70,6 +96,10 @@ function fixture(mode='success',reducedMotion=true){
  assert.match(f.node('opponent-hint').textContent,/topspin or heavy backspin, plus sidespin/);
  assert.match(f.node('opponent-hint').textContent,/lift.*adjust sideways/);
  assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint opponent-hint');
+ f.opponents[5].fire('click');assert.equal(f.game.opponentProfile,'zhang');assert.equal(f.node('opponent-name').textContent,'Zhang Jike');
+ assert.match(f.node('opponent-hint').textContent,/reverse serves.*topspin and backspin/);assert.match(f.node('opponent-hint').textContent,/banana flicks/);
+ f.game.emit('hit','opponent',{x:0,y:0,z:.3,spinTop:.8,spinSide:1,strokeType:'banana-flick'});
+ assert.match(f.node('shot-label').textContent,/Banana flick/);
  for(const reducedMotion of [false,true]){
    f=fixture('success',reducedMotion);f.opponents[4].fire('click');
    const poses={};
@@ -112,38 +142,43 @@ function fixture(mode='success',reducedMotion=true){
    for(let i=0;i<25;i++)advance();
    assert.equal(f.stage.dataset.serveType,'','the follow-through recovers before the rally');
  }
- for(const reducedMotion of [false,true]){
-   f=fixture('success',reducedMotion);f.game.random=()=>.3;f.game.scores.player=2;
-   assert.match(f.node('opponent-hint').textContent,/wide angles and body placements/);
-   f.stage.fire('click',{detail:0});assert.equal(f.stage.dataset.serveType,'hook');
-   assert.equal(f.node('rally-status').textContent,'Preparing · Hook serve');
-   let now=1000,concealedBeforeContact=false,preparePose;
-   const advance=()=>{const [id,draw]=f.frames.entries().next().value;f.frames.delete(id);draw(now+=1000/60);};
-   for(let i=0;i<80&&f.game.phase==='tossing';i++){
-     advance();
-     if(f.game.phase==='tossing'&&f.game.serveConcealed){
-       concealedBeforeContact=true;assert.equal(f.stage.dataset.serveConcealed,'true');
-       assert.equal(f.node('far-serve-head').getAttribute('opacity'),'1');
-       preparePose=f.node('far-racket').getAttribute('transform');
+ for(const reducedMotion of [false,true])for(const [random,decision] of [[.3,null],[.75,'warning'],[.95,'fault']]){
+   f=fixture('success',reducedMotion);f.game.random=()=>random;f.game.scores.player=2;
+   f.stage.fire('click',{detail:0});let now=1000,sawHead=false;
+   const advance=()=>{const next=f.frames.entries().next().value;if(!next)return;const [id,draw]=next;f.frames.delete(id);draw(now+=1000/60);};
+   for(let i=0;i<80&&f.game.phase==='tossing';i++){advance();sawHead ||= f.node('far-serve-head').getAttribute('opacity')==='1';}
+   assert.equal(sawHead,!!decision,'head obstruction appears only when the actual serve is doubtful or hidden');
+   if(decision){
+     assert.equal(f.node('umpire-panel').dataset.decision,decision);assert.equal(f.game.scores.player,decision==='warning'?2:3);
+     assert.match(f.node('umpire-call').textContent,decision==='warning'?/Warning.*replay/:/Hidden serve/);
+     assert.equal(f.stage.dataset.serveConcealed,'false','the ruling clears the obstructing pose');
+     if(decision==='warning'){
+       f.stage.fire('click',{detail:0});for(let i=0;i<80&&f.game.phase==='tossing';i++)advance();
+       assert.equal(f.node('umpire-panel').dataset.decision,'fault');assert.equal(f.game.scores.player,3,'a repeated doubtful serve loses a point');
      }
+   }else {assert.equal(f.game.phase,'playing');assert.equal(f.game.lastServeContact.serveType,'hook');}
+   f.node('reset-game').fire('click');assert.equal(f.node('umpire-call').textContent,'Ready to play');
+   assert.equal(f.node('umpire-player-score').textContent,'0');assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');
+ }
+ // The preparation clock starts after the break, pauses, and penalizes only once.
+ f=fixture();f.game.phase='playing';f.game.award('player','miss');f.stage.fire('keydown',{key:'ArrowRight'});f.stage.fire('keyup',{key:'ArrowRight'});
+ let clockNow=1000;
+ const runFrames=count=>{for(let i=0;i<count;i++){const next=f.frames.entries().next().value;if(!next)break;const [id,draw]=next;f.frames.delete(id);draw(clockNow+=1000/60);}};
+ runFrames(130);assert(f.game.serveClockActive);assert.equal(f.game.server,'player');assert.equal(f.node('pause-game').disabled,false);
+ f.node('pause-game').fire('click');const timeLeft=f.game.serveClockRemaining;runFrames(100);assert.equal(f.game.serveClockRemaining,timeLeft);assert.equal(f.node('serve-clock-label').textContent,'Clock paused');
+ f.node('pause-game').fire('click');runFrames(650);assert.equal(f.game.scores.opponent,1);assert.equal(f.game.lastRuling.reason,'serve-timeout');assert.equal(f.game.serveClockActive,false);
+ runFrames(900);assert.equal(f.game.scores.opponent,1);assert.match(f.node('stage-prompt').textContent,/Click to restart/);
+ assert.equal(f.node('serve-clock-label').textContent,'Time expired');assert.equal(f.node('serve-clock-value').textContent,'0s');
+ f.stage.fire('click',{detail:0});assert.equal(f.game.phase,'tossing');assert.equal(f.node('serve-clock-label').textContent,'Game serve clock');assert.equal(f.node('serve-clock-value').textContent,'10s');
+ // Opponents prepare automatically, so waiting cannot force an AI timeout.
+ f=fixture();f.game.scores.player=1;f.game.phase='playing';f.game.award('player','miss');f.stage.fire('keydown',{key:'ArrowRight'});f.stage.fire('keyup',{key:'ArrowRight'});
+ clockNow=1000;runFrames(190);assert.equal(f.game.server,'opponent');assert.equal(f.game.phase,'tossing');
+ for(const reducedMotion of [false,true]){
+   f=fixture('success',reducedMotion);f.opponents[4].fire('click');const poses={};
+   for(const [strokeType,label] of [['backhand-rip','Backhand rip'],['backhand-loop','Backhand loop']]){
+     f.game.emit('hit','opponent',{x:0,y:0,z:.3,spinTop:.8,strokeType});assert.match(f.node('shot-label').textContent,new RegExp(label));poses[strokeType]=pose();
    }
-   assert(concealedBeforeContact,'the lowered head blocks the racket path before the hook serve');
-   assert.equal(f.game.lastServeContact.serveType,'hook');assert.match(f.node('shot-label').textContent,/Hook serve/);
-   assert.equal(f.stage.dataset.serveConcealed,'true');
-   assert.notEqual(f.node('far-racket').getAttribute('transform'),preparePose,'hook brush follows its preparation');
-   const ballAtContact=f.node('rally-ball').getAttribute('transform');
-   for(let i=0;i<9;i++)advance();
-   assert.equal(f.stage.dataset.serveConcealed,'false');assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');
-   assert.notEqual(f.node('rally-ball').getAttribute('transform'),ballAtContact,'the live ball continues moving after contact');
-   assert.notEqual(f.node('rally-ball').getAttribute('opacity'),'0','concealment never makes the ball disappear');
-   assert.equal(f.node('rally-ball').style.opacity,undefined);
-   f.node('reset-game').fire('click');assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');
-   assert.equal(f.stage.dataset.serveConcealed,'false');assert.equal(f.stage.dataset.serveType,'');
-   f.game.scores.player=2;f.stage.fire('click',{detail:0});
-   for(let i=0;i<80&&!f.game.serveConcealed;i++)advance();
-   assert.equal(f.stage.dataset.serveConcealed,'true');
-   f.opponents[3].fire('click');assert.equal(f.stage.dataset.serveConcealed,'false');
-   assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');assert.match(f.node('opponent-hint').textContent,/Joo mixes/);
+   assert.notEqual(poses['backhand-rip'],poses['backhand-loop'],'rip and loop have different actual paddle gestures');
  }
  const wangPreparation=[];
  for(const [profile,random,serveSpin,label] of [
@@ -152,6 +187,7 @@ function fixture(mode='success',reducedMotion=true){
  ]){
    f=fixture('success',false);f.opponents.find(button=>button.dataset.opponent===profile).fire('click');
    f.game.random=()=>random;f.game.scores.player=2;f.stage.fire('click',{detail:0});
+   f.game.serveVisibility='legal';
    assert.equal(f.game.serveSpin,serveSpin);
    assert.equal(f.node('shot-label').textContent,'Ready when you are','the selected spin is not announced during the toss');
    assert(!/Heavy sidespin|Fast topspin|Slow heavy backspin/.test(f.node('rally-status').textContent));
@@ -167,6 +203,6 @@ function fixture(mode='success',reducedMotion=true){
    assert(f.node('rally-status').textContent.includes(label));
    assert.match(f.node('game-hint').textContent,serveSpin==='topspin'?/controlled/:serveSpin==='backspin'?/Lift firmly/:/sharp change/);
  }
- assert.equal(new Set(wangPreparation).size,1,'Wang uses the same concealed preparation for every spin variation');
- console.log('PASS: lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, five profile choices, Joo guidance and stroke feedback, Ovtcharov mixed spin serves, Wang head concealment and three unannounced spin variations, reset, reduced motion, denial fallback, keyboard and touch.');
+ assert.equal(new Set(wangPreparation).size,1,'Wang uses the same legal preparation for every spin variation');
+ console.log('PASS: camera switch preserves rally, input mapping, stored preference, lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, six profile choices, Joo guidance and stroke feedback, Ovtcharov mixed spin serves, strict visible/doubtful/hidden rulings, replay and repeat fault, preparation clock pause/timeout/AI preparation, rip versus loop gestures, three unannounced spin variations, reset, reduced motion, denial fallback, keyboard and touch.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

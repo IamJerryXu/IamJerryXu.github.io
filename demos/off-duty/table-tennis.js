@@ -19,16 +19,17 @@
   reflectGameSound();
   stage.addEventListener('pointerdown',()=>sound('unlock'));
   stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
-  let frame=0,last=0,paused=false;
+  let frame=0,last=0,paused=false,readyDelay=null,serveTimedOut=false;
   let farStroke=0,farDive=0,farDiveSign=1,farLift=false,farStrokeType='',farFaceOpen=0;
   let farServeType='',farServeSweep=0;
-  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk',ovtcharov:'Dimitrij Ovtcharov'};
+  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk',ovtcharov:'Dimitrij Ovtcharov',zhang:'Zhang Jike'};
   const opponentHints={
-    wang:'Wang hides his racket behind his head, mixing sharply curving sidespin, fast topspin and slow, heavy backspin. Watch the ball after contact; expect wide angles and body placements.',
+    zhang:'Zhang keeps reverse serves short, mixing heavy topspin and backspin. Read the bounce, lift against backspin and watch for wide banana flicks on your short returns.',
+    wang:'In this game, Wang mixes sharply curving sidespin, fast topspin and slow, heavy backspin. The umpire checks service visibility. Watch the ball after contact; expect wide angles and body placements.',
     joo:'Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.',
-    ovtcharov:'Ovtcharov mixes chop and submarine backhand serves with topspin or heavy backspin, plus sidespin. Read the bounce: lift against backspin, control topspin and adjust sideways. Expect powerful attacks on loose returns.'
+    ovtcharov:'Ovtcharov mixes chop and submarine backhand serves with topspin or heavy backspin, plus sidespin. Read the bounce: lift against backspin, control topspin and adjust sideways. Expect a quick, low backhand rip on high balls and an upward backhand loop against low balls or backspin.'
   };
-  const serveNames={chop:'Chop serve',backhand:'Submarine backhand serve',hook:'Hook serve'};
+  const serveNames={chop:'Chop serve',backhand:'Submarine backhand serve',hook:'Hook serve',reverse:'Reverse serve'};
   const serveSpinNames={sidespin:'Heavy sidespin',topspin:'Fast topspin',backspin:'Slow heavy backspin'};
   let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
@@ -37,7 +38,7 @@
   const locked=()=>document.pointerLockElement===stage;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const {manualMinZ,manualMaxZ}=TableTennisGame.constants;
-  const verticalScale=85*(.72+.28*2.88/2.74);
+
   function shotName(event){
     const top=event.spinTop||0,side=event.spinSide||0;
     const vertical=Math.abs(top)>.12?(top>0?'Topspin':'Backspin'):'';
@@ -47,14 +48,14 @@
       const variation=event.type==='serve'&&serveSpinNames[event.serveSpin];
       return `${serveNames[event.serveType]} · ${variation||name}`;
     }
-    const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop'};
+    const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop','banana-flick':'Banana flick','backhand-rip':'Backhand rip','backhand-loop':'Backhand loop'};
     if(strokeNames[event.strokeType])return `${strokeNames[event.strokeType]} · ${name}`;
     return event.backspinResponse==='lift'?`Lift vs backspin · ${name}`:name;
   }
   function resetMotion(){pointer=null;press=null;keys.clear();game.resetPaddleMotion();paddleTrail.length=0;}
   function clearShot(){ $('shot-label').textContent='Ready when you are';$('shot-strength').style.setProperty('--strength','0'); }
-  const reasons={net:'Net',out:'Out',miss:'Miss','double-bounce':'Double bounce','wrong-half':'Wrong side'};
-  const game=new TableTennisGame({assisted:true,onEvent:event=>{
+  const reasons={net:'Net',out:'Out',miss:'Miss','double-bounce':'Double bounce','wrong-half':'Wrong side','hidden-serve':'Hidden serve','doubtful-serve':'Repeated doubtful serve','serve-timeout':'Serve timeout','toss-miss':'Missed toss'};
+  const game=new TableTennisGame({assisted:true,umpire:true,serveClockSeconds:10,onEvent:event=>{
     if(event.type==='opponent-action'&&event.action==='dive'){farDive=1;farDiveSign=event.direction<0?-1:1;}
     if(event.type==='hit'){
       if(event.side==='player'){
@@ -74,9 +75,9 @@
     if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('table',event);}
     if(event.type==='net'){sound('net',event);}
     if(event.type==='toss'){
-      trail.length=0;paused=false;clearShot();
+      trail.length=0;paused=false;readyDelay=null;serveTimedOut=false;clearShot();$('umpire-panel').dataset.decision='ready';$('umpire-call').textContent='Watching the serve';
       farServeType=event.side==='opponent'&&serveNames[event.serveType]?event.serveType:'';farServeSweep=0;
-      $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':farServeType==='hook'?'Hook serve. The head hides the racket. Read the ball after contact.':farServeType?`${serveNames[farServeType]}. Read the spin after contact; be ready to lift or control the return.`:'Your opponent is tossing. Get ready.';
+      $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':farServeType==='hook'?'Hook serve. Keep an eye on service visibility and read the spin after contact.':farServeType?`${serveNames[farServeType]}. Read the spin after contact; be ready to lift or control the return.`:'Your opponent is tossing. Get ready.';
       $('rally-status').textContent=event.side==='player'?'Swing to serve':farServeType?`Preparing · ${serveNames[farServeType]}`:'Opponent getting ready';
     }
     if(event.type==='toss-miss'){
@@ -96,17 +97,32 @@
       $('rally-status').textContent=event.side==='player'?'Your serve':farServeType?`Opponent · ${serveNames[farServeType]}${serveSpinNames[event.serveSpin]?' · '+serveSpinNames[event.serveSpin]:''}`:'Opponent’s serve';sound('paddle',event);
     }
     if(event.type==='point'){
-      farServeType='';farServeSweep=0;
+      farServeType='';farServeSweep=0;readyDelay=event.finished?null:2;
+      $('umpire-panel').dataset.decision='point';$('umpire-call').textContent=`${event.side==='player'?'Point to you':'Point to opponent'} · ${reasons[event.reason]||'Point'}`;
       const who=event.side==='player'?'Your point':'Opponent’s point';
       $('game-hint').textContent=`${who} · ${reasons[event.reason]||'Point over'}. ${event.finished?(event.side==='player'?'You win the match!':'Your opponent wins the match.'):'Click to toss for the next point.'}`;
       $('stage-prompt').textContent=event.finished?(event.side==='player'?'You win! Play again?':'Another game?'):'Click for the next point';
       if(!reduce.matches){const score=$(event.side==='player'?'player-score':'opponent-score');score.getAnimations().forEach(a=>a.cancel());score.animate([{transform:'scale(1)'},{transform:'scale(1.24)',offset:.35},{transform:'scale(1)'}],{duration:300});}
       settleUntil=performance.now()+400;
     }
+    if(event.type==='referee'){
+      serveTimedOut=event.reason==='serve-timeout';
+      const who=event.side==='player'?'You':opponentNames[game.opponentProfile];
+      const warning=event.decision==='warning';
+      $('umpire-panel').dataset.decision=event.decision;
+      $('umpire-call').textContent=warning?`${who}: doubtful serve. Warning — replay.`:`${who}: ${reasons[event.reason]||'Service fault'}. Point to ${event.beneficiary==='player'?'you':'opponent'}.`;
+      $('game-hint').textContent=warning?'Service warning. Replay at the same score; a later doubtful serve loses the point. Click to toss again.':`${reasons[event.reason]||'Service fault'}. ${event.beneficiary==='player'?'Your':'Opponent’s'} point. Click to continue.`;
+      $('stage-prompt').textContent=warning?'Warning · Replay serve':event.reason==='serve-timeout'?'Time · Click to restart':game.phase==='finished'?'Match over · Play again?':'Service fault · Next point';
+      readyDelay=warning?2:event.reason==='serve-timeout'||game.phase==='finished'?null:2;
+      farServeType='';farServeSweep=0;trail.length=0;ripple=spark=null;
+      resetMotion();
+    }
     reflectState();
   }});
   game.setPlayerPose(0,.4);
   reflectOpponent();
+  try {game.setView(localStorage.getItem('table-tennis-view'));} catch {}
+  reflectView();
   function reflectOpponent(){
     stage.dataset.opponent=game.opponentProfile;
     $('opponent-name').textContent=opponentNames[game.opponentProfile];
@@ -116,19 +132,46 @@
     stage.setAttribute('aria-describedby',hint?'pointer-lock-hint opponent-hint':'pointer-lock-hint');
     document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.opponent===game.opponentProfile)));
   }
-  function project(x,y,z=0){const t=y/2.74;return{x:200+(x/.76)*(95+83*t),y:98+194*t-z*85*(.72+.28*t),scale:.66+.34*t};}
+  function project(x,y,z=0){return game.project(x,y,z);}
+  function reflectView(){
+    stage.dataset.view=game.view;
+    document.querySelectorAll('.view-picker button[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===game.view)));
+    drawTable();
+  }
+  function drawTable(){
+    const path=points=>points.map((point,index)=>{const p=project(...point);return `${index?'L':'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`;}).join(' ');
+    const surface=[[-.76,0,0],[.76,0,0],[.76,2.74,0],[-.76,2.74,0]];
+    $('table-top').setAttribute('d',path(surface)+'Z');
+    $('table-thickness').setAttribute('d',path([[-.76,0,0],[.76,0,0],[.76,2.74,0],[.76,2.74,-.10],[-.76,2.74,-.10],[-.76,2.74,0]])+'Z');
+    $('table-lines').setAttribute('d',path([[-.73,.045,0],[.73,.045,0],[.73,2.70,0],[-.73,2.70,0]])+'Z '+path([[0,.045,0],[0,2.70,0]]));
+    $('table-legs').setAttribute('d',[-.65,.65].flatMap(x=>[.12,2.64].map(y=>path([[x,y,-.05],[x,y,-.38]]))).join(' '));
+    const shadow=project(0,2.64,-.40),edge=project(.67,2.64,-.40);
+    $('table-floor-shadow').setAttribute('cy',shadow.y);$('table-floor-shadow').setAttribute('rx',edge.x-200);
+    const net=[[-.79,1.37,0],[-.79,1.37,.1525],[.79,1.37,.1525],[.79,1.37,0]];
+    $('net-fill').setAttribute('d',path(net)+'Z');$('net-mesh-face').setAttribute('d',path(net)+'Z');
+    $('net-frame').setAttribute('d',path([net[1],net[2]])+' '+[-.79,.79].map(x=>path([[x,1.37,-.035],[x,1.37,.18]])).join(' '));
+  }
   function reflectState(){
     $('player-score').textContent=game.scores.player;
     $('opponent-score').textContent=game.scores.opponent;
     stage.dataset.running=String(['playing','tossing'].includes(game.phase)&&!paused);
     stage.dataset.phase=game.phase;
-    $('pause-game').disabled=!['playing','tossing'].includes(game.phase);
+    $('pause-game').disabled=!canPause();
     $('pause-game').textContent=paused?'Resume':'Pause';
     $('pause-game').setAttribute('aria-pressed',String(paused));
+    reflectUmpire();
+  }
+  function canPause(){return ['playing','tossing'].includes(game.phase)||game.serveClockActive||readyDelay!==null;}
+  function reflectUmpire(){
+    for(const side of ['player','opponent']){const card=$(`umpire-${side}-score`),score=String(game.scores[side]);if(card.textContent!==score){card.textContent=score;if(!reduce.matches){card.getAnimations().forEach(a=>a.cancel());card.animate([{transform:'perspective(100px) rotateX(-70deg)',opacity:.45},{transform:'perspective(100px) rotateX(0)',opacity:1}],{duration:260});}}}
+    const active=game.serveClockActive,remaining=game.serveClockRemaining??10;
+    $('serve-clock').dataset.urgent=String(active&&remaining<=3&&!paused);
+    $('serve-clock-label').textContent=serveTimedOut?'Time expired':paused?'Clock paused':active?(game.server==='player'?'Your serve':'Opponent serve'):readyDelay!==null?'Between points':'Game serve clock';
+    $('serve-clock-value').textContent=serveTimedOut?'0s':active?`${Math.max(0,Math.ceil(remaining))}s`:readyDelay!==null?'—':'10s';
   }
   function draw(){
     const ball=game.ball,p=project(ball.x,ball.y,ball.z),ground=project(ball.x,ball.y,0);
-    const near=project(game.playerX,2.88,game.playerZ),far=project(game.opponentX,-.14,game.opponentZ);
+    const near=project(game.playerX,2.88,game.playerZ),far=project(game.opponentX,game.opponentY??-.14,game.opponentZ);
     const nearAngle=-12+clamp(game.playerVelocity*7,-22,22)-clamp(game.playerVelocityZ*9,-16,16)-nearKick*12;
     $('near-racket').setAttribute('transform',`translate(${near.x} ${near.y-nearKick*2}) rotate(${nearAngle}) scale(${near.scale})`);
     if(!reduce.matches&&!paused){
@@ -138,38 +181,40 @@
     $('paddle-trail').setAttribute('d',paddleTrail.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
     $('paddle-trail').style.opacity=reduce.matches||paused?'0':String(clamp(Math.hypot(game.playerVelocity,game.playerVelocityZ)*.15,0,.45));
     const dive=reduce.matches?0:Math.sin((1-farDive)*Math.PI)*(farDive>0?1:0);
-    const chopping=farStrokeType==='chop',floating=farStrokeType==='float',countering=farStrokeType==='counter';
-    const strokeDrop=chopping?13:floating?7:countering?-6:farLift?-8:3;
-    const strokeAngle=chopping?-48:floating?-26:countering?52:23+farStroke;
+    const chopping=farStrokeType==='chop',floating=farStrokeType==='float',countering=farStrokeType==='counter',flicking=farStrokeType==='banana-flick',ripping=farStrokeType==='backhand-rip',looping=farStrokeType==='backhand-loop';
+    const strokeDrop=ripping?-3:looping?-23:flicking?-10:chopping?13:floating?7:countering?-6:farLift?-8:3;
+    const strokeAngle=ripping?72:looping?-52:flicking?-78:chopping?-48:floating?-26:countering?52:23+farStroke;
     const preparing=game.phase==='tossing'&&game.server==='opponent'&&!!farServeType;
     const serving=preparing||farServeSweep>0;
     let serveX=0,serveY=0,serveAngle=0,serveFace=1;
     if(serving){
-      const progress=clamp(game.serveProgress||0,0,1),submarine=farServeType==='backhand',hook=farServeType==='hook';
+      const progress=clamp(game.serveProgress||0,0,1),submarine=farServeType==='backhand',hook=farServeType==='hook',reverse=farServeType==='reverse';
       if(preparing){
         // A low, tucked backhand contrasts with the raised chop backswing.
         const windup=reduce.matches?1:Math.sin(progress*Math.PI/2);
         serveX=(submarine?18:-12)*windup;serveY=(submarine?18:-12)*windup;
         serveAngle=(submarine?68:-48)*windup;serveFace=1-(submarine?.38:.2)*windup;
+        if(reverse){serveX=22*windup;serveY=-6*windup;serveAngle=60*windup;serveFace=1-.28*windup;}
         if(hook){serveX=18*(1-windup);serveY=-10*Math.sin(windup*Math.PI);serveAngle=-80+120*windup;serveFace=1-.28*windup;}
       }else{
         // Sweep across the ball and recover without carrying a serve pose into rallies.
         const sweep=reduce.matches?0:Math.sin((1-farServeSweep)*Math.PI);
         serveX=(submarine?-24:17)*sweep;serveY=(submarine?13:17)*farServeSweep;
         serveAngle=(submarine?-88:-65)*farServeSweep;serveFace=1-.3*farServeSweep;
+        if(reverse){serveX=-30*sweep;serveY=8*farServeSweep;serveAngle=-100*sweep;serveFace=1-.25*farServeSweep;}
         if(hook){serveX=-27*sweep;serveY=-9*sweep;serveAngle=40*farServeSweep-140*sweep;}
       }
     }
     stage.dataset.serveType=serving?farServeType:'';
     // The lowered head masks the racket path at contact, then withdraws from the flight.
-    const hookHead=serving&&farServeType==='hook',progress=clamp(game.serveProgress||0,0,1);
+    const hookHead=serving&&farServeType==='hook'&&game.serveVisibility!=='legal',progress=clamp(game.serveProgress||0,0,1);
     const headOpacity=hookHead?(preparing?clamp((progress-.4)/.25,0,1):clamp((farServeSweep-.68)/.25,0,1)):0;
-    const headAnchor=project(game.opponentX,-.14,.42);
+    const headAnchor=project(game.opponentX,game.opponentY??-.14,.42);
     const withdraw=preparing?1-clamp((progress-.4)/.46,0,1):clamp((1-farServeSweep)/.22,0,1);
     $('far-serve-head').setAttribute('opacity',String(headOpacity));
     $('far-serve-head').setAttribute('transform',`translate(${headAnchor.x+withdraw*42} ${headAnchor.y-withdraw*22}) rotate(${withdraw*18}) scale(${headAnchor.scale})`);
     stage.dataset.serveConcealed=String(hookHead&&!!game.serveConcealed);
-    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign+serveX} ${far.y+(serving?0:farKick*strokeDrop)+dive*17+serveY}) rotate(${14+(serving?serveAngle:farKick*(strokeAngle-farFaceOpen*18))+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(serving?serveFace:1-farKick*farFaceOpen*.35)})`);
+    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign+serveX+(ripping?farKick*16:looping?-farKick*6:0)} ${far.y+(serving?0:farKick*strokeDrop)+dive*17+serveY}) rotate(${14+(serving?serveAngle:farKick*(strokeAngle-farFaceOpen*18))+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(serving?serveFace:1-farKick*farFaceOpen*.35)})`);
     $('rally-ball').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(.55,p.scale)})`);
     const rotation=(ball.rotation||0),amount=Math.hypot(ball.spinTop||0,ball.spinSide||0);
     const sideWeight=amount>.01?Math.abs(ball.spinSide||0)/amount:0;
@@ -196,19 +241,21 @@
       const x=game.playerTarget+((keys.has('ArrowRight')?1:0)-(keys.has('ArrowLeft')?1:0))*dt*1.8;
       game.setPlayerPose(x,game.playerTargetZ+((keys.has('ArrowUp')?1:0)-(keys.has('ArrowDown')?1:0))*dt*1.5);
     }
-    game.step(dt);
+    if(readyDelay!==null){readyDelay=Math.max(0,readyDelay-dt);if(readyDelay===0){readyDelay=null;game.armServeClock();reflectState();}}
+    if(game.serveClockActive&&game.server==='opponent'&&game.serveClockRemaining<=9){game.toss();reflectState();}
+    game.step(dt);reflectUmpire();
     farDive=Math.max(0,farDive-dt*1.7);
     nearKick=Math.max(0,nearKick-dt*6);farKick=Math.max(0,farKick-dt*6);
     farServeSweep=Math.max(0,farServeSweep-dt*2.6);
     if(ripple){ripple.life-=dt*4;if(ripple.life<=0)ripple=null;}
     if(spark){spark.life-=dt*5;if(spark.life<=0)spark=null;}
     draw();
-    if(['playing','tossing'].includes(game.phase)||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||farServeSweep||ripple||spark||now<settleUntil)schedule();else last=0;
+    if(canPause()||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||farServeSweep||ripple||spark||now<settleUntil)schedule();else last=0;
   }
   function start(){
     if(paused){paused=false;reflectState();schedule();return;}
     if(game.phase==='finished')resetMatch();
-    if(!['playing','tossing'].includes(game.phase)){game.toss();last=0;reflectState();draw();schedule();}
+    if(!['playing','tossing'].includes(game.phase)){readyDelay=null;game.toss();last=0;reflectState();draw();schedule();}
   }
   function point(event){
     // The wide desktop court preserves the SVG ratio, leaving horizontal space.
@@ -226,14 +273,14 @@
     if(event.pointerType==='touch'&&!stage.hasPointerCapture(event.pointerId))return;
     if(!pointer||pointer.id!==event.pointerId)anchor(event);
     const p=point(event);
-    const x=(p.x-200)/(95+83*(2.88/2.74))*.76;
-    const z=clamp(pointer.z+(pointer.y-p.y)/verticalScale,manualMinZ,manualMaxZ);
+    const x=game.unprojectPaddle(p.x,p.y).x;
+    const z=clamp(pointer.z+game.paddleInputDelta(0,p.y-pointer.y).z,manualMinZ,manualMaxZ);
     game.setPlayerPose(x,z);
     if(z===manualMinZ||z===manualMaxZ){pointer.z=z;pointer.y=p.y;}
     settleUntil=performance.now()+140;schedule();
   }
   function pauseMatch(){
-    if(!['playing','tossing'].includes(game.phase))return;
+    if(!canPause())return;
     paused=true;cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');
     $('stage-prompt').textContent='Paused · Click to resume';reflectState();
   }
@@ -270,8 +317,9 @@
     const inverse=matrix.inverse();
     const dx=inverse.a*event.movementX+inverse.c*event.movementY;
     const dy=inverse.b*event.movementX+inverse.d*event.movementY;
-    game.setPlayerPose(game.playerTarget+dx/(95+83*(2.88/2.74))*.76,
-      clamp(game.playerTargetZ-dy/verticalScale,manualMinZ,manualMaxZ));
+    const delta=game.paddleInputDelta(dx,dy);
+    game.setPlayerPose(game.playerTarget+delta.x,
+      clamp(game.playerTargetZ+delta.z,manualMinZ,manualMaxZ));
     settleUntil=performance.now()+140;schedule();
   });
   // Keep Escape inside the game instead of closing the surrounding Playground.
@@ -306,29 +354,35 @@
   stage.addEventListener('keyup',event=>keys.delete(event.key));
   stage.addEventListener('blur',resetMotion);
   $('pause-game').addEventListener('click',()=>{
-    if(!['playing','tossing'].includes(game.phase))return;
+    if(!canPause())return;
     paused=!paused;last=0;
     if(paused){pauseMatch();releaseMouse();}
     else schedule();reflectState();
   });
   function resetMatch(){
     sound('stop');
-    paused=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
-    clearShot();
+    paused=false;readyDelay=null;serveTimedOut=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
+    clearShot();$('umpire-panel').dataset.decision='ready';$('umpire-call').textContent='Ready to play';
     farDive=0;farLift=false;farStrokeType='';farFaceOpen=0;
     farServeType='';farServeSweep=0;
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }
   $('reset-game').addEventListener('click',resetMatch);
+  document.querySelectorAll('.view-picker button[data-view]').forEach(button=>button.addEventListener('click',()=>{
+    if(!game.setView(button.dataset.view))return;
+    resetMotion();trail.length=0;ripple=spark=null;nearKick=0;suppressClick=false;
+    try {localStorage.setItem('table-tennis-view',game.view);} catch {}
+    reflectView();draw();
+  }));
   document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(button=>button.addEventListener('click',()=>{
     game.setOpponent(button.dataset.opponent);resetMatch();
     reflectOpponent();
     $('game-hint').textContent=`Opponent: ${opponentNames[game.opponentProfile]}. Click to toss and start a new match.`;
   }));
   function suspend(){pauseMatch();releaseMouse();cancelAnimationFrame(frame);frame=0;last=0;resetMotion();sound('stop');}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(['playing','tossing'].includes(game.phase))schedule();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(canPause())schedule();});
   window.addEventListener('pagehide',suspend);
-  window.addEventListener('pageshow',()=>{if(['playing','tossing'].includes(game.phase))schedule();});
-  window.addEventListener('blur',()=>{if(locked()){pauseMatch();releaseMouse();}else resetMotion();});
+  window.addEventListener('pageshow',()=>{if(canPause())schedule();});
+  window.addEventListener('blur',()=>{pauseMatch();releaseMouse();resetMotion();});
   reflectState();draw();
 })();

@@ -11,7 +11,7 @@ function returnShot({z=.4,y=2.88,motion=0,spin=0}={}){
 function land(f,fps){for(let t=0;t<1.5&&f.g.phase==='playing'&&f.g.hits===1;t+=1/fps)f.g.step(1/fps);return f.events.some(e=>e.type==='bounce'&&e.side==='opponent');}
 const speeds=[0,.8,3,6].map(motion=>returnShot({motion}).v);
 for(let i=1;i<speeds.length;i++)assert(speeds[i]>speeds[i-1],'stronger forward swings must have distinct speeds');
-assert(speeds[3]>7.5,'full attack must noticeably exceed the old ~5.4 m/s ceiling');
+assert(speeds[3]>6.5&&speeds[3]<8,'full attack should remain distinct while allowing reaction time');
 assert(speeds[0]<4,'soft touch must remain controllable');
 for(const fps of rates)for(const z of [.025,.08,.4,.9])for(const y of [2.4,2.88,3.28]){
  assert(land(returnShot({z,y,motion:6}),fps),`fast low/high return must clear the net and land legally: ${fps}/${z}/${y}`);
@@ -25,7 +25,7 @@ for(const fps of rates)for(const start of [.1,.3]){
  g.setPlayerPose(0,.7);
  for(let t=0;t<.2&&g.hits===0;t+=1/fps)g.step(1/fps);
  const hit=events.find(e=>e.type==='hit'&&e.side==='player');assert(hit,'real paddle contact must occur');
- assert(hit.powerMotionZ>6&&hit.speed>8,'quick contact must not be diluted into a soft push');
+ assert(hit.powerMotionZ>6&&hit.speed>6.5&&hit.speed<8.5,'quick contact must remain strong without the previous excessive speed');
  for(let t=0;t<1&&g.phase==='playing'&&g.hits===1;t+=1/fps)g.step(1/fps);
  assert(events.some(e=>e.type==='bounce'&&e.side==='opponent'),'actual quick stroke must stay playable');
 }
