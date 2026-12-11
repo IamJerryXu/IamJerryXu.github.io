@@ -43,7 +43,8 @@
 .racket-hand{fill:#e9c4a1;stroke:#b98d70;stroke-width:.7;stroke-linejoin:round}
 .racket-finger{fill:none;stroke:#efcfaf;stroke-width:4.3;stroke-linecap:round;stroke-linejoin:round}
 .racket-knuckle{fill:none;stroke:#bc9274;stroke-width:.65;stroke-linecap:round}
-.serve-sleeve{fill:#7470d8;stroke:#5651a8;stroke-width:.8;stroke-linejoin:round}
+.serve-shirt{fill:#7470d8;stroke:#5651a8;stroke-width:.8;stroke-linejoin:round}
+.serve-hair{fill:#323d53;stroke:#263146;stroke-width:.8;stroke-linejoin:round}
 .pointer-lock-hint{font-size:12px;line-height:1.6;color:var(--muted);margin:9px 0 3px}
 .opponent-hint{font-size:12px;line-height:1.6;color:var(--blue);margin:5px 0}
 @media(max-width:760px){.opponent-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.opponent-picker button:last-child:nth-child(odd){grid-column:1/-1}.score-side--opponent{min-width:0}.score-side--opponent #opponent-name{max-width:112px;text-align:right;line-height:1.35}.score-side--opponent::after{flex:none}.game-footer{flex-wrap:wrap}.shot-feedback>span:first-child{min-width:0}.rally-status{padding:0 8px;box-sizing:border-box}}

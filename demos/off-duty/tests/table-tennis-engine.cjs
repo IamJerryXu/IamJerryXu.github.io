@@ -149,7 +149,7 @@ function tossedServe(axis='x',direction=1,fps=240){
   }
   assert.equal(g.phase,'playing');const served=events.find(e=>e.type==='serve'&&e.side==='player');assert(served);
   assert(served[axis==='x'?'spinSide':'spinTop']*direction>.05,JSON.stringify({axis,direction,fps,served}));
-  assert.equal(served[axis==='x'?'spinTop':'spinSide'],0);assert(Math.hypot(served.spinTop,served.spinSide)<=(served.spinTop<0?.95:.55));
+  assert.equal(served[axis==='x'?'spinTop':'spinSide'],0);assert(Math.hypot(served.spinTop,served.spinSide)<=2.4+1e-9);
   const serveBall={...g.ball},serveShot={...g.shot,expected:[...g.shot.expected]};
   assert(g.ball.z>.24);assert(g.ball.vy<0);assert.deepEqual(g.shot.expected,['player','opponent']);
   assert(!g.toss());

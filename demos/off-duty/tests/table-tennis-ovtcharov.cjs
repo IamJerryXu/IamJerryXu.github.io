@@ -1,10 +1,10 @@
 const assert=require('node:assert/strict');
 const Game=require('../table-tennis-engine.js');
 const rates=[30,60,120,144,240];
-function serve({fps=240,type='chop',x=0,target=.5,assisted=false}={}){
+function serve({fps=240,type='chop',x=0,target=.5,assisted=false,serveSpin='backspin'}={}){
   let draws=0;
   const events=[],path=[];
-  const g=new Game({assisted,opponentProfile:'ovtcharov',random:()=>++draws===1?(type==='chop'?.1:.9):target,onEvent:e=>events.push(e)});
+  const g=new Game({assisted,opponentProfile:'ovtcharov',random:()=>++draws===1?(type==='chop'?.1:.9):draws===2?(serveSpin==='topspin'?.1:.9):target,onEvent:e=>events.push(e)});
   if(assisted)g.scores.player=2;
   g.opponentX=x;g.playerX=g.playerTarget=.92;
   assert(g.serve());
@@ -24,17 +24,19 @@ function serve({fps=240,type='chop',x=0,target=.5,assisted=false}={}){
   }
   const toss=events.find(e=>e.type==='toss'),contact=events.find(e=>e.type==='serve'),bounces=events.filter(e=>e.type==='bounce');
   assert.equal(toss.serveType,type);assert.equal(contact?.serveType,type);assert.equal(g.serveType,type);
+  assert.equal(toss.serveSpin,serveSpin);assert.equal(contact.serveSpin,serveSpin);
+  const topSign=serveSpin==='topspin'?1:-1;
   assert(peak>.80,'both serves must use a real legal high toss');
   assert.equal(g.serveProgress,1);
   assert(type==='backhand'?contact.z>=.20&&contact.z<=.26:contact.z>=.39&&contact.z<=.43,'actual contact height must match the animation');
-  assert(contact.spinTop<-1.5&&Math.abs(contact.spinSide)>1.3,'both serves need heavy combined spin');
-  assert(contact.motionZ<-3&&Math.abs(contact.motionX)>3,'brush velocity must drive the friction sound');
+  assert(contact.spinTop*topSign>1.5&&Math.abs(contact.spinSide)>1.3,'both serves need heavy combined spin');
+  assert(contact.motionZ*topSign>3&&Math.abs(contact.motionX)>3,'brush velocity must drive the friction sound');
   assert.deepEqual(bounces.map(e=>e.side),['opponent','player'],'serve must bounce on both halves');
   assert(!events.some(e=>e.type==='net'||e.type==='point'),'launch must clear the net without awarding a point');
-  assert(bounces[0].y>.45&&bounces[0].y<.7);
-  assert(bounces[1].y>2.25&&bounces[1].y<2.47);
+  assert(bounces[0].y>(serveSpin==='topspin'?.1:.45)&&bounces[0].y<.7);
+  assert(bounces[1].y>2.25&&bounces[1].y<(serveSpin==='topspin'?2.60:2.47));
   assert(bounces.every(e=>Math.abs(e.x)<.76));
-  assert(g.ball.spinTop<-.48&&Math.abs(g.ball.spinSide)>.55,'strong backspin and sidespin must survive both bounces');
+  assert(g.ball.spinTop*topSign>.48&&Math.abs(g.ball.spinSide)>.55,'strong backspin and sidespin must survive both bounces');
   const sign=type==='chop'?1:-1;
   assert(sign*(g.ball.vx-launch.vx)>1.1,'opposite angular acceleration must visibly bend each serve');
   const a=path[0],b=path[path.length-1];
@@ -42,7 +44,7 @@ function serve({fps=240,type='chop',x=0,target=.5,assisted=false}={}){
   assert(curve>.10,'trajectory must visibly curve instead of moving along a straight chord');
   return {g,events,contact,path};
 }
-for(const fps of rates)for(const type of ['chop','backhand'])for(const x of [-.5,0,.5])for(const target of [0,.5,.99])serve({fps,type,x,target});
+for(const fps of rates)for(const type of ['chop','backhand'])for(const x of [-.5,0,.5])for(const target of [0,.5,.99])for(const serveSpin of ['backspin','topspin'])serve({fps,type,x,target,serveSpin});
 for(const fps of rates)for(const type of ['chop','backhand'])serve({fps,type,assisted:true});
 
 // Receive the actual spun ball from the full toss/bounce sequence. Passive
@@ -68,9 +70,24 @@ for(const fps of rates)for(const type of ['chop','backhand']){
   }
 }
 let seed=1729;const random=()=>((seed=(1664525*seed+1013904223)>>>0)/2**32);
-const choices={chop:0,backhand:0};
-for(let i=0;i<80;i++){const g=new Game({opponentProfile:'ovtcharov',random});g.toss();choices[g.serveType]++;}
+const choices={chop:0,backhand:0,topspin:0,backspin:0};
+for(let i=0;i<80;i++){const g=new Game({opponentProfile:'ovtcharov',random});g.toss();choices[g.serveType]++;choices[g.serveSpin]++;}
 assert(choices.chop>20&&choices.backhand>20,'seeded toss selection must produce both serve types');
+assert(choices.topspin>10&&choices.backspin>25,'both spin variations must occur independently of preparation');
+for(const type of ['chop','backhand']){
+  const slow=serve({type}),fast=serve({type,serveSpin:'topspin'});
+  assert(fast.contact.speed>slow.contact.speed*1.05,'topspin variation must actually leave the paddle faster');
+  assert(fast.contact.power>slow.contact.power);
+  assert(fast.g.ball.vy>slow.g.ball.vy*1.7,'topspin must reach the receiver markedly faster after its natural kick');
+}
+for(const serveSpin of ['topspin','backspin']){
+  const values=[.1,serveSpin==='topspin'?.1:.9,.5];
+  const match=new Game({opponentProfile:'ovtcharov',random:()=>values.shift()??.5});match.serve();
+  while(match.phase==='tossing')match.step(1/240);
+  let before;while(match.phase==='playing'&&match.shot.bounceCount===0){before=Math.abs(match.ball.vy);match.step(1/240);}
+  const ratio=Math.abs(match.ball.vy)/before;
+  assert(serveSpin==='topspin'?ratio>1.15:ratio<.85,'topspin kicks forward after the bounce, backspin slows down');
+}
 const g=new Game();assert(g.setOpponent('ovtcharov'));g.reset();assert.equal(g.opponentProfile,'ovtcharov');
 assert.equal(g.serveType,null);assert.equal(g.serveProgress,0);
 assert(Game.opponents.ovtcharov.power>Game.opponents.malong.power*1.2);

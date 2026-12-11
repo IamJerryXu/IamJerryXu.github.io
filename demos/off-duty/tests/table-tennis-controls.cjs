@@ -44,7 +44,7 @@ function fixture(mode='success',reducedMotion=true){
  f=fixture('error');f.stage.fire('click',{detail:1});await Promise.resolve();assert.equal(f.game.phase,'tossing');assert.match(f.node('pointer-lock-hint').textContent,/unavailable/);
  f=fixture();f.stage.fire('click',{detail:0});assert.equal(f.requests(),0,'keyboard activation stays unlocked');assert.equal(f.game.phase,'tossing');
  f=fixture();const touch={pointerType:'touch',pointerId:2,button:0,clientX:200,clientY:240};f.stage.fire('pointerdown',touch);f.stage.fire('pointerup',touch);f.stage.fire('click',{detail:1});assert.equal(f.requests(),0);assert.equal(f.game.phase,'tossing');
- f=fixture();assert.equal(f.node('opponent-hint').hidden,false);assert.match(f.node('opponent-hint').textContent,/hook serve/);
+ f=fixture();assert.equal(f.node('opponent-hint').hidden,false);assert.match(f.node('opponent-hint').textContent,/hides his racket behind his head/);
  f.opponents[3].fire('click');assert.equal(f.game.opponentProfile,'joo');assert.equal(f.stage.dataset.opponent,'joo');
  assert.equal(f.node('opponent-name').textContent,'Joo Sae-hyuk');assert.equal(f.node('opponent-hint').hidden,false);
  assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint opponent-hint');
@@ -67,8 +67,8 @@ function fixture(mode='success',reducedMotion=true){
  }
  assert.equal(f.node('opponent-name').textContent,'Dimitrij Ovtcharov');assert.equal(f.node('opponent-hint').hidden,false);
  assert.match(f.node('opponent-hint').textContent,/chop and submarine backhand serves/);
- assert.match(f.node('opponent-hint').textContent,/heavy backspin and sidespin/);
- assert.match(f.node('opponent-hint').textContent,/Lift.*adjust sideways/);
+ assert.match(f.node('opponent-hint').textContent,/topspin or heavy backspin, plus sidespin/);
+ assert.match(f.node('opponent-hint').textContent,/lift.*adjust sideways/);
  assert.equal(f.stage.getAttribute('aria-describedby'),'pointer-lock-hint opponent-hint');
  for(const reducedMotion of [false,true]){
    f=fixture('success',reducedMotion);f.opponents[4].fire('click');
@@ -79,7 +79,7 @@ function fixture(mode='success',reducedMotion=true){
      f.game._tossStart=f.game.time-.3;Object.assign(f.game.ball,{z:.6,vz:2});
      f.game.emit('toss','opponent',{serveType});
      assert.equal(f.node('rally-status').textContent,`Preparing · ${label}`);
-     assert.match(f.node('game-hint').textContent,/Lift.*adjust sideways/);
+     assert.match(f.node('game-hint').textContent,/Read the spin after contact/);
      poses[serveType]=pose();assert.equal(f.stage.dataset.serveType,serveType);
      f.game.phase='playing';
      f.game.emit('serve','opponent',{serveType,spinTop:-.8,spinSide:.65});
@@ -123,27 +123,50 @@ function fixture(mode='success',reducedMotion=true){
      advance();
      if(f.game.phase==='tossing'&&f.game.serveConcealed){
        concealedBeforeContact=true;assert.equal(f.stage.dataset.serveConcealed,'true');
-       assert.equal(f.node('far-serve-arm').getAttribute('opacity'),'1');
+       assert.equal(f.node('far-serve-head').getAttribute('opacity'),'1');
        preparePose=f.node('far-racket').getAttribute('transform');
      }
    }
-   assert(concealedBeforeContact,'the arm briefly crosses the contact area before the hook serve');
+   assert(concealedBeforeContact,'the lowered head blocks the racket path before the hook serve');
    assert.equal(f.game.lastServeContact.serveType,'hook');assert.match(f.node('shot-label').textContent,/Hook serve/);
    assert.equal(f.stage.dataset.serveConcealed,'true');
    assert.notEqual(f.node('far-racket').getAttribute('transform'),preparePose,'hook brush follows its preparation');
    const ballAtContact=f.node('rally-ball').getAttribute('transform');
    for(let i=0;i<9;i++)advance();
-   assert.equal(f.stage.dataset.serveConcealed,'false');assert.equal(f.node('far-serve-arm').getAttribute('opacity'),'0');
+   assert.equal(f.stage.dataset.serveConcealed,'false');assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');
    assert.notEqual(f.node('rally-ball').getAttribute('transform'),ballAtContact,'the live ball continues moving after contact');
    assert.notEqual(f.node('rally-ball').getAttribute('opacity'),'0','concealment never makes the ball disappear');
    assert.equal(f.node('rally-ball').style.opacity,undefined);
-   f.node('reset-game').fire('click');assert.equal(f.node('far-serve-arm').getAttribute('opacity'),'0');
+   f.node('reset-game').fire('click');assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');
    assert.equal(f.stage.dataset.serveConcealed,'false');assert.equal(f.stage.dataset.serveType,'');
    f.game.scores.player=2;f.stage.fire('click',{detail:0});
    for(let i=0;i<80&&!f.game.serveConcealed;i++)advance();
    assert.equal(f.stage.dataset.serveConcealed,'true');
    f.opponents[3].fire('click');assert.equal(f.stage.dataset.serveConcealed,'false');
-   assert.equal(f.node('far-serve-arm').getAttribute('opacity'),'0');assert.match(f.node('opponent-hint').textContent,/Joo mixes/);
+   assert.equal(f.node('far-serve-head').getAttribute('opacity'),'0');assert.match(f.node('opponent-hint').textContent,/Joo mixes/);
  }
- console.log('PASS: lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, five profile choices, Joo guidance and stroke feedback, Ovtcharov serve preparation/follow-through and reset, Wang hook serve and brief contact concealment, reduced motion, denial fallback, keyboard and touch.');
+ const wangPreparation=[];
+ for(const [profile,random,serveSpin,label] of [
+   ['wang',.1,'sidespin','Heavy sidespin'],['wang',.5,'topspin','Fast topspin'],['wang',.9,'backspin','Slow heavy backspin'],
+   ['ovtcharov',.1,'topspin','Fast topspin'],['ovtcharov',.8,'backspin','Slow heavy backspin']
+ ]){
+   f=fixture('success',false);f.opponents.find(button=>button.dataset.opponent===profile).fire('click');
+   f.game.random=()=>random;f.game.scores.player=2;f.stage.fire('click',{detail:0});
+   assert.equal(f.game.serveSpin,serveSpin);
+   assert.equal(f.node('shot-label').textContent,'Ready when you are','the selected spin is not announced during the toss');
+   assert(!/Heavy sidespin|Fast topspin|Slow heavy backspin/.test(f.node('rally-status').textContent));
+   assert(!/Heavy sidespin|Fast topspin|Slow heavy backspin/.test(f.node('game-hint').textContent));
+   let now=1000,lastPreparation;
+   for(let i=0;i<80&&f.game.phase==='tossing';i++){
+     lastPreparation=f.node('far-racket').getAttribute('transform');
+     const [id,draw]=f.frames.entries().next().value;f.frames.delete(id);draw(now+=1000/60);
+   }
+   if(profile==='wang')wangPreparation.push(lastPreparation);
+   assert.equal(f.game.lastServeContact.serveSpin,serveSpin);
+   assert(f.node('shot-label').textContent.includes(label),'the struck serve names its actual spin variation');
+   assert(f.node('rally-status').textContent.includes(label));
+   assert.match(f.node('game-hint').textContent,serveSpin==='topspin'?/controlled/:serveSpin==='backspin'?/Lift firmly/:/sharp change/);
+ }
+ assert.equal(new Set(wangPreparation).size,1,'Wang uses the same concealed preparation for every spin variation');
+ console.log('PASS: lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, five profile choices, Joo guidance and stroke feedback, Ovtcharov mixed spin serves, Wang head concealment and three unannounced spin variations, reset, reduced motion, denial fallback, keyboard and touch.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
