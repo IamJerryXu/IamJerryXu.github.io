@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Cheese</title>
+  <g stroke="#A75B16" stroke-width="2.4" stroke-linejoin="round">
+    <path d="M5 28 40 9Q42 8 44 10L59 24 59 48Q59 51 56 52L9 59Q5 60 5 56Z" fill="#FFC53D"/>
+    <path d="M5 28 40 9Q42 8 44 10L59 24 19 38Z" fill="#FFE58A"/>
+    <path d="M5 28 19 38 19 57.5 9 59Q5 60 5 56Z" fill="#EFA627"/>
+    <path d="M19 38 59 24" fill="none"/>
+  </g>
+  <g fill="#DB8C1E">
+    <ellipse cx="34" cy="24" rx="5" ry="2.6" transform="rotate(-18 34 24)"/>
+    <ellipse cx="46" cy="19" rx="3" ry="1.8" transform="rotate(-18 46 19)"/>
+    <ellipse cx="29" cy="46" rx="4.1" ry="4.8"/>
+    <ellipse cx="48" cy="36" rx="4.5" ry="5"/>
+    <ellipse cx="47" cy="48" rx="2.5" ry="2.9"/>
+  </g>
+  <path d="M8 38 8 49" stroke="#FFD664" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
