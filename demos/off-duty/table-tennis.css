@@ -3,7 +3,7 @@
 .match-score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 8px;font-size:14px;color:var(--muted)}
 .score-side{display:flex;align-items:center;gap:12px}.score-side b{font:400 30px/1 Wotfard,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);min-width:22px;text-align:center}
 .score-side--you::before,.score-side--opponent::after{content:"";width:7px;height:7px;border-radius:50%;background:#e34375}.score-side--opponent::after{background:#7470d8}.score-format{font-size:10px;line-height:1.6;text-align:center}
-.rally-stage.ping-stage{position:relative;isolation:isolate;width:100%;max-width:none;height:auto;aspect-ratio:8/5;max-height:600px;border-radius:12px;cursor:crosshair;touch-action:none;overflow:hidden;display:block}
+.rally-stage.ping-stage{position:relative;isolation:isolate;width:100%;max-width:none;height:auto;aspect-ratio:72/55;max-height:733.333333px;border-radius:12px;cursor:crosshair;touch-action:none;overflow:hidden;display:block}
 .rally-stage.ping-stage::before{content:"";position:absolute;inset:0;background:hsl(202deg 68% 92%);border-radius:12px;z-index:-1}
 [data-theme=dark] .rally-stage.ping-stage::before{background:#1b2532}.rally-scene{width:100%;height:100%;display:block;pointer-events:none}
 .table-floor-shadow{fill:#203455;opacity:.08;stroke:none}.table-legs{stroke:var(--rally-table-side);stroke-width:7;fill:none}.table-thickness{fill:var(--rally-table-side);stroke:none}.rally-table-top{fill:url(#rally-table);stroke:none}.rally-table-lines{stroke:#edf4fb;stroke-width:1.8;fill:none}
@@ -13,7 +13,7 @@
 .match-prompt{position:absolute;left:50%;top:8%;transform:translateX(-50%) rotate(-4deg);font-size:18px;white-space:nowrap;font-family:Caveat,Wotfard,'PingFang SC',sans-serif;color:var(--blue);pointer-events:none;transition:opacity 150ms}
 .rally-stage[data-running=true] .match-prompt{opacity:0}.rally-status{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;opacity:0}.rally-stage[data-running=true] .rally-status{opacity:1}
 .spin-description{min-height:0;font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 3px}.game-hint{font-size:13px;line-height:1.6;min-height:22px;margin:0}.game-footer>div{display:flex;gap:14px}.game-footer .text-button{font-size:12px}.text-button:disabled{opacity:.4;cursor:default}.text-button:disabled:hover{text-decoration:none}
-@media(max-width:760px){.rally-stage.ping-stage{aspect-ratio:400/360;max-width:none;max-height:600px;margin:auto}.score-format{font-size:10px}.spin-description{font-size:11px}.ping-section{padding-top:0}}
+@media(max-width:760px){.rally-stage.ping-stage{aspect-ratio:400/440;max-width:none;max-height:733.333333px;margin:auto}.score-format{font-size:10px}.spin-description{font-size:11px}.ping-section{padding-top:0}}
 @media(prefers-reduced-motion:reduce){#ball-trail,#rally-spark,#bounce-ripple{display:none}.match-prompt{transition:none}}
 
 .shot-feedback{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0 3px;font-size:12px;color:var(--muted)}
@@ -71,3 +71,8 @@
 @media(max-width:900px){.umpire-panel{position:static;width:auto;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 10px 5px;pointer-events:auto;text-align:left}.umpire-figure{width:75px;margin:0;flex:none}.umpire-content{display:grid;grid-template-columns:110px minmax(0,1fr);gap:3px 14px;max-width:420px}.umpire-title{grid-column:1/-1}.umpire-scoreboard{grid-column:1;grid-row:2/5;margin:3px 0}.umpire-scoreboard>div{min-width:35px}.umpire-scoreboard b{font-size:23px}#umpire-call{grid-column:2;margin:3px 0;min-height:0}.serve-clock{grid-column:2;justify-content:flex-start}.serve-clock-note{grid-column:2;margin:0}}
 @media(max-width:400px){.umpire-panel{gap:8px;padding-left:0;padding-right:0}.umpire-figure{width:62px}.umpire-content{grid-template-columns:93px minmax(0,1fr);gap:3px 9px}.serve-clock{gap:4px}.umpire-title{font-size:7px}}
 @media(prefers-reduced-motion:reduce){#umpire-arm{transition:none}}
+
+.far-stroke-trail{fill:none;stroke:#7470d8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.far-stroke-trail{display:none}}
+
+.near-sleeve{fill:#d35b7f;stroke:#b7466a;stroke-width:.8;stroke-linejoin:round}

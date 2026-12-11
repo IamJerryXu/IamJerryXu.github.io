@@ -204,5 +204,54 @@ function fixture(mode='success',reducedMotion=true,savedView=null){
    assert.match(f.node('game-hint').textContent,serveSpin==='topspin'?/controlled/:serveSpin==='backspin'?/Lift firmly/:/sharp change/);
  }
  assert.equal(new Set(wangPreparation).size,1,'Wang uses the same legal preparation for every spin variation');
- console.log('PASS: camera switch preserves rally, input mapping, stored preference, lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, six profile choices, Joo guidance and stroke feedback, Ovtcharov mixed spin serves, strict visible/doubtful/hidden rulings, replay and repeat fault, preparation clock pause/timeout/AI preparation, rip versus loop gestures, three unannounced spin variations, reset, reduced motion, denial fallback, keyboard and touch.');
+ // Each hand winds up before impact, meets the actual ball center, and recovers.
+ const gestureTrace=(profile,hand,type='drive',reducedMotion=false)=>{
+   const g=fixture('success',reducedMotion);g.opponents.find(button=>button.dataset.opponent===profile).fire('click');
+   g.game.opponentHand=hand;g.game.phase='playing';g.game.shot={side:'player',receiver:'opponent',bounceCount:0,expected:['opponent']};
+   Object.assign(g.game.ball,{x:0,y:.4,z:1.8,vx:0,vy:-2,vz:0});g.views[0].fire('click');
+   assert.equal(g.stage.dataset.opponentHand,hand);assert.equal(g.stage.dataset.strokePhase,'prepare');
+   const preparation=g.node('far-wrist').getAttribute('transform');
+   const handedness=['wang','xuxin'].includes(profile)?'left':'right';
+   const contact={x:g.game.opponentX,y:g.game.opponentY??-.14,z:g.game.opponentZ};
+   const projected=g.game.project(contact.x,contact.y,contact.z);
+   g.game.emit('hit','opponent',{...contact,spinTop:.8,strokeType:type,hand,handedness});
+   // Draw the contact frame without advancing the ball or resetting the opponent.
+   g.views[0].fire('click');
+   assert(g.node('far-racket').getAttribute('transform').startsWith(`translate(${projected.x} ${projected.y})`),'impact is centered on the real contact');
+   assert.match(g.node('shot-label').textContent,new RegExp(hand==='backhand'?'Backhand':'Forehand'));
+   const contactPose=g.node('far-racket').getAttribute('transform'),contactWrist=g.node('far-wrist').getAttribute('transform');
+   g.game.phase='ready';g.stage.fire('keydown',{key:'ArrowRight'});g.stage.fire('keyup',{key:'ArrowRight'});
+   let now=1000;const poses=[],wrists=[],phases=[],trails=[];
+   const advance=()=>{const next=g.frames.entries().next().value;if(!next)return;const [id,draw]=next;g.frames.delete(id);draw(now+=1000/120);};
+   for(let i=0;i<65;i++){advance();if([2,8,18,30,45,64].includes(i)){poses.push(g.node('far-racket').getAttribute('transform'));wrists.push(g.node('far-wrist').getAttribute('transform'));phases.push(g.stage.dataset.strokePhase);trails.push(g.node('far-stroke-trail').getAttribute('opacity'));}}
+   assert(phases.includes('follow-through')&&phases.includes('recover'));assert.equal(phases.at(-1),'ready');
+   assert.equal(wrists.at(-1),'rotate(0)');assert.equal(g.node('far-stroke-trail').getAttribute('opacity'),'0');
+   if(reducedMotion){assert(trails.every(value=>value==='0'));assert.equal(new Set(poses.slice(0,4)).size,1,'reduced motion keeps one compact pose');}
+   else {assert(new Set(poses.slice(0,5)).size>=4,'continuous swing advances across multiple distinct poses');assert(new Set(wrists.slice(0,5)).size>=4,'the wrist turns throughout the swing');}
+   return {g,preparation,contactPose,contactWrist,poses,wrists};
+ };
+ for(const profile of ['malong','wang','xuxin','joo','ovtcharov','zhang']){
+   const fore=gestureTrace(profile,'forehand'),back=gestureTrace(profile,'backhand');
+   assert.notEqual(fore.preparation,back.preparation);assert.notEqual(fore.poses[2],back.poses[2]);
+ }
+ const banana=gestureTrace('zhang','backhand','banana-flick'),ordinary=gestureTrace('zhang','backhand','drive');
+ assert.notEqual(banana.contactWrist,ordinary.contactWrist);assert.notEqual(banana.wrists[2],ordinary.wrists[2]);
+ assert(banana.poses.some(pose=>pose!==ordinary.poses[2]));
+ const right=gestureTrace('malong','backhand'),left=gestureTrace('wang','backhand');
+ assert.equal(Number(right.wrists[2].match(/rotate\(([^)]+)/)[1]),-Number(left.wrists[2].match(/rotate\(([^)]+)/)[1]),'left-hand wrist movement mirrors right-hand movement');
+ for(const type of ['banana-flick','backhand-rip','backhand-loop'])gestureTrace('zhang','backhand',type,true);
+ f=fixture('success',false);f.game.phase='playing';f.game.shot={side:'player',receiver:'opponent',bounceCount:0,expected:['opponent']};Object.assign(f.game.ball,{y:.8,z:1.8,vx:0,vy:0,vz:0});
+ f.game.emit('hit','opponent',{x:0,y:0,z:.4,hand:'backhand',handedness:'right',strokeType:'banana-flick'});pose();
+ f.node('pause-game').fire('click');const frozenWrist=f.node('far-wrist').getAttribute('transform');assert.equal(f.frames.size,0);
+ f.views[0].fire('click');assert.equal(f.node('far-wrist').getAttribute('transform'),frozenWrist,'paused redraw does not advance the wrist');
+ f.node('reset-game').fire('click');assert.equal(f.node('far-wrist').getAttribute('transform'),'rotate(0)');assert.equal(f.stage.dataset.strokePhase,'ready');assert.equal(f.node('far-stroke-trail').getAttribute('opacity'),'0');
+ // The player's left hand changes grip without moving or reshaping the paddle face.
+ f=fixture('success',false);const playerGrips={},playerFaces={};
+ for(const hand of ['forehand','backhand']){
+   f.game.playerHand=hand;f.game.emit('hit','player',{x:0,y:2.88,z:.4,hand,handedness:'left',spinTop:.8});f.views[0].fire('click');
+   playerGrips[hand]=f.node('near-grip').getAttribute('transform');playerFaces[hand]=f.node('near-racket').getAttribute('transform');
+   assert.equal(f.stage.dataset.playerHand,hand);assert.match(playerGrips[hand],/^scale\(-1 1\)/);assert.match(f.node('shot-label').textContent,new RegExp(hand==='forehand'?'Forehand':'Backhand'));
+ }
+ assert.notEqual(playerGrips.forehand,playerGrips.backhand);assert.equal(playerFaces.forehand,playerFaces.backhand,'hand changes leave the rendered paddle ellipse and collision footprint unchanged');
+ console.log('PASS: camera switch preserves rally, input mapping, stored preference, lock/relock, relative movement and edge recovery, Escape/native unlock pause, blur release, six profile choices, Joo guidance and stroke feedback, Ovtcharov mixed spin serves, strict visible/doubtful/hidden rulings, replay and repeat fault, preparation clock pause/timeout/AI preparation, six-player forehand/backhand windup, contact alignment, multi-frame wrist/follow-through/recovery, left/right mirror, left-handed player grip, pause/reset/reduced motion, rip versus loop gestures, three unannounced spin variations, reset, reduced motion, denial fallback, keyboard and touch.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

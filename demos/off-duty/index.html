@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../blog/identity.css">
   <link rel="stylesheet" href="editorial.css?v=a4ac09033d02">
   <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
-  <link rel="stylesheet" href="table-tennis.css?v=77c5754f7959"><link rel="stylesheet" href="embed.css?v=864474700d7f">
+  <link rel="stylesheet" href="table-tennis.css?v=70555fe2b7f1"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js?v=c7fda247179a" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
   <script src="../../blog/table-tennis-audio.js?v=10e81e00df8a" defer></script>
@@ -15,8 +15,8 @@
   <script src="playback.js?v=b116664d4b54" defer></script>
   <script src="demo.js?v=eda70fda331a" defer></script>
   <script src="controls.js?v=3b383fa495f3" defer></script>
-  <script src="table-tennis-engine.js?v=2398cd1948c7" defer></script>
-  <script src="table-tennis.js?v=0482c70128ce" defer></script>
+  <script src="table-tennis-engine.js?v=62e304467eff" defer></script>
+  <script src="table-tennis.js?v=fbb9237b1fbb" defer></script>
 <link rel="icon" href="/favicon.ico?v=cheese-1" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=cheese-1" sizes="any"></head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -71,7 +71,7 @@
       </div>
       <div class="court-shell">
       <button class="ping-stage rally-stage" id="ping-stage" data-opponent="wang" aria-describedby="pointer-lock-hint" aria-label="Click to lock your mouse and toss, then move to swing. Press Escape to release the mouse and pause. Drag on touchscreens, or use arrow keys and Space.">
-        <svg class="rally-scene" id="rally-scene" viewBox="0 0 400 360" aria-hidden="true">
+        <svg class="rally-scene" id="rally-scene" viewBox="0 0 400 440" aria-hidden="true">
           <defs>
             <linearGradient id="rally-table" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--rally-table-back)"/><stop offset="1" stop-color="var(--rally-table-front)"/></linearGradient>
             <radialGradient id="rally-ball-shade" cx=".3" cy=".25" r=".8"><stop stop-color="#fff"/><stop offset=".75" stop-color="#fff8e6"/><stop offset="1" stop-color="#d8cdb0"/></radialGradient>
@@ -82,7 +82,8 @@
           <path d="M105 98H295L378 292V301H22V292Z" id="table-thickness" class="table-thickness"/>
           <path d="M105 98H295L378 292H22Z" id="table-top" class="rally-table-top"/>
           <path d="M109 103H291L368 286H32ZM200 103V286" id="table-lines" class="rally-table-lines"/>
-          <g id="far-racket" class="rally-racket racket-far">
+          <path id="far-stroke-trail" class="far-stroke-trail" opacity="0"/>
+          <g id="far-racket" class="rally-racket racket-far"><g id="far-wrist">
             <g class="opponent-grip opponent-grip--shakehand">
               <path d="M16-5 31-5Q40-6 49-8L51 5Q41 4 31 5L16 5Z" class="racket-handle"/>
               <path d="M32-7Q28-9 26-5L25 7Q26 12 32 11L41 10 42-3Q40-8 36-7Z" class="racket-hand"/>
@@ -99,6 +100,7 @@
               <path d="M-8-17Q-14-16-13-10L-9-6Q-6-5-6-8L-8-12M4-17Q11-15 11-10L8-7Q5-5 4-8L5-12" class="racket-finger"/>
             </g>
           </g>
+          </g>
           <ellipse id="rally-shadow" class="rally-shadow" rx="7" ry="3"/>
           <g id="bounce-ripple" opacity="0"><ellipse rx="14" ry="5"/></g>
           <g id="net-group"><path d="M63 196V180H337V196" id="net-fill" class="rally-net-fill"/><path id="net-mesh-face" d="M63 180H337V196H63Z" fill="url(#net-mesh)" stroke="none"/><path d="M63 180H337M63 178V199M337 178V199" id="net-frame" class="rally-net-frame"/></g>
@@ -110,7 +112,7 @@
             <path d="M-14 12Q-1 19 12 12" class="racket-knuckle"/>
           </g>
           <path id="paddle-trail" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0"/>
-          <g id="near-racket" class="rally-racket racket-near"><path d="M-4 7 3 36 14 34 9 4" class="racket-handle"/><ellipse rx="27" ry="18" cy="4" class="racket-rim"/><ellipse rx="27" ry="18" class="racket-rubber"/><path d="M-16-7Q0-15 15-7" class="racket-shine"/></g>
+          <g id="near-racket" class="rally-racket racket-near"><g id="near-grip"><path d="M7 23Q15 21 20 26L27 29 22 33 11 35Q4 35 3 29Z" class="racket-hand"/><path d="M-4 7 3 36 14 34 9 4" class="racket-handle"/><path d="M2 24 12 23M4 29 14 28M6 34 15 32" class="racket-finger"/><path d="M20 27 28 25 30 29 24 32Z" class="near-sleeve"/></g><ellipse rx="27" ry="18" cy="4" class="racket-rim"/><ellipse rx="27" ry="18" class="racket-rubber"/><path d="M-16-7Q0-15 15-7" class="racket-shine"/></g>
           <g id="ball-trail" opacity=".5"><circle r="4"/><circle r="3"/><circle r="2"/></g>
           <g id="rally-ball"><circle r="7" fill="url(#rally-ball-shade)" stroke="#d2c7ae" stroke-width=".5"/><g id="ball-seam"><path d="M-4-5Q3 0-4 5"/><circle cx="2" cy="-3" r="1"/></g></g>
           <g id="rally-spark" opacity="0"><path d="M-10 0H-5M5 0H10M0-10V-5M0 5V10"/></g>
@@ -144,7 +146,7 @@
       <div class="shot-feedback"><span>Last shot <strong id="shot-label">Ready when you are</strong></span><span class="shot-strength" id="shot-strength" aria-hidden="true"><i></i></span></div>
       <p class="pointer-lock-hint" id="pointer-lock-hint" role="status">Click the table to lock your mouse. Esc releases it and pauses. Touch: drag to swing. Keyboard: arrows and Space.</p>
       <p class="spin-description">Click to toss, then move to swing. Brush down for backspin, up for topspin, or sideways for sidespin. Faster brushes add stronger spin and pace. Lift against heavy backspin.</p>
-      <details class="umpire-rules"><summary>Umpire &amp; game rules</summary><p>This is a simplified game inspired by ITTF rules. The first doubtful serve receives a warning and is replayed at the same score. A later doubtful serve, a clearly hidden serve or a missed toss loses the point. Keep the ball visible throughout service.</p><p>This game allows 10 seconds to prepare each serve, after a 2-second break between points. The clock pauses with the game. This is a custom game rule, not a universal WTT time limit. A timeout loses one point, then waits for you to restart.</p><p id="umpire-rules-links"><a href="https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf" target="_blank" rel="noopener noreferrer">ITTF 2026 rules</a>: service visibility (§2.6.4), doubtful serves (§2.6.6.1), service faults (§2.10.1.1), 11 points and a two-point lead (§2.11.1), continuous play (§3.4.4.1). These are game portrayals, not claims about real players.</p></details>
+      <details class="umpire-rules"><summary>Umpire &amp; game rules</summary><p>This is a simplified game inspired by ITTF rules. The first serve called doubtful receives a warning and is replayed at the same score. A later serve called doubtful, a clearly hidden serve caught by the umpire or a missed toss loses the point. Keep the ball visible throughout service. This game-only scenario increases concealed attempts when Wang trails, with occasional missed calls.</p><p>This game allows 10 seconds to prepare each serve, after a 2-second break between points. The clock pauses with the game. This is a custom game rule, not a universal WTT time limit. A timeout loses one point, then waits for you to restart.</p><p id="umpire-rules-links"><a href="https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf" target="_blank" rel="noopener noreferrer">ITTF 2026 rules</a>: service visibility (§2.6.4), doubtful serves (§2.6.6.1), service faults (§2.10.1.1), 11 points and a two-point lead (§2.11.1), continuous play (§3.4.4.1). These are game portrayals, not claims about real players.</p></details>
       <p class="opponent-hint" id="opponent-hint" hidden>Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.</p>
       <p class="game-hint" id="game-hint" role="status">Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.</p>
 

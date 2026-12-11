@@ -21,17 +21,17 @@
   stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
   let frame=0,last=0,paused=false,readyDelay=null,serveTimedOut=false;
   let farStroke=0,farDive=0,farDiveSign=1,farLift=false,farStrokeType='',farFaceOpen=0;
-  let farServeType='',farServeSweep=0;
+  let farServeType='',farServeSweep=0,farGesture=null;
   const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk',ovtcharov:'Dimitrij Ovtcharov',zhang:'Zhang Jike'};
   const opponentHints={
     zhang:'Zhang keeps reverse serves short, mixing heavy topspin and backspin. Read the bounce, lift against backspin and watch for wide banana flicks on your short returns.',
-    wang:'In this game, Wang mixes sharply curving sidespin, fast topspin and slow, heavy backspin. The umpire checks service visibility. Watch the ball after contact; expect wide angles and body placements.',
+    wang:'In this game, Wang mixes sharply curving sidespin, fast topspin and slow, heavy backspin. When trailing, he attempts more concealed serves; the umpire checks service visibility but occasionally misses a call. Watch the ball after contact; expect wide angles and body placements.',
     joo:'Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.',
     ovtcharov:'Ovtcharov mixes chop and submarine backhand serves with topspin or heavy backspin, plus sidespin. Read the bounce: lift against backspin, control topspin and adjust sideways. Expect a quick, low backhand rip on high balls and an upward backhand loop against low balls or backspin.'
   };
   const serveNames={chop:'Chop serve',backhand:'Submarine backhand serve',hook:'Hook serve',reverse:'Reverse serve'};
   const serveSpinNames={sidespin:'Heavy sidespin',topspin:'Fast topspin',backspin:'Slow heavy backspin'};
-  let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
+  let nearHand='forehand',nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
   let pointer=null,press=null,suppressClick=false;
   let lastPointerType='mouse',lockPending=false,wasLocked=false,releasedAt=-Infinity;
@@ -48,9 +48,11 @@
       const variation=event.type==='serve'&&serveSpinNames[event.serveSpin];
       return `${serveNames[event.serveType]} · ${variation||name}`;
     }
-    const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop','banana-flick':'Banana flick','backhand-rip':'Backhand rip','backhand-loop':'Backhand loop'};
-    if(strokeNames[event.strokeType])return `${strokeNames[event.strokeType]} · ${name}`;
-    return event.backspinResponse==='lift'?`Lift vs backspin · ${name}`:name;
+    const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop','banana-flick':'Banana flick','backhand-rip':'Backhand rip','backhand-loop':'Backhand loop','forehand-drive':'Forehand drive','forehand-loop':'Forehand loop',drive:'Drive',loop:'Loop'};
+    const label=strokeNames[event.strokeType]||(event.backspinResponse==='lift'?'Lift vs backspin':'');
+    const hand=event.hand==='forehand'?'Forehand':event.hand==='backhand'?'Backhand':'';
+    const prefix=hand&& !label.toLowerCase().startsWith(hand.toLowerCase())?`${hand}${label?' · '+label:''}`:label;
+    return prefix?`${prefix} · ${name}`:name;
   }
   function resetMotion(){pointer=null;press=null;keys.clear();game.resetPaddleMotion();paddleTrail.length=0;}
   function clearShot(){ $('shot-label').textContent='Ready when you are';$('shot-strength').style.setProperty('--strength','0'); }
@@ -59,12 +61,13 @@
     if(event.type==='opponent-action'&&event.action==='dive'){farDive=1;farDiveSign=event.direction<0?-1:1;}
     if(event.type==='hit'){
       if(event.side==='player'){
-        nearKick=1;
+        nearKick=1;nearHand=event.hand||game.playerHand||'forehand';
       }else{
         farServeType='';farServeSweep=0;
         farKick=1;farLift=event.backspinResponse==='lift';farStrokeType=event.strokeType||'';
         farFaceOpen=clamp(event.faceOpen||0,0,1);
         farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;
+        farGesture={time:game.time,hand:event.hand||game.opponentHand||'backhand',handedness:event.handedness||(['wang','xuxin'].includes(game.opponentProfile)?'left':'right'),type:farStrokeType,faceOpen:farFaceOpen,contact:{x:event.x,y:event.y,z:event.z}};
       }
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
@@ -75,7 +78,7 @@
     if(event.type==='bounce'){ripple={...project(event.x,event.y,0),life:1};sound('table',event);}
     if(event.type==='net'){sound('net',event);}
     if(event.type==='toss'){
-      trail.length=0;paused=false;readyDelay=null;serveTimedOut=false;clearShot();$('umpire-panel').dataset.decision='ready';$('umpire-call').textContent='Watching the serve';
+      farGesture=null;trail.length=0;paused=false;readyDelay=null;serveTimedOut=false;clearShot();$('umpire-panel').dataset.decision='ready';$('umpire-call').textContent='Watching the serve';
       farServeType=event.side==='opponent'&&serveNames[event.serveType]?event.serveType:'';farServeSweep=0;
       $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':farServeType==='hook'?'Hook serve. Keep an eye on service visibility and read the spin after contact.':farServeType?`${serveNames[farServeType]}. Read the spin after contact; be ready to lift or control the return.`:'Your opponent is tossing. Get ready.';
       $('rally-status').textContent=event.side==='player'?'Swing to serve':farServeType?`Preparing · ${serveNames[farServeType]}`:'Opponent getting ready';
@@ -85,7 +88,7 @@
       $('stage-prompt').textContent='Click to toss again';trail.length=0;
     }
     if(event.type==='serve'){
-      trail.length=0;paused=false;
+      farGesture=null;trail.length=0;paused=false;
       if(event.side==='player')nearKick=1;else{
         farKick=1;farStrokeType='';farFaceOpen=0;farLift=false;
         farServeType=serveNames[event.serveType]?event.serveType:'';farServeSweep=farServeType?1:0;
@@ -97,7 +100,7 @@
       $('rally-status').textContent=event.side==='player'?'Your serve':farServeType?`Opponent · ${serveNames[farServeType]}${serveSpinNames[event.serveSpin]?' · '+serveSpinNames[event.serveSpin]:''}`:'Opponent’s serve';sound('paddle',event);
     }
     if(event.type==='point'){
-      farServeType='';farServeSweep=0;readyDelay=event.finished?null:2;
+      farGesture=null;farServeType='';farServeSweep=0;readyDelay=event.finished?null:2;
       $('umpire-panel').dataset.decision='point';$('umpire-call').textContent=`${event.side==='player'?'Point to you':'Point to opponent'} · ${reasons[event.reason]||'Point'}`;
       const who=event.side==='player'?'Your point':'Opponent’s point';
       $('game-hint').textContent=`${who} · ${reasons[event.reason]||'Point over'}. ${event.finished?(event.side==='player'?'You win the match!':'Your opponent wins the match.'):'Click to toss for the next point.'}`;
@@ -106,7 +109,7 @@
       settleUntil=performance.now()+400;
     }
     if(event.type==='referee'){
-      serveTimedOut=event.reason==='serve-timeout';
+      farGesture=null;serveTimedOut=event.reason==='serve-timeout';
       const who=event.side==='player'?'You':opponentNames[game.opponentProfile];
       const warning=event.decision==='warning';
       $('umpire-panel').dataset.decision=event.decision;
@@ -169,11 +172,51 @@
     $('serve-clock-label').textContent=serveTimedOut?'Time expired':paused?'Clock paused':active?(game.server==='player'?'Your serve':'Opponent serve'):readyDelay!==null?'Between points':'Game serve clock';
     $('serve-clock-value').textContent=serveTimedOut?'0s':active?`${Math.max(0,Math.ceil(remaining))}s`:readyDelay!==null?'—':'10s';
   }
+  function opponentPose(age=null){
+    const incoming=game.phase==='playing'&&game.shot?.receiver==='opponent'&&game.ball.vy<0;
+    const active=farGesture&&game.time-farGesture.time<.46;
+    const hand=active?farGesture.hand:game.opponentHand||'forehand';
+    const sign=(active?farGesture.handedness:['wang','xuxin'].includes(game.opponentProfile)?'left':'right')==='left'?-1:1;
+    const backhand=hand==='backhand';
+    if(!active){
+      const flight=incoming?Math.max(0,(game.ball.y-(game.opponentY??-.14))/-game.ball.vy):1;
+      const ready=incoming?clamp(1-flight/.42,0,1):0;
+      const banana=backhand&&game.opponentProfile==='zhang'&&(game.opponentY??0)>.05;
+      return {x:0,y:0,angle:sign*(backhand?18:-12)*ready,wrist:sign*(banana?-62:backhand?-28:-42)*ready,face:1-(banana?.34:.16)*ready,hand:incoming?hand:'',phase:ready?'prepare':'ready',progress:0};
+    }
+    const type=farGesture.type,banana=type==='banana-flick',chop=type==='chop',float=type==='float';
+    const loop=type.includes('loop'),rip=type==='backhand-rip';
+    const elapsed=age===null?game.time-farGesture.time:age;
+    const t=clamp(elapsed/.46,0,1);
+    // Contact stays at the real impact point. The wrist then rolls, the arm
+    // follows a forward/upward arc, and the racket returns to its neutral pose.
+    const frames=banana?[
+      [0,0,0,18,-62,.68],[.18,9,-10,34,32,.5],[.48,30,-29,54,102,.76],[.75,18,-15,30,38,.9],[1,0,0,0,0,1]
+    ]:backhand?[
+      [0,0,0,18,-24,1-farGesture.faceOpen*.35],[.18,9,chop?8:-8,28,chop?-35:18,.8],
+      [.48,rip?31:loop?15:float?10:20,chop?24:float?5:loop?-34:rip?-9:-24,chop?-42:rip?58:38,chop?-48:loop?48:25,.84],
+      [.75,10,chop?10:-10,18,12,.94],[1,0,0,0,0,1]
+    ]:[
+      [0,0,0,-12,-10,1-farGesture.faceOpen*.35],[.18,14,chop?5:-5,12,8,.85],
+      [.48,loop?35:42,chop?22:float?3:loop?-30:-12,chop?-38:58,chop?-24:26,.88],
+      [.75,18,chop?8:-8,22,10,.95],[1,0,0,0,0,1]
+    ];
+    const sample=reduce.matches?.48:t;
+    let a=frames[0],b=frames[1];for(let i=1;i<frames.length;i++){b=frames[i];if(sample<=b[0])break;a=b;}
+    let f=clamp((sample-a[0])/(b[0]-a[0]),0,1);f=f*f*(3-2*f);
+    const values=a.map((value,i)=>value+(b[i]-value)*f);
+    return {x:reduce.matches?0:sign*values[1],y:reduce.matches?0:values[2],angle:sign*values[3],wrist:sign*values[4],face:values[5],hand,
+      phase:t<.18?'wrist':t<.48?'follow-through':'recover',progress:t};
+  }
   function draw(){
     const ball=game.ball,p=project(ball.x,ball.y,ball.z),ground=project(ball.x,ball.y,0);
     const near=project(game.playerX,2.88,game.playerZ),far=project(game.opponentX,game.opponentY??-.14,game.opponentZ);
     const nearAngle=-12+clamp(game.playerVelocity*7,-22,22)-clamp(game.playerVelocityZ*9,-16,16)-nearKick*12;
     $('near-racket').setAttribute('transform',`translate(${near.x} ${near.y-nearKick*2}) rotate(${nearAngle}) scale(${near.scale})`);
+    const playerHand=nearKick>0?nearHand:game.playerHand||'forehand';
+    const gripAngle=playerHand==='backhand'?22:-12;
+    $('near-grip').setAttribute('transform',`scale(-1 1) rotate(${gripAngle+(reduce.matches?0:Math.sin(nearKick*Math.PI)*(playerHand==='backhand'?-16:12))} 3 13)`);
+    stage.dataset.playerHand=playerHand;
     if(!reduce.matches&&!paused){
       paddleTrail.push({...near,time:performance.now()});
       while(paddleTrail.length&&performance.now()-paddleTrail[0].time>110)paddleTrail.shift();
@@ -181,9 +224,7 @@
     $('paddle-trail').setAttribute('d',paddleTrail.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' '));
     $('paddle-trail').style.opacity=reduce.matches||paused?'0':String(clamp(Math.hypot(game.playerVelocity,game.playerVelocityZ)*.15,0,.45));
     const dive=reduce.matches?0:Math.sin((1-farDive)*Math.PI)*(farDive>0?1:0);
-    const chopping=farStrokeType==='chop',floating=farStrokeType==='float',countering=farStrokeType==='counter',flicking=farStrokeType==='banana-flick',ripping=farStrokeType==='backhand-rip',looping=farStrokeType==='backhand-loop';
-    const strokeDrop=ripping?-3:looping?-23:flicking?-10:chopping?13:floating?7:countering?-6:farLift?-8:3;
-    const strokeAngle=ripping?72:looping?-52:flicking?-78:chopping?-48:floating?-26:countering?52:23+farStroke;
+    const stroke=opponentPose();
     const preparing=game.phase==='tossing'&&game.server==='opponent'&&!!farServeType;
     const serving=preparing||farServeSweep>0;
     let serveX=0,serveY=0,serveAngle=0,serveFace=1;
@@ -214,7 +255,19 @@
     $('far-serve-head').setAttribute('opacity',String(headOpacity));
     $('far-serve-head').setAttribute('transform',`translate(${headAnchor.x+withdraw*42} ${headAnchor.y-withdraw*22}) rotate(${withdraw*18}) scale(${headAnchor.scale})`);
     stage.dataset.serveConcealed=String(hookHead&&!!game.serveConcealed);
-    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign+serveX+(ripping?farKick*16:looping?-farKick*6:0)} ${far.y+(serving?0:farKick*strokeDrop)+dive*17+serveY}) rotate(${14+(serving?serveAngle:farKick*(strokeAngle-farFaceOpen*18))+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(serving?serveFace:1-farKick*farFaceOpen*.35)})`);
+    const contact=farGesture?.contact,contactPoint=contact&&Number.isFinite(contact.x)?project(contact.x,contact.y,contact.z):far;
+    const contactWeight=farGesture?1-clamp((game.time-farGesture.time)/.16,0,1):0;
+    const anchor={x:far.x+(contactPoint.x-far.x)*contactWeight,y:far.y+(contactPoint.y-far.y)*contactWeight};
+    $('far-racket').setAttribute('transform',`translate(${anchor.x+dive*17*farDiveSign+serveX+(serving?0:stroke.x*far.scale)} ${anchor.y+dive*17+serveY+(serving?0:stroke.y*far.scale)}) rotate(${14+(serving?serveAngle:stroke.angle)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(serving?serveFace:stroke.face)})`);
+    $('far-wrist').setAttribute('transform',`rotate(${serving?0:stroke.wrist})`);
+    stage.dataset.opponentHand=serving?'':stroke.hand;stage.dataset.strokePhase=serving?'serve':stroke.phase;
+    const swingTrail=$('far-stroke-trail');
+    if(farGesture&&!serving&&!reduce.matches&&stroke.progress>0&&stroke.progress<.8){
+      const age=game.time-farGesture.time;
+      const points=[.08,.06,.04,.02,0].map(offset=>opponentPose(Math.max(0,age-offset)));
+      swingTrail.setAttribute('d',points.map((point,i)=>`${i?'L':'M'}${(anchor.x+point.x*far.scale).toFixed(2)} ${(anchor.y+point.y*far.scale).toFixed(2)}`).join(' '));
+      swingTrail.setAttribute('opacity',farGesture.type==='banana-flick'?'.5':'.25');
+    }else {swingTrail.setAttribute('d','');swingTrail.setAttribute('opacity','0');}
     $('rally-ball').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(.55,p.scale)})`);
     const rotation=(ball.rotation||0),amount=Math.hypot(ball.spinTop||0,ball.spinSide||0);
     const sideWeight=amount>.01?Math.abs(ball.spinSide||0)/amount:0;
@@ -247,10 +300,11 @@
     farDive=Math.max(0,farDive-dt*1.7);
     nearKick=Math.max(0,nearKick-dt*6);farKick=Math.max(0,farKick-dt*6);
     farServeSweep=Math.max(0,farServeSweep-dt*2.6);
+    if(farGesture&&game.time-farGesture.time>=.46)farGesture=null;
     if(ripple){ripple.life-=dt*4;if(ripple.life<=0)ripple=null;}
     if(spark){spark.life-=dt*5;if(spark.life<=0)spark=null;}
     draw();
-    if(canPause()||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||farServeSweep||ripple||spark||now<settleUntil)schedule();else last=0;
+    if(canPause()||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||farServeSweep||farGesture||ripple||spark||now<settleUntil)schedule();else last=0;
   }
   function start(){
     if(paused){paused=false;reflectState();schedule();return;}
@@ -363,7 +417,7 @@
     sound('stop');
     paused=false;readyDelay=null;serveTimedOut=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
     clearShot();$('umpire-panel').dataset.decision='ready';$('umpire-call').textContent='Ready to play';
-    farDive=0;farLift=false;farStrokeType='';farFaceOpen=0;
+    farDive=0;farLift=false;farStrokeType='';farFaceOpen=0;farGesture=null;nearHand='forehand';
     farServeType='';farServeSweep=0;
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }

@@ -38,21 +38,21 @@ for(const fps of rates)for(const x of [-.5,0,.5])for(const topspin of [false,tru
 
 // Receive the complete toss/serve with only ordinary pointer targets. Both
 // cameras use their visible paddle footprint, with an upward stroke for chop.
-for(const view of ['overview','first-person'])for(const fps of rates)for(const topspin of [false,true]){
+for(const view of ['overview','first-person'])for(const fps of rates)for(const topspin of [false,true])for(const serverX of [-.4,0,.4]){
   const draws=[topspin?.1:.9,.5,.5,.5],events=[];
   const g=new Game({assisted:true,view,opponentProfile:'zhang',random:()=>draws.shift()??.5,onEvent:e=>events.push(e)});
-  g.scores.player=2;g.serve();let stroke;
+  g.setPlayerPose(0,.3);g.opponentX=serverX;g.scores.player=2;g.serve();let stroke;
   for(let frame=0;frame<fps*4&&['tossing','playing'].includes(g.phase);frame++){
     if(events.some(e=>e.type==='bounce'&&!e.serve&&e.side==='opponent'))break;
     if(g.phase==='playing'&&g.shot.receiver==='player'){
       const p=g.project(g.ball.x,g.ball.y,g.ball.z),target=g.unprojectPaddle(p.x,p.y);
-      if(g.ball.y>2.30&&!stroke)stroke={time:g.time,z:target.z-.25};
-      g.setPlayerPose(target.x,stroke?stroke.z+3*(g.time-stroke.time):target.z-.25);
+      if(g.ball.y>1.72&&!stroke)stroke={time:g.time,z:target.z-.50};
+      g.setPlayerPose(target.x,stroke?stroke.z+3.5*(g.time-stroke.time):.3);
     }
     g.step(1/fps);
   }
   const contact=events.find(e=>e.type==='hit'&&e.side==='player');
-  assert(contact&&contact.y>=2.4&&contact.y<2.6,`${view}, ${fps} fps: short serve is reachable through visible contact`);
+  assert(contact&&contact.y>1.75&&contact.y<2.1,`${view}, ${fps} fps: a visible short receive must work over the table, before the old 2.4m gate`);
   assert(events.some(e=>e.type==='bounce'&&!e.serve&&e.side==='opponent'),'a deliberate receive makes a legal return');
   assert(!events.some(e=>e.type==='net'));
 }
@@ -64,7 +64,7 @@ for(const fps of rates)for(const x of [-.35,.35])for(const z of [.08,.22,.45])fo
   const g=new Game({opponentProfile:'zhang',random:()=>.5,onEvent:e=>{
     events.push(e);if(e.type==='bounce'&&e.side==='player')bounceKick=g.ball.vx-before.vx;
   }});
-  g.phase='playing';g.playerX=g.playerTarget=playerX;g.opponentX=x;
+  g.phase='playing';g.playerX=g.playerTarget=playerX;g.opponentX=x;g.opponentStanceX=x-.16;
   g.ball={x,y:.55,z,vx:.2,vy:-2,vz:-.5,spinTop:-.45,spinSide:.6,rotation:0};
   g.returnBall('opponent');const hit=events.find(e=>e.type==='hit');
   assert.equal(hit.strokeType,'banana-flick');assert(hit.spinTop>1.3&&Math.abs(hit.spinSide)>2);
