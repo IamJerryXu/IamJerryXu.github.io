@@ -21,7 +21,14 @@
   stage.addEventListener('keydown',event=>{if(!event.repeat&&['Enter',' '].includes(event.key))sound('unlock');});
   let frame=0,last=0,paused=false;
   let farStroke=0,farDive=0,farDiveSign=1,farLift=false,farStrokeType='',farFaceOpen=0;
-  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk'};
+  let farServeType='',farServeSweep=0;
+  const opponentNames={malong:'Ma Long',wang:'Wang Chuqin',xuxin:'Xu Xin',joo:'Joo Sae-hyuk',ovtcharov:'Dimitrij Ovtcharov'};
+  const opponentHints={
+    wang:'Wang disguises his hook serve with a late arm sweep, mixing wide angles and body placements. Watch the ball after contact and adjust sideways for the sidespin.',
+    joo:'Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.',
+    ovtcharov:'Ovtcharov mixes chop and submarine backhand serves with heavy backspin and sidespin. Lift the return and adjust sideways for the spin. Expect powerful attacks on loose returns.'
+  };
+  const serveNames={chop:'Chop serve',backhand:'Submarine backhand serve',hook:'Hook serve'};
   let nearKick=0,farKick=0,ripple=null,spark=null,settleUntil=0;
   const trail=[], paddleTrail=[], keys=new Set();
   let pointer=null,press=null,suppressClick=false;
@@ -35,6 +42,7 @@
     const vertical=Math.abs(top)>.12?(top>0?'Topspin':'Backspin'):'';
     const lateral=Math.abs(side)>.12?(side>0?'Right sidespin':'Left sidespin'):'';
     const name=vertical&&lateral?`${lateral} · ${vertical}`:vertical||lateral||'Flat';
+    if(serveNames[event.serveType])return `${serveNames[event.serveType]} · ${name}`;
     const strokeNames={chop:'Chop',float:'Float',counter:'Counterattack','high-loop':'High loop','power-loop':'Power loop'};
     if(strokeNames[event.strokeType])return `${strokeNames[event.strokeType]} · ${name}`;
     return event.backspinResponse==='lift'?`Lift vs backspin · ${name}`:name;
@@ -48,6 +56,7 @@
       if(event.side==='player'){
         nearKick=1;
       }else{
+        farServeType='';farServeSweep=0;
         farKick=1;farLift=event.backspinResponse==='lift';farStrokeType=event.strokeType||'';
         farFaceOpen=clamp(event.faceOpen||0,0,1);
         farStroke=(event.spinSide||0)*25-(event.spinTop||0)*22;
@@ -62,8 +71,9 @@
     if(event.type==='net'){sound('net',event);}
     if(event.type==='toss'){
       trail.length=0;paused=false;clearShot();
-      $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':'Your opponent is tossing. Get ready.';
-      $('rally-status').textContent=event.side==='player'?'Swing to serve':'Opponent getting ready';
+      farServeType=event.side==='opponent'&&serveNames[event.serveType]?event.serveType:'';farServeSweep=0;
+      $('game-hint').textContent=event.side==='player'?'Ball’s up. Move your paddle to strike it.':farServeType==='hook'?'Hook serve. Watch the ball after contact; be ready for a wide angle or a serve into your body.':farServeType?`${serveNames[farServeType]}. Lift against the backspin and adjust sideways for the sidespin.`:'Your opponent is tossing. Get ready.';
+      $('rally-status').textContent=event.side==='player'?'Swing to serve':farServeType?`Preparing · ${serveNames[farServeType]}`:'Opponent getting ready';
     }
     if(event.type==='toss-miss'){
       $('game-hint').textContent='Missed that toss. Click to try again.';
@@ -71,13 +81,17 @@
     }
     if(event.type==='serve'){
       trail.length=0;paused=false;
-      if(event.side==='player')nearKick=1;else{farKick=1;farStrokeType='';farFaceOpen=0;farLift=false;}
+      if(event.side==='player')nearKick=1;else{
+        farKick=1;farStrokeType='';farFaceOpen=0;farLift=false;
+        farServeType=serveNames[event.serveType]?event.serveType:'';farServeSweep=farServeType?1:0;
+      }
       $('shot-label').textContent=`${event.side==='player'?'You':'Opponent'} · ${shotName(event)}`;
       $('shot-strength').style.setProperty('--strength',String(Math.min(1,Math.hypot(event.spinTop||0,event.spinSide||0))));
-      $('game-hint').textContent=event.side==='player'?'Serve’s away. Get ready for the return.':'Opponent’s serve. Let it bounce on your side, then return it.';
-      $('rally-status').textContent=event.side==='player'?'Your serve':'Opponent’s serve';sound('paddle',event);
+      $('game-hint').textContent=event.side==='player'?'Serve’s away. Get ready for the return.':farServeType==='hook'?'Read the bounce and adjust sideways for the sidespin. Watch for wide angles and body placements.':farServeType?'Let it bounce on your side. Lift against the heavy backspin and adjust sideways for the sidespin.':'Opponent’s serve. Let it bounce on your side, then return it.';
+      $('rally-status').textContent=event.side==='player'?'Your serve':farServeType?`Opponent · ${serveNames[farServeType]}`:'Opponent’s serve';sound('paddle',event);
     }
     if(event.type==='point'){
+      farServeType='';farServeSweep=0;
       const who=event.side==='player'?'Your point':'Opponent’s point';
       $('game-hint').textContent=`${who} · ${reasons[event.reason]||'Point over'}. ${event.finished?(event.side==='player'?'You win the match!':'Your opponent wins the match.'):'Click to toss for the next point.'}`;
       $('stage-prompt').textContent=event.finished?(event.side==='player'?'You win! Play again?':'Another game?'):'Click for the next point';
@@ -91,8 +105,10 @@
   function reflectOpponent(){
     stage.dataset.opponent=game.opponentProfile;
     $('opponent-name').textContent=opponentNames[game.opponentProfile];
-    $('opponent-hint').hidden=game.opponentProfile!=='joo';
-    stage.setAttribute('aria-describedby',game.opponentProfile==='joo'?'pointer-lock-hint opponent-hint':'pointer-lock-hint');
+    const hint=opponentHints[game.opponentProfile];
+    $('opponent-hint').hidden=!hint;
+    $('opponent-hint').textContent=hint||'';
+    stage.setAttribute('aria-describedby',hint?'pointer-lock-hint opponent-hint':'pointer-lock-hint');
     document.querySelectorAll('.opponent-picker button[data-opponent]').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.opponent===game.opponentProfile)));
   }
   function project(x,y,z=0){const t=y/2.74;return{x:200+(x/.76)*(95+83*t),y:98+194*t-z*85*(.72+.28*t),scale:.66+.34*t};}
@@ -120,7 +136,34 @@
     const chopping=farStrokeType==='chop',floating=farStrokeType==='float',countering=farStrokeType==='counter';
     const strokeDrop=chopping?13:floating?7:countering?-6:farLift?-8:3;
     const strokeAngle=chopping?-48:floating?-26:countering?52:23+farStroke;
-    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign} ${far.y+farKick*strokeDrop+dive*17}) rotate(${14+farKick*(strokeAngle-farFaceOpen*18)+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(1-farKick*farFaceOpen*.35)})`);
+    const preparing=game.phase==='tossing'&&game.server==='opponent'&&!!farServeType;
+    const serving=preparing||farServeSweep>0;
+    let serveX=0,serveY=0,serveAngle=0,serveFace=1;
+    if(serving){
+      const progress=clamp(game.serveProgress||0,0,1),submarine=farServeType==='backhand',hook=farServeType==='hook';
+      if(preparing){
+        // A low, tucked backhand contrasts with the raised chop backswing.
+        const windup=reduce.matches?1:Math.sin(progress*Math.PI/2);
+        serveX=(submarine?18:-12)*windup;serveY=(submarine?18:-12)*windup;
+        serveAngle=(submarine?68:-48)*windup;serveFace=1-(submarine?.38:.2)*windup;
+        if(hook){serveX=18*(1-windup);serveY=-10*Math.sin(windup*Math.PI);serveAngle=-80+120*windup;serveFace=1-.28*windup;}
+      }else{
+        // Sweep across the ball and recover without carrying a serve pose into rallies.
+        const sweep=reduce.matches?0:Math.sin((1-farServeSweep)*Math.PI);
+        serveX=(submarine?-24:17)*sweep;serveY=(submarine?13:17)*farServeSweep;
+        serveAngle=(submarine?-88:-65)*farServeSweep;serveFace=1-.3*farServeSweep;
+        if(hook){serveX=-27*sweep;serveY=-9*sweep;serveAngle=40*farServeSweep-140*sweep;}
+      }
+    }
+    stage.dataset.serveType=serving?farServeType:'';
+    // The forearm crosses the contact area, never tracking or hiding the flying ball.
+    const hookArm=serving&&farServeType==='hook',progress=clamp(game.serveProgress||0,0,1);
+    const armOpacity=hookArm?(preparing?clamp((progress-.55)/.2,0,1):clamp((farServeSweep-.68)/.25,0,1)):0;
+    const armAnchor=project(game.opponentX,-.14,.42);
+    $('far-serve-arm').setAttribute('opacity',String(armOpacity));
+    $('far-serve-arm').setAttribute('transform',`translate(${armAnchor.x} ${armAnchor.y}) rotate(${preparing?20*(1-progress):-45*(1-farServeSweep)}) scale(${armAnchor.scale})`);
+    stage.dataset.serveConcealed=String(hookArm&&!!game.serveConcealed);
+    $('far-racket').setAttribute('transform',`translate(${far.x+dive*17*farDiveSign+serveX} ${far.y+(serving?0:farKick*strokeDrop)+dive*17+serveY}) rotate(${14+(serving?serveAngle:farKick*(strokeAngle-farFaceOpen*18))+dive*78*farDiveSign}) scale(${far.scale} ${far.scale*(1-dive*.35)*(serving?serveFace:1-farKick*farFaceOpen*.35)})`);
     $('rally-ball').setAttribute('transform',`translate(${p.x} ${p.y}) scale(${Math.max(.55,p.scale)})`);
     const rotation=(ball.rotation||0),amount=Math.hypot(ball.spinTop||0,ball.spinSide||0);
     const sideWeight=amount>.01?Math.abs(ball.spinSide||0)/amount:0;
@@ -150,10 +193,11 @@
     game.step(dt);
     farDive=Math.max(0,farDive-dt*1.7);
     nearKick=Math.max(0,nearKick-dt*6);farKick=Math.max(0,farKick-dt*6);
+    farServeSweep=Math.max(0,farServeSweep-dt*2.6);
     if(ripple){ripple.life-=dt*4;if(ripple.life<=0)ripple=null;}
     if(spark){spark.life-=dt*5;if(spark.life<=0)spark=null;}
     draw();
-    if(['playing','tossing'].includes(game.phase)||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||ripple||spark||now<settleUntil)schedule();else last=0;
+    if(['playing','tossing'].includes(game.phase)||keys.size||Math.abs(game.playerX-game.playerTarget)>.001||Math.abs(game.playerZ-game.playerTargetZ)>.001||nearKick||farKick||farDive||farServeSweep||ripple||spark||now<settleUntil)schedule();else last=0;
   }
   function start(){
     if(paused){paused=false;reflectState();schedule();return;}
@@ -266,6 +310,7 @@
     paused=false;game.reset();resetMotion();game.setPlayerPose(0,.4);trail.length=0;ripple=spark=null;nearKick=farKick=0;keys.clear();
     clearShot();
     farDive=0;farLift=false;farStrokeType='';farFaceOpen=0;
+    farServeType='';farServeSweep=0;
     $('stage-prompt').textContent='Click to toss';$('game-hint').textContent='Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.';reflectState();draw();
   }
   $('reset-game').addEventListener('click',resetMatch);

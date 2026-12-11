@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../../blog/identity.css">
   <link rel="stylesheet" href="editorial.css?v=a4ac09033d02">
   <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
-  <link rel="stylesheet" href="table-tennis.css?v=53216e0df828"><link rel="stylesheet" href="embed.css?v=864474700d7f">
+  <link rel="stylesheet" href="table-tennis.css?v=bf8849642146"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js?v=c7fda247179a" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
   <script src="../../blog/table-tennis-audio.js?v=10e81e00df8a" defer></script>
@@ -15,8 +15,8 @@
   <script src="playback.js?v=b116664d4b54" defer></script>
   <script src="demo.js?v=eda70fda331a" defer></script>
   <script src="controls.js?v=3b383fa495f3" defer></script>
-  <script src="table-tennis-engine.js?v=de5f27419448" defer></script>
-  <script src="table-tennis.js?v=cc863aefd498" defer></script>
+  <script src="table-tennis-engine.js?v=6c8c4b8415cc" defer></script>
+  <script src="table-tennis.js?v=ba9fcdc147cb" defer></script>
 <link rel="icon" href="/favicon.ico?v=cheese-1" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=cheese-1" sizes="any"></head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -55,9 +55,10 @@
       <div class="match-toolbar">
       <div class="opponent-picker" role="group" aria-label="Choose your opponent">
         <button type="button" data-opponent="malong" aria-pressed="false" title="Right-handed shakehand grip"><strong>Ma Long</strong><span>All-round · Expert</span></button>
-        <button type="button" data-opponent="wang" aria-pressed="true" title="Left-handed shakehand grip"><strong>Wang Chuqin</strong><span>Power · High risk</span></button>
+        <button type="button" data-opponent="wang" aria-pressed="true" title="Left-handed shakehand grip"><strong>Wang Chuqin</strong><span>Hook serve · Power</span></button>
         <button type="button" data-opponent="xuxin" aria-pressed="false" title="Left-handed penhold grip"><strong>Xu Xin</strong><span>Spin specialist</span></button>
         <button type="button" data-opponent="joo" aria-pressed="false" title="Right-handed shakehand grip"><strong>Joo Sae-hyuk</strong><span>Chop · Counterattack</span></button>
+        <button type="button" data-opponent="ovtcharov" aria-pressed="false" title="Dimitrij Ovtcharov · Right-handed shakehand grip"><strong>Ovtcharov</strong><span>Power · Spin serves</span></button>
       </div>
       <div class="game-footer"><span>Arrow keys work too</span><button class="text-button game-sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false" aria-label="Turn game sound on"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Sound off</span></button><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
       </div>
@@ -98,6 +99,11 @@
           <ellipse id="rally-shadow" class="rally-shadow" rx="7" ry="3"/>
           <g id="bounce-ripple" opacity="0"><ellipse rx="14" ry="5"/></g>
           <g id="net-group"><path d="M63 196V180H337V196" class="rally-net-fill"/><path d="M63 180H337V196H63Z" fill="url(#net-mesh)" stroke="none"/><path d="M63 180H337M63 178V199M337 178V199" class="rally-net-frame"/></g>
+          <g id="far-serve-arm" opacity="0">
+            <path d="M47 17 29 7 22-4 32-10 54 7Z" class="serve-sleeve"/>
+            <path d="M23-5Q16-6 9-4L-5-3Q-10-2-8 3L-4 7 10 7Q22 10 31 4Z" class="racket-hand"/>
+            <path d="M-4 0 5 1M-3 3 5 4" class="racket-knuckle"/>
+          </g>
           <path id="paddle-trail" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0"/>
           <g id="near-racket" class="rally-racket racket-near"><path d="M-4 7 3 36 14 34 9 4" class="racket-handle"/><ellipse rx="27" ry="18" cy="4" class="racket-rim"/><ellipse rx="27" ry="18" class="racket-rubber"/><path d="M-16-7Q0-15 15-7" class="racket-shine"/></g>
           <g id="ball-trail" opacity=".5"><circle r="4"/><circle r="3"/><circle r="2"/></g>

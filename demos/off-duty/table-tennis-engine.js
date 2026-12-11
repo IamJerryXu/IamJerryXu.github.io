@@ -10,7 +10,8 @@
     malong:{move:1.5,reaction:.07,aim:.045,power:1.12,spin:1.05,read:.94,error:.055,dive:0},
     wang:{move:.95,reaction:.15,aim:.15,power:.97,spin:.85,read:.62,error:.24,dive:.22},
     xuxin:{move:1.25,reaction:.10,aim:.075,power:1.04,spin:2.1,read:.88,error:.10,dive:0},
-    joo:{move:1.35,reaction:.09,aim:.055,power:.90,spin:1.2,read:.93,error:.065,dive:0}
+    joo:{move:1.35,reaction:.09,aim:.055,power:.90,spin:1.2,read:.93,error:.065,dive:0},
+    ovtcharov:{move:1.38,reaction:.085,aim:.065,power:1.36,spin:2.35,read:.91,error:.085,dive:0}
   };
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   const other = side => side === 'player' ? 'opponent' : 'player';
@@ -19,6 +20,71 @@
     const s=Math.abs(side)>.12?(side>0?'right':'left'):'';
     return t&&s?t+'-'+s:t||s||'flat';
   };
+  // Flight and table friction are shared by live play and the serve aim solver.
+  // The solver chooses only launch velocity; every visible bounce remains live.
+  function advanceBall(b,direction,dt) {
+    b.spinTop=(b.spinTop||0)*Math.exp(-.45*dt);b.spinSide=(b.spinSide||0)*Math.exp(-.45*dt);
+    const wx=-direction*TOP_MAGNUS*b.spinTop,wz=-direction*SIDE_MAGNUS*b.spinSide;
+    const ax=-wz*b.vy,ay=wz*b.vx-wx*b.vz,az=wx*b.vy-G;
+    b.x+=b.vx*dt+.5*ax*dt*dt;b.y+=b.vy*dt+.5*ay*dt*dt;b.z+=b.vz*dt+.5*az*dt*dt;
+    b.vx+=ax*dt;b.vy+=ay*dt;b.vz+=az*dt;
+  }
+  function bounceBall(b) {
+    b.vz=Math.abs(b.vz)*RESTITUTION;
+    b.vy*=1+b.spinTop*.18;b.vx+=b.spinSide*.22;
+    b.vz*=1-.12*Math.max(0,b.spinTop)+.04*Math.max(0,-b.spinTop);
+    b.spinTop*=.7;b.spinSide*=.8;
+  }
+  function serveLandings(start,velocity) {
+    const b={...start,vx:velocity[0],vy:velocity[1],vz:velocity[2]},landings=[];
+    for(let i=0;i<720&&landings.length<2;i++){
+      const prev={x:b.x,y:b.y,z:b.z};advanceBall(b,1,1/240);
+      if(b.z<=0&&b.vz<0){
+        const t=prev.z/(prev.z-b.z);
+        b.x=prev.x+(b.x-prev.x)*t;b.y=prev.y+(b.y-prev.y)*t;b.z=.001;
+        landings.push({x:b.x,y:b.y});bounceBall(b);
+      }
+    }
+    return landings.length===2?[landings[0].y,landings[1].y,landings[1].x]:null;
+  }
+  function aimHeavyServe(ball,targetX) {
+    const firstFlight=Math.sqrt(2*RESTITUTION*ball.z/(G*(3-RESTITUTION)));
+    const velocity=[(targetX-ball.x)/(firstFlight*4)-.65*ball.spinSide,.58/firstFlight,
+      (.5*G*firstFlight*firstFlight-ball.z)/firstFlight];
+    const target=[.58,2.36,targetX];
+    for(let iteration=0;iteration<24;iteration++){
+      const landing=serveLandings(ball,velocity);if(!landing)break;
+      const error=target.map((value,i)=>value-landing[i]);
+      if(Math.max(...error.map(Math.abs))<.0015)break;
+      // Three-variable Newton correction: two depths and the receiving width.
+      const columns=velocity.map((value,j)=>{
+        const probe=velocity.slice(),low=velocity.slice();probe[j]+=.035;low[j]-=.035;
+        const result=serveLandings(ball,probe),lower=serveLandings(ball,low);
+        return result&&lower?result.map((v,i)=>(v-lower[i])/.07):[0,0,0];
+      });
+      const rows=error.map((v,i)=>[...columns.map(column=>column[i]),v]);
+      let singular=false;
+      for(let j=0;j<3;j++){
+        let pivot=j;for(let i=j+1;i<3;i++)if(Math.abs(rows[i][j])>Math.abs(rows[pivot][j]))pivot=i;
+        [rows[j],rows[pivot]]=[rows[pivot],rows[j]];
+        if(Math.abs(rows[j][j])<1e-7){singular=true;break;}
+        const divisor=rows[j][j];for(let k=j;k<4;k++)rows[j][k]/=divisor;
+        for(let i=0;i<3;i++)if(i!==j){const factor=rows[i][j];for(let k=j;k<4;k++)rows[i][k]-=factor*rows[j][k];}
+      }
+      if(singular)break;
+      const correction=rows.map(row=>clamp(row[3],-.65,.65));
+      const loss=error.reduce((sum,v)=>sum+v*v,0);
+      let improved=false;
+      for(const scale of [1,.5,.25,.125]){
+        const candidate=velocity.map((v,j)=>v+correction[j]*scale),result=serveLandings(ball,candidate);
+        if(result&&result.reduce((sum,v,i)=>sum+(v-target[i])**2,0)<loss){
+          velocity.splice(0,3,...candidate);improved=true;break;
+        }
+      }
+      if(!improved)break;
+    }
+    [ball.vx,ball.vy,ball.vz]=velocity;
+  }
   class TableTennisGame {
     constructor(options = {}) {
       this.random = options.random || Math.random;
@@ -43,7 +109,7 @@
       this.ball = {x:0, y:this.assisted?NEAR:FAR, z:.403, vx:0, vy:0, vz:0, spinMode:'flat', spinTop:0,spinSide:0,rotation:0};
       this.hits = 0; this.time = 0; this.eventId = 0; this.lastEvent = null;
       this.server = this.assisted?'player':'opponent'; this.shot = null; this.aiDelay = 0;
-      this._tossStart=0;
+      this._tossStart=0;this.serveType=null;this.serveProgress=0;this.serveConcealed=false;this._serveConcealedUntil=0;
       this.winner = null; this.pointReason = '';
       this.lastContact=null;
       this.lastServeContact=null;
@@ -83,10 +149,11 @@
       return turn % 2 ? (this.assisted?'opponent':'player') : (this.assisted?'player':'opponent');
     }
     serve() {
-      if(this.assisted)return this.toss();
+      if(this.assisted||['ovtcharov','wang'].includes(this.opponentProfile)&&this.serverForScore()==='opponent')return this.toss();
       if (this.phase === 'playing' || this.phase === 'finished') return false;
       this.server = this.serverForScore();
       const side = this.server, receiver = other(side), direction = side === 'opponent' ? 1 : -1;
+      this.serveType=null;this.serveProgress=0;this.serveConcealed=false;this._serveConcealedUntil=0;
       const x = clamp(side === 'player' ? this.playerX : this.opponentX, -.5, .5);
       if(side==='player'){this.playerX=x;this.playerZ=.4028;this.resetPaddleMotion();}else this.opponentX=x;
       // Bounce after .2s on the server's half, then .55s later on the far half.
@@ -106,12 +173,15 @@
       this.ball={x,y:this.server==='player'?NEAR:FAR,z:.28,vx:0,vy:0,vz:3.4,spinMode:'flat',spinTop:0,spinSide:0,rotation:0};
       this.phase='tossing';this._tossStart=this.time;this.shot=null;this.lastContact=null;this.lastServeContact=null;
       this.hits=0;this.winner=null;this.pointReason='';
-      this.emit('toss',this.server);return true;
+      this.serveType=this.server!=='opponent'?null:this.opponentProfile==='ovtcharov'?(this.random()<.5?'chop':'backhand'):this.opponentProfile==='wang'?'hook':null;
+      this.serveProgress=0;this.serveConcealed=false;this._serveConcealedUntil=0;
+      this.emit('toss',this.server,this.serveType?{serveType:this.serveType}:{});return true;
     }
     // The short serve contact uses actual instantaneous paddle velocity; the
     // longer rally history would dilute a down-cut just as it meets the ball.
     strikeServe(stroke) {
       const b=this.ball,side=this.server,receiver=other(side),direction=side==='player'?-1:1;
+      if(side==='opponent'&&['ovtcharov','wang'].includes(this.opponentProfile)){this.strikeHeavyServe();return;}
       const fresh=side==='player'&&this.time-this._lastPoseTime<=.12;
       const motionX=fresh?(stroke?.x??this.playerVelocity):0,motionZ=fresh&&!this._heightAssist?(stroke?.z??this.playerVelocityZ):0;
       const clean=v=>Math.abs(v)<.06?0:v;
@@ -140,12 +210,36 @@
       this.lastServeContact={side,motionX,motionZ,spinTop,spinSide,spin,power,speed,time:this.time};
       this.emit('serve',side,{x:b.x,y:b.y,z:b.z,direction,spin,spinTop,spinSide,motionX,motionZ,power,speed});
     }
+    strikeHeavyServe() {
+      const b=this.ball,serveType=this.serveType||(this.opponentProfile==='wang'?'hook':'chop'),sign=serveType==='chop'?1:-1;
+      const hook=serveType==='hook';
+      const spinTop=hook?-(.65+this.random()*.60):-1.65,spinSide=hook?1+this.random()*.40:sign*1.45,spin=spinName(spinTop,spinSide);
+      let targetX;
+      if(hook){
+        // The same compact preparation hides a change of width or a body serve.
+        const placement=Math.min(2,Math.floor(this.random()*3));
+        const center=placement===0?-.62:placement===1?.62:clamp(this.playerX,-.4,.4);
+        targetX=center+(this.random()-.5)*.04;
+      }else targetX=(this.random()-.5)*.28;
+      b.spinTop=spinTop;b.spinSide=spinSide;b.spinMode=spin;
+      // The receiving target stays inside the table even from either service edge.
+      aimHeavyServe(b,targetX);
+      const motionX=spinSide*2.8,motionZ=spinTop*2.1,power=1.12,speed=Math.hypot(b.vx,b.vy,b.vz);
+      this.shot={side:'opponent',receiver:'player',serve:true,bounceCount:0,expected:['opponent','player'],spin,spinTop,spinSide,serveType};
+      this.phase='playing';this.serveProgress=1;this.serveConcealed=hook;this._serveConcealedUntil=hook?this.time+.045:0;this.aiDelay=OPPONENTS[this.opponentProfile].reaction;
+      this.lastServeContact={side:'opponent',serveType,serveConcealed:hook,motionX,motionZ,spinTop,spinSide,spin,power,speed,time:this.time};
+      this.emit('serve','opponent',{x:b.x,y:b.y,z:b.z,direction:1,serveType,serveConcealed:hook,spin,spinTop,spinSide,motionX,motionZ,power,speed});
+    }
     integrateToss(dt,previousPaddle) {
       const b=this.ball,previousZ=b.z;
       b.z+=b.vz*dt-.5*G*dt*dt;b.vz-=G*dt;b.rotation+=3*dt;
       const elapsed=this.time-this._tossStart;
+      const contactHeight=this.server==='opponent'&&this.serveType==='backhand'?.23:.42;
+      const contactTime=(3.4+Math.sqrt(3.4*3.4+2*G*(.28-contactHeight)))/G;
+      this.serveProgress=clamp(elapsed/contactTime,0,1);
+      this.serveConcealed=this.serveType==='hook'&&this.serveProgress>=.86;
       if(b.vz<0&&b.z>=.14&&b.z<=1.25){
-        if(this.server==='opponent'&&b.z<=.43){this.strikeServe();return;}
+        if(this.server==='opponent'&&b.z<=(this.serveType?contactHeight:.43)){this.strikeServe();return;}
         const speed=Math.hypot((this.playerX-previousPaddle.x)/dt,this._heightAssist?0:(this.playerZ-previousPaddle.z)/dt);
         const strokeSpeed=Math.hypot(this.playerVelocity,this._heightAssist?0:this.playerVelocityZ);
         if(this.server==='player'&&elapsed>.16&&this._lastPoseTime>this._tossStart&&this.time-this._lastPoseTime<.12&&speed>.12&&strokeSpeed>.18){
@@ -201,9 +295,9 @@
         if(dive)this.emit('opponent-action',side,{action:'dive',direction:ball.x>=this.opponentX?1:-1});
         if(this.opponentProfile==='joo'){
           // Defend most balls; attack only a high, reachable, weak return.
-          const opportunity=ball.z>.56&&Math.abs(ball.vy)<5.1&&incomingTop>-.25&&Math.abs(contact)<.18;
+          const opportunity=ball.z>.68&&Math.abs(ball.vy)<4.3&&Math.abs(incomingTop)<.2&&Math.abs(contact)<.18;
           strokeType=opportunity&&this.random()<.62?'counter':this.random()<.74?'chop':'float';
-          const targetTop=strokeType==='chop'?-(.96+this.random()*.18):strokeType==='float'?(this.random()-.5)*.06:.62;
+          const targetTop=strokeType==='chop'?-(1.45+this.random()*.20):strokeType==='float'?(this.random()-.5)*.06:.62;
           // Compensate inherited rotation with an actual stroke so the float
           // remains unspun even after a heavy incoming topspin.
           brushTop=targetTop+incomingTop*TOP_TRANSFER;
@@ -224,10 +318,12 @@
           else brushTop=Math.min(brushTop,.04);
         }
       }
-      let spinTop=clamp(brushTop-incomingTop*TOP_TRANSFER,-1.15,1.15);
+      const maxTop=side==='opponent'&&strokeType==='chop'?1.7:1.15;
+      let spinTop=clamp(brushTop-incomingTop*TOP_TRANSFER,-maxTop,1.15);
       let spinSide=clamp(brushSide-incomingSide*SIDE_TRANSFER,-1.15,1.15);
       const magnitude=Math.hypot(spinTop,spinSide);
-      if(magnitude>1.25){spinTop*=1.25/magnitude;spinSide*=1.25/magnitude;}
+      const maxMagnitude=maxTop>1.15?1.8:1.25;
+      if(magnitude>maxMagnitude){spinTop*=maxMagnitude/magnitude;spinSide*=maxMagnitude/magnitude;}
       const spin=spinName(spinTop,spinSide);
       const landingY = side === 'opponent' ? 2.19 : .55;
       const incomingBackspin=Math.max(0,-incomingTop);
@@ -249,7 +345,10 @@
       // brush provides lift. Both sides must make that stroke to compensate.
       const lift=Math.max(0,brushTop)*1.5+faceOpen*1.15;
       const unhandledBackspin=Math.max(0,incomingBackspin-lift);
-      ball.vz-=unhandledBackspin*3;
+      // Heavy cuts need more frictional lift; a high contact point alone must
+      // not let the pre-aimed landing arc erase the incoming spin.
+      const spinDrag=3+clamp((incomingBackspin-.6)*5,0,2.5);
+      ball.vz-=unhandledBackspin*spinDrag;
       ball.spinTop=spinTop;ball.spinSide=spinSide;ball.spinMode=spin;
       const speed=Math.hypot(ball.vx,ball.vy,ball.vz);
       this.lastContact={side,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen,time:this.time};
@@ -306,6 +405,7 @@
     integrate(dt) {
       const previousPaddle={x:this.playerX,z:this.playerZ,opponentX:this.opponentX,opponentZ:this.opponentZ};
       this.time += dt; this.movePaddles(dt);
+      if(this.phase!=='tossing')this.serveConcealed=this.phase==='playing'&&this.time<this._serveConcealedUntil;
       if(this.phase==='tossing'){this.integrateToss(dt,previousPaddle);return;}
       if (this.phase !== 'playing') {
         if (this.phase === 'ready') this.ball.x = this.server==='player'?clamp(this.playerX,-.5,.5):this.opponentX;
@@ -313,14 +413,8 @@
       }
       const b=this.ball, prev={x:b.x,y:b.y,z:b.z};
       const shot=this.shot;
-      b.spinTop=(b.spinTop||0)*Math.exp(-.45*dt);b.spinSide=(b.spinSide||0)*Math.exp(-.45*dt);
-      // Normalized angular velocity crossed with travel velocity: top spin bends
-      // down; backspin lifts; side spin curves horizontally. Strength is continuous.
-      const direction=shot.side==='player'?-1:1;
-      const wx=-direction*TOP_MAGNUS*b.spinTop,wz=-direction*SIDE_MAGNUS*b.spinSide;
-      const ax=-wz*b.vy,ay=wz*b.vx-wx*b.vz,az=wx*b.vy-G;
-      b.x+=b.vx*dt+.5*ax*dt*dt;b.y+=b.vy*dt+.5*ay*dt*dt;b.z+=b.vz*dt+.5*az*dt*dt;
-      b.vx+=ax*dt;b.vy+=ay*dt;b.vz+=az*dt;
+      // Angular velocity crossed with travel velocity produces the curve.
+      advanceBall(b,shot.side==='player'?-1:1,dt);
       const rotationSign=Math.abs(b.spinTop)>Math.abs(b.spinSide)?Math.sign(b.spinTop):Math.sign(b.spinSide);
       b.rotation+=(rotationSign||1)*(4+30*Math.hypot(b.spinTop,b.spinSide))*dt;
       // Test the height at the actual crossing, independent of frame rate.
@@ -341,13 +435,7 @@
         const side=y<NET_Y?'opponent':'player', impactSpeed=Math.abs(b.vz);
         if (shot.bounceCount >= shot.expected.length) {this.emit('bounce',side,{x,y,z:0,speed:impactSpeed});this.award(shot.side,'double-bounce');return;}
         if (side!==shot.expected[shot.bounceCount]) {this.award(other(shot.side),'wrong-half');return;}
-        shot.bounceCount++; b.vz=Math.abs(b.vz)*RESTITUTION;
-        b.vy*=1+b.spinTop*.18;
-        // A brushing stroke has a tilted spin axis: its sideways component
-        // produces this small tangential kick at table contact.
-        b.vx+=b.spinSide*.22;
-        b.vz*=1-.12*Math.max(0,b.spinTop)+.04*Math.max(0,-b.spinTop);
-        b.spinTop*=.7;b.spinSide*=.8;
+        shot.bounceCount++;bounceBall(b);
         this.emit('bounce',side,{x,y,z:0,serve:shot.serve,speed:impactSpeed});
       }
       const near = shot.receiver==='player';

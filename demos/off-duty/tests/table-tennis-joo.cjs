@@ -38,3 +38,35 @@ for(let i=0;i<500;i++){
 assert(counts.chop>30&&counts.float>20&&counts.counter>150,'all shot choices must occur');
 const g=new Game();assert(g.setOpponent('joo'));g.reset();assert.equal(g.opponentProfile,'joo');
 console.log('PASS: Joo heavy chop / float / conditional counter, open-face defense and mistakes, high-loop vs power-loop recovery at 30–240 fps.',counts);
+
+// The original Joo check used an invented incoming spin at a fixed height.
+// Follow the real chop through air + table + visible assisted player contact.
+for(const fps of rates)for(const height of [.2,.4,.6,.8]){
+ const events=[],g=new Game({assisted:true,opponentProfile:'joo',random:()=>.5,onEvent:e=>events.push(e)});
+ g.phase='playing';g.setPlayerPose(0,height);
+ g.ball={x:0,y:-.14,z:.4,vx:0,vy:-4,vz:0,spinTop:.6,spinSide:0,rotation:0};
+ g.returnBall('opponent');
+ for(let t=0;t<2.5&&g.phase==='playing'&&g.hits<3;t+=1/fps)g.step(1/fps);
+ const hit=events.find(e=>e.type==='hit'&&e.side==='player');
+ assert(hit,`visible passive contact at paddle height ${height}, ${fps} fps`);
+ assert(hit.incomingTop<-.65,'heavy chop must retain strong backspin all the way to contact');
+ assert.equal(hit.motionZ,0,'fixture must not secretly lift');
+ assert.equal(g.scores.opponent,1,'passive contact must not auto-return a real heavy chop');
+ assert(['net','wrong-half'].includes(g.pointReason),'physical failed clearance, not a remote catch or fake score');
+ for(const motion of [1.2,3.5]){
+  const liftedEvents=[],lifted=new Game({assisted:true,opponentProfile:'joo',random:()=>.5,onEvent:e=>liftedEvents.push(e)});
+  lifted.phase='playing';lifted.setPlayerPose(hit.x,hit.z);lifted.playerX=hit.x;lifted._lastPoseTime=lifted.time;
+  lifted.ball={x:hit.x,y:hit.y,z:hit.z,vx:0,vy:3,vz:0,spinTop:hit.incomingTop,spinSide:hit.incomingSide,rotation:0};
+  lifted.returnBall('player',{x:0,z:motion});
+  for(let t=0;t<1.4&&lifted.phase==='playing'&&lifted.hits===1;t+=1/fps)lifted.step(1/fps);
+  assert(liftedEvents.some(e=>e.type==='bounce'&&e.side==='opponent'),`lift ${motion} must work from real contact ${hit.y}, ${hit.z}`);
+ }
+}
+// Strong topspin is still chopped even when the bounce reaches a high contact.
+for(const z of [.7,.85])for(const spin of [.35,.6,1])assert.equal(contact({z,spin,velocity:-4}).hit.strokeType,'chop');
+// Validate return trajectory across the actual available opponent contact range.
+for(const z of [.1,.25,.4,.6,.85])for(const random of [.2,.8]){
+ const shot=contact({z,spin:.6,velocity:-4,random});flight(shot,120);
+ assert(shot.events.some(e=>e.type==='bounce'&&e.side==='player'),`legal defensive return from ${z}`);
+}
+console.log('PASS: real Joo chop stays heavy through bounce/contact, passive returns fail at varied paddle heights, and high topspin is defended rather than auto-countered.');

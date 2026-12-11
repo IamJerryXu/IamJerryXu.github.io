@@ -1,7 +1,9 @@
 const assert=require('node:assert/strict');
 const Game=require('../table-tennis-engine.js');
 const advance=(g,seconds,fps=240)=>{let left=seconds;while(left>1e-9){const dt=Math.min(1/fps,left);g.step(dt);left-=dt;}};
-function firstHit(x=0,z=0,speed=1){let events=[],g=new Game({random:()=>.5,onEvent:e=>events.push(e)});g.serve();let start;for(let i=0;i<600&&g.hits<1&&g.phase==='playing';i++){if(g.ball.y>2.55&&g.shot.bounceCount===2){start??=g.time;const f=Math.min(1,(g.time-start)/(.1/speed));g.setPlayerPose(x*f,.4+z*f);}g.step(1/240);}assert.equal(g.phase,'playing');assert.equal(g.hits,1);return {g,events};}
+// Stroke-control fixtures need a neutral incoming ball, independent of Wang's hook serve.
+function neutralServe(g){const profile=g.opponentProfile;g.setOpponent('malong');g.serve();g.setOpponent(profile);}
+function firstHit(x=0,z=0,speed=1){let events=[],g=new Game({random:()=>.5,onEvent:e=>events.push(e)});neutralServe(g);let start;for(let i=0;i<600&&g.hits<1&&g.phase==='playing';i++){if(g.ball.y>2.55&&g.shot.bounceCount===2){start??=g.time;const f=Math.min(1,(g.time-start)/(.1/speed));g.setPlayerPose(x*f,.4+z*f);}g.step(1/240);}assert.equal(g.phase,'playing');assert.equal(g.hits,1);return {g,events};}
 let {g:flat,events}=firstHit();assert.equal(typeof flat.setSpin,'undefined');assert.equal(flat.selectedSpin,undefined);
 assert.deepEqual(events.slice(0,4).map(e=>[e.type,e.side]),[['serve','opponent'],['bounce','opponent'],['bounce','player'],['hit','player']]);assert.equal(flat.ball.spinTop,0);assert.equal(flat.ball.spinSide,0);
 const up=firstHit(0,.12).g,down=firstHit(0,-.12).g,right=firstHit(.12,0).g,left=firstHit(-.12,0).g,mixed=firstHit(.08,.08).g;
@@ -12,19 +14,19 @@ const snapshot=(g)=>({z:g.ball.z,vz:g.ball.vz,vy:g.ball.vy,vx:g.ball.vx});
 const a=snapshot(up),d=snapshot(down),r=snapshot(right),l=snapshot(left);advance(up,.05);advance(down,.05);advance(right,.05);advance(left,.05);
 assert(up.ball.vz-a.vz<down.ball.vz-d.vz);assert(right.ball.vx>r.vx);assert(left.ball.vx<l.vx);
 // Early hand motion must not leak into a much later, stationary contact.
-let stopped=new Game({random:()=>.5});stopped.serve();advance(stopped,.25);stopped.setPlayerPose(.02,.48);advance(stopped,.3);assert.equal(stopped.playerVelocity,0);assert.equal(stopped.playerVelocityZ,0);advance(stopped,.6);assert.equal(stopped.lastContact.spinTop,0);assert.equal(stopped.lastContact.spinSide,0);
+let stopped=new Game({random:()=>.5});neutralServe(stopped);advance(stopped,.25);stopped.setPlayerPose(.02,.48);advance(stopped,.3);assert.equal(stopped.playerVelocity,0);assert.equal(stopped.playerVelocityZ,0);advance(stopped,.6);assert.equal(stopped.lastContact.spinTop,0);assert.equal(stopped.lastContact.spinSide,0);
 let cancelled=new Game({random:()=>.5});cancelled.setPlayerPose(.3,.65);advance(cancelled,.025);assert(cancelled.playerVelocityZ>0);cancelled.resetPaddleMotion();assert.equal(cancelled.playerVelocityZ,0);assert.equal(cancelled.playerVelocity,0);const pose=[cancelled.playerX,cancelled.playerZ];advance(cancelled,.15);assert.deepEqual([cancelled.playerX,cancelled.playerZ],pose);
 // Reversing the paddle before contact uses the new brush, not the earlier one.
-let reverse=new Game({random:()=>.5});reverse.serve();advance(reverse,.85);reverse.setPlayerPose(.14,.4);advance(reverse,.13);reverse.setPlayerPose(-.06,.4);advance(reverse,.08);assert(reverse.lastContact.spinSide<-.7);
+let reverse=new Game({random:()=>.5});neutralServe(reverse);advance(reverse,.85);reverse.setPlayerPose(.14,.4);advance(reverse,.13);reverse.setPlayerPose(-.06,.4);advance(reverse,.08);assert(reverse.lastContact.spinSide<-.7);
 // Actual surface collisions change forward speed with signed top/back spin.
 function bounceRatio(direction){const g=firstHit(0,direction*.12).g;let previous;while(g.phase==='playing'&&g.shot.bounceCount===0){previous=Math.abs(g.ball.vy);g.step(1/240);}assert.equal(g.shot.bounceCount,1);return Math.abs(g.ball.vy)/previous;}
 assert(bounceRatio(1)>1.02);assert(bounceRatio(-1)<.98);
 // Same timestamped input sequence, different rendering-frame divisions.
-function frameTrial(fps){let g=new Game({random:()=>.5});g.serve();advance(g,.99,fps);g.setPlayerPose(.08,.5);advance(g,.10,fps);assert(g.lastContact);return g;}
+function frameTrial(fps){let g=new Game({random:()=>.5});neutralServe(g);advance(g,.99,fps);g.setPlayerPose(.08,.5);advance(g,.10,fps);assert(g.lastContact);return g;}
 const frames=[30,60,120,144].map(frameTrial);for(const g of frames){assert(Math.abs(g.lastContact.spinTop-frames[0].lastContact.spinTop)<.025);assert(Math.abs(g.lastContact.spinSide-frames[0].lastContact.spinSide)<.025);}
 // Legal stationary rally remains playable, but height is no longer ignored.
-let rally=new Game({random:()=>.5});rally.serve();advance(rally,12);assert.equal(rally.phase,'playing');assert(rally.hits>=12);
-let heightMiss=new Game({random:()=>.5});heightMiss.setPlayerPose(0,.85);heightMiss.serve();advance(heightMiss,2);assert.equal(heightMiss.pointReason,'miss');assert.equal(heightMiss.scores.opponent,1);
+let rally=new Game({random:()=>.5});neutralServe(rally);advance(rally,12);assert.equal(rally.phase,'playing');assert(rally.hits>=12);
+let heightMiss=new Game({random:()=>.5});heightMiss.setPlayerPose(0,.85);neutralServe(heightMiss);advance(heightMiss,2);assert.equal(heightMiss.pointReason,'miss');assert.equal(heightMiss.scores.opponent,1);
 function fixture(ball,shot){let g=new Game();g.phase='playing';g.ball={rotation:0,spinMode:'flat',spinTop:0,spinSide:0,...ball};g.shot=shot;return g;}
 const shot={side:'player',receiver:'opponent',serve:false,bounceCount:0,expected:['opponent'],spin:'flat',spinTop:0,spinSide:0};
 let net=fixture({x:0,y:1.4,z:.1,vx:0,vy:-3,vz:0},{...shot});net.step(.03);assert.equal(net.pointReason,'net');assert.equal(net.scores.opponent,1);
@@ -74,7 +76,7 @@ console.log('PASS: actual up/down/left/right/mixed paddle-motion spin; strength;
 console.log('First-hit spin values:',{up:firstHit(0,.12).g.lastContact.spinTop,down:firstHit(0,-.12).g.lastContact.spinTop,right:firstHit(.12,0).g.lastContact.spinSide,mixed:firstHit(.08,.08).g.lastContact});
 
 // The return-control fixtures begin with the deterministic legacy opponent serve.
-function incomingServe(g){const assisted=g.assisted;g.assisted=false;g.serve();g.assisted=assisted;}
+function incomingServe(g){const assisted=g.assisted;g.assisted=false;neutralServe(g);g.assisted=assisted;}
 // Casual horizontal input tracks height, but its automatic movement adds no spin.
 function assistedHit({height=.4,direction=0,fps=240}={}){
   const g=new Game({assisted:true,random:()=>.5});
