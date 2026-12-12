@@ -61,7 +61,7 @@ html[data-theme=dark] .is-enhanced .daily-date-panel { box-shadow: 0 2px 8px #00
 /* Local, OFL-licensed SC glyph subset. Latin remains the existing Wotfard. */
 @font-face {
   font-family: 'Daily Noto Sans SC';
-  src: url('fonts/noto-sans-sc-reading.woff2?v=dd33fe17fc39') format('woff2');
+  src: url('fonts/noto-sans-sc-reading.woff2?v=9b372a8f5314') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -84,7 +84,7 @@ html[data-theme=dark] .is-enhanced .daily-date-panel { box-shadow: 0 2px 8px #00
 /* Song-style Chinese body text; headings, Latin and controls retain their fonts. */
 @font-face {
   font-family: 'Daily Noto Serif SC';
-  src: url('fonts/noto-serif-sc-reading.woff2?v=f96461ee727e') format('woff2');
+  src: url('fonts/noto-serif-sc-reading.woff2?v=b525c83f502f') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

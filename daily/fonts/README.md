@@ -130,3 +130,8 @@ including six newly introduced characters. Serif: 251,884 bytes; Sans:
 197,604 bytes. Browser per-glyph inspection is not claimed.
 
 2026-12-11 refresh: verified the two official-source checksums, rebuilt the weight-400 subsets, and regenerated the archive. Both cmaps cover all 1369 Han characters in the archive, including four newly introduced ones. Serif: 252,504 bytes; Sans: 198,092 bytes; 1432 codepoints each. These counts are static glyph coverage.
+
+2026-12-12 refresh: verified both upstream SHA-256 values, rebuilt both
+weight-400 subsets, and rebuilt the archive. Each cmap covers all 1385 Han
+characters in the generated archive, including four new ones; both contain 1437
+codepoints. Serif: 253,564 bytes; Sans: 198,688 bytes.
