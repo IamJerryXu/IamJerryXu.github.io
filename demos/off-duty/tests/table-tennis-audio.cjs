@@ -31,6 +31,20 @@ class CE extends Event{constructor(type,{detail}={}){super(type);this.detail=det
   const stops=ctx.sources.map(n=>n.stops);audio.stop();ctx.sources.forEach((n,i)=>assert.equal(n.stops,stops[i]+1));
   console.log('PASS: recorded paddle/table contacts, brush-only friction, net, non-contact silence, suspended guard, stop all.');
 
+  // Compare centre vs edge with an identical ball velocity. The intentional
+  // pitch change must exceed the narrow random variation in both directions.
+  const contact=async detail=>{
+    const ctx=audioContext();audio.prepare(ctx);await flush();audio.play(ctx,detail);
+    return {rate:ctx.sources[0].playbackRate.value,pan:ctx.nodes.find(n=>n.type==='pan').pan.value,
+      gain:ctx.nodes.find(n=>n.type==='gain').gain.value,filters:ctx.nodes.filter(n=>n.type==='peaking'||n.type==='lowpass')};
+  };
+  const centre=await contact({kind:'paddle',speed:6,x:0,y:2.88,edge:0});
+  const rim=await contact({kind:'paddle',speed:6,x:.6,y:0,edge:1});
+  const soft=await contact({kind:'paddle',speed:1,x:-.6,y:2.88});
+  assert(centre.rate<rim.rate && rim.pan>0 && soft.pan<0 && centre.pan===0);
+  assert(centre.gain>rim.gain && centre.gain>soft.gain);
+  assert(centre.filters[1].frequency.value>rim.filters[1].frequency.value);
+  console.log('PASS: edge pitch, continuous depth damping, low-pass response, power and stereo placement.');
   // Execute the production contact-detail adapter, not a duplicated formula.
   const controller=fs.readFileSync(path.join(root,'demos/off-duty/table-tennis.js'),'utf8');
   const line=controller.split('\n').find(l=>l.includes('const sound=(kind,contact='));

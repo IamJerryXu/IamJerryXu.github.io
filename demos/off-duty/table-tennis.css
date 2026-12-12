@@ -1,17 +1,15 @@
-.ping-section{--rally-table-back:#76a5cc;--rally-table-front:#5586b5;--rally-table-side:#37628b}
-[data-theme=dark] .ping-section{--rally-table-back:#4a648f;--rally-table-front:#344f7c;--rally-table-side:#223b60}
 .match-score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 8px;font-size:14px;color:var(--muted)}
 .score-side{display:flex;align-items:center;gap:12px}.score-side b{font:400 30px/1 Wotfard,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg);min-width:22px;text-align:center}
 .score-side--you::before,.score-side--opponent::after{content:"";width:7px;height:7px;border-radius:50%;background:#e34375}.score-side--opponent::after{background:#7470d8}.score-format{font-size:10px;line-height:1.6;text-align:center}
 .rally-stage.ping-stage{position:relative;isolation:isolate;width:100%;max-width:none;height:auto;aspect-ratio:72/55;max-height:733.333333px;border-radius:12px;cursor:crosshair;touch-action:none;overflow:hidden;display:block}
-.rally-stage.ping-stage::before{content:"";position:absolute;inset:0;background:hsl(202deg 68% 92%);border-radius:12px;z-index:-1}
-[data-theme=dark] .rally-stage.ping-stage::before{background:#1b2532}.rally-scene{width:100%;height:100%;display:block;pointer-events:none}
-.table-floor-shadow{fill:#203455;opacity:.08;stroke:none}.table-legs{stroke:var(--rally-table-side);stroke-width:7;fill:none}.table-thickness{fill:var(--rally-table-side);stroke:none}.rally-table-top{fill:url(#rally-table);stroke:none}.rally-table-lines{stroke:#edf4fb;stroke-width:1.8;fill:none}
-.rally-net-fill{fill:color-mix(in srgb,var(--bg) 70%,transparent);stroke:none}.rally-net-frame{stroke:var(--muted);stroke-width:2;fill:none}
-.racket-handle{fill:#ddbd92;stroke:#b29570;stroke-width:.7}.racket-rim{fill:#d7ad7e;stroke:#b18457;stroke-width:.7}.racket-rubber{fill:#e34375;stroke:#ba365f;stroke-width:.7}.racket-far .racket-rubber{fill:#7470d8;stroke:#5651a8}.racket-shine{stroke:#fff;stroke-width:1;opacity:.25;fill:none}
-.rally-shadow{fill:#1c3253;stroke:none;opacity:.18}.rally-scene #ball-seam path{stroke:#a98553;stroke-width:1;opacity:.6;fill:none}.rally-scene #ball-seam circle{fill:#947346;stroke:none;opacity:.6}.rally-scene #ball-trail circle{fill:#f7e9c8;stroke:none}.rally-scene #bounce-ripple ellipse{stroke:#f3f8ff;stroke-width:1.5;fill:none}.rally-scene #rally-spark path{stroke:var(--accent);stroke-width:1.5}
-.match-prompt{position:absolute;left:50%;top:8%;transform:translateX(-50%) rotate(-4deg);font-size:18px;white-space:nowrap;font-family:Caveat,Wotfard,'PingFang SC',sans-serif;color:var(--blue);pointer-events:none;transition:opacity 150ms}
-.rally-stage[data-running=true] .match-prompt{opacity:0}.rally-status{position:absolute;left:0;right:0;top:3px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none;opacity:0}.rally-stage[data-running=true] .rally-status{opacity:1}
+
+.rally-stage.ping-stage{background:#151b28;box-shadow:inset 0 0 0 1px #0003}
+.rally-scene{width:100%;height:100%;display:block;pointer-events:none;stroke:none;stroke-linecap:butt;stroke-linejoin:round}
+.rally-scene #ball-trail circle{fill:#fff9e8}.rally-scene #bounce-ripple ellipse{stroke:#effbff;stroke-width:1;stroke-opacity:.52;fill:none}
+.match-prompt,.rally-status{position:absolute;left:50%;transform:translateX(-50%);pointer-events:none;color:#fffaf1;text-shadow:0 1px 3px #06142799}
+.match-prompt{top:3%;padding:5px 16px;border-radius:24px;background:#071324bf;border:1px solid #fff4;font-size:14px;white-space:nowrap;transition:opacity 150ms}
+.rally-status{top:1%;width:max-content;max-width:96%;text-align:center;font-size:12px;line-height:1.3;opacity:0}
+.rally-stage[data-running=true] .match-prompt{opacity:0}.rally-stage[data-running=true] .rally-status{opacity:1}
 .spin-description{min-height:0;font-size:12px;line-height:1.5;color:var(--muted);margin:5px 0 3px}.game-hint{font-size:13px;line-height:1.6;min-height:22px;margin:0}.game-footer>div{display:flex;gap:14px}.game-footer .text-button{font-size:12px}.text-button:disabled{opacity:.4;cursor:default}.text-button:disabled:hover{text-decoration:none}
 @media(max-width:760px){.rally-stage.ping-stage{aspect-ratio:400/440;max-width:none;max-height:733.333333px;margin:auto}.score-format{font-size:10px}.spin-description{font-size:11px}.ping-section{padding-top:0}}
 @media(prefers-reduced-motion:reduce){#ball-trail,#rally-spark,#bounce-ripple{display:none}.match-prompt{transition:none}}
@@ -37,7 +35,6 @@
 
 /* Grip anatomy is separate from the animated paddle so contact stays centered. */
 .opponent-grip--penhold{display:none}
-.rally-stage[data-opponent=malong] .opponent-grip--shakehand,.rally-stage[data-opponent=joo] .opponent-grip--shakehand,.rally-stage[data-opponent=ovtcharov] .opponent-grip--shakehand,.rally-stage[data-opponent=zhang] .opponent-grip--shakehand{transform:scaleX(-1)}
 .rally-stage[data-opponent=xuxin] .opponent-grip--shakehand{display:none}
 .rally-stage[data-opponent=xuxin] .opponent-grip--penhold{display:inline}
 .racket-hand{fill:#e9c4a1;stroke:#b98d70;stroke-width:.7;stroke-linejoin:round}
@@ -54,8 +51,6 @@
 .view-picker button[aria-pressed=true]{color:var(--blue);background:var(--pill);box-shadow:0 1px 3px #0000000a}
 .view-picker button:hover{color:var(--fg)}
 .view-picker button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.rally-stage[data-view=first-person]::before{background:linear-gradient(180deg,hsl(202deg 68% 94%),hsl(202deg 55% 88%))}
-[data-theme=dark] .rally-stage[data-view=first-person]::before{background:linear-gradient(180deg,#182432,#253a4d)}
 @media(max-width:760px){.view-picker{margin-top:2px}.match-toolbar .view-picker+.game-footer{gap:10px}}
 
 .court-shell{position:relative}
@@ -72,7 +67,23 @@
 @media(max-width:400px){.umpire-panel{gap:8px;padding-left:0;padding-right:0}.umpire-figure{width:62px}.umpire-content{grid-template-columns:93px minmax(0,1fr);gap:3px 9px}.serve-clock{gap:4px}.umpire-title{font-size:7px}}
 @media(prefers-reduced-motion:reduce){#umpire-arm{transition:none}}
 
-.far-stroke-trail{fill:none;stroke:#7470d8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.far-stroke-trail{fill:none;stroke:#d2e4f0;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.far-stroke-trail{display:none}}
 
-.near-sleeve{fill:#d35b7f;stroke:#b7466a;stroke-width:.8;stroke-linejoin:round}
+
+@media(min-width:901px){
+  .umpire-panel{left:1.2%;top:9%;width:12.5%;padding:10px 4px;background:#0b1524db;border-radius:9px;border:1px solid #fff2;--fg:#f5f5ef;--muted:#c8d0db;box-shadow:0 5px 16px #0b142428}
+  .umpire-figure{width:61%;max-width:76px}
+  .umpire-scoreboard{gap:4px}.umpire-scoreboard>div{min-width:34%}
+  .umpire-panel[data-decision] #umpire-call{color:#f1eee4}
+  .umpire-panel[data-decision=warning] #umpire-call,.umpire-panel[data-decision=fault] #umpire-call,.serve-clock[data-urgent=true] b{color:#ffb485}
+}
+@media(max-width:520px){.match-prompt{top:1.5%;font-size:12px;padding:3px 12px}.rally-status{font-size:10px}}
+[data-player-hand=backhand] .near-index,[data-player-hand=forehand] .near-thumb,
+[data-far-face=forehand] .far-index,[data-far-face=backhand] .far-thumb{display:none}
+.grip-control{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.grip-control select{font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.grip-control select:focus-visible{outline:2px solid var(--blue)}
+.swing-response{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin-top:7px}
+.swing-response input{width:min(145px,35vw);accent-color:var(--blue);cursor:pointer;margin:0}
+.swing-response output{font-variant-numeric:tabular-nums;color:var(--fg)}

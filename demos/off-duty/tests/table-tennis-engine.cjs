@@ -106,13 +106,17 @@ let noBounce=assistedFixture({x:0,y:2.6,z:.3,vx:0,vy:1,vz:1},{...incoming,bounce
 let late=assistedFixture({x:0,y:2.95,z:.4,vx:0,vy:2,vz:0});late.playerX=late.playerTarget=.3;late._motionHistory=[{time:0,x:.3,z:.4}];late.setPlayerTarget(0);advance(late,.05);assert.equal(late.hits,1);assert(late.lastContact.spinSide<0);
 // Switching to manual brushing drops assisted height history, while a new
 // deliberate vertical stroke still produces signed topspin/backspin.
-for(const direction of [-1,1]){
+// Compare a continuing 0.9 m/s brush with the same motion stopped at
+// 50 ms. Perspective shifts screen overlap later on this incoming serve.
+for(const direction of [-1,1])for(const stopEarly of [false,true]){
   let manual=new Game({assisted:true,random:()=>.5});incomingServe(manual);advance(manual,.79);
   const x=manual.playerX,z=manual.playerZ;manual.setPlayerPose(x,z);
   assert.equal(manual._heightAssist,false);assert.equal(manual.playerVelocityZ,0);
   assert(manual._motionHistory.every(sample=>sample.z===z));
-  for(let i=0;i<80&&!manual.lastContact&&manual.phase==='playing';i++){manual.setPlayerPose(0,z+direction*.09*Math.min(1,i/24));manual.step(1/240);}
-  assert(manual.lastContact);assert(manual.lastContact.spinTop*direction>.1);
+  for(let i=0;i<80&&!manual.lastContact&&manual.phase==='playing';i++){manual.setPlayerPose(0,z+direction*.9*(stopEarly?Math.min(i,12):i)/240);manual.step(1/240);}
+  assert(manual.lastContact);
+  if(stopEarly)assert.equal(manual.lastContact.spinTop,0);
+  else assert(manual.lastContact.spinTop*direction>.1);
   manual.setPlayerTarget(0);assert.equal(manual._heightAssist,true);assert.equal(manual.playerVelocityZ,0);
 }
 console.log('PASS: assisted horizontal returns at 30/60/120/144/240fps; height recovery; no automatic topspin; deliberate brushing; visible late sweep; no remote/unbounced catch; edge misses; sustained rally.');

@@ -2,7 +2,7 @@
    the table is x [-.76,.76], y [0,2.74], its surface is z=0. */
 (function (root) {
   'use strict';
-  const G = 9.8, NET_Y = 1.37, NET_HEIGHT = .1525, HALF_WIDTH = .76;
+  const G = 9.8, NET_Y = 1.37, NET_HEIGHT = .1525, HALF_WIDTH = .76, NET_HALF_WIDTH = HALF_WIDTH + .1525;
   const NEAR = 2.88, FAR = -.14, RESTITUTION = .9, PADDLE_RADIUS = .23;
   const MANUAL_MIN_Z=-.45, MANUAL_MAX_Z=1.85;
   const TOP_MAGNUS=.65, SIDE_MAGNUS=.70, TOP_TRANSFER=.45, SIDE_TRANSFER=.55;
@@ -124,11 +124,48 @@
       ball.vx+=error[0]/flight;ball.vy+=error[1]/flight;ball.vz+=error[2]/flight;
     }
   }
+  // Distinguish a short touch, a forward push and a chopping stroke by the
+  // actual downward component. Keep a mostly lateral swipe as a sidespin shot.
+  function cutStroke(vx,vz) {
+    const down=-vz;
+    if(down<.16||down<Math.abs(vx)*.36)return null;
+    const sideways=Math.abs(vx)>=Math.max(1.1,down*.47);
+    const kind=down<1.32?'short-push':down<2.5?'long-push':sideways?'side-chop':'chop';
+    const strength=clamp((down-.16)/3.6,0,1);
+    // Depth varies continuously as the player adds forward pressure. High
+    // chopping speed increases rotation without becoming a forward smash.
+    const length=clamp((down-.65)/1.85,0,1);
+    return {kind,strength,depth:1.04-.79*length,open:.64+.16*strength,
+      brush:Math.min(1.65,.09+down*.56)};
+  }
+  // One classifier drives the receiving face, the shot and follow-through.
+  // Positive z is an upward brush. A sideways reach alone is not a flick.
+  const pitchByStroke={'short-push':.30,'long-push':.24,chop:.19,'side-chop':.22,
+    'banana-flick':.24,'backhand-rip':.29,'backhand-loop':.13};
+  const wristByStroke={'banana-flick':34,'backhand-rip':13,'backhand-loop':21};
+  function playerTechnique(hand,ball,vx,vz){
+    const cut=cutStroke(vx,vz);
+    if(cut)return cut.kind;
+    const back=hand==='backhand',side=Math.abs(vx),top=ball.spinTop||0;
+    if(back&&ball.y<2.48&&ball.z<=.42&&ball.vz>-.85&&
+       vz>=.58&&side>=.55&&side>=.24*vz&&side<3.5*vz)return 'banana-flick';
+    if(top<-.32&&vz>.65)return back?'backhand-loop':vz<1.8?'high-loop':'power-loop';
+    if(back&&ball.y>=2.35&&ball.y<=3.03&&ball.z>=.12&&ball.vz>=-.55&&
+       top>=-.16&&vz>=1.45&&vz<=4.6&&(side>.55||top>.14||vz>2.3))return 'backhand-rip';
+    if(vz>1.85)return back?'backhand-loop':'forehand-loop';
+    return vz>.44?'drive':'block';
+  }
+  // Keep the low end soft. A full swing still reaches the attacking range.
+  function effort(speed){
+    const t=clamp(speed/5.8,0,1);
+    return t*(.06+.94*t*(3-2*t));
+  }
   class TableTennisGame {
     constructor(options = {}) {
       this.random = options.random || Math.random;
       this.onEvent = options.onEvent || (() => {});
       this.assisted = options.assisted === true;
+      this.swingGain=1;
       this.umpire=options.umpire===true;
       this.serveClockSeconds=Number.isFinite(options.serveClockSeconds)?clamp(options.serveClockSeconds,3,60):10;
       this.view=options.view==='first-person'?'first-person':'overview';
@@ -141,13 +178,18 @@
       return true;
     }
     project(x,y,z=0) {
-      if(this.view==='first-person'){
-        // A low eye line and perspective depth, with enough headroom for lobs.
-        const depth=1.66/Math.max(.65,4.4-y);
-        return {x:200+x/.76*178*depth,y:95+190*depth-z*125*depth,scale:1.24*depth};
-      }
+      // The deck uses the two baked pinhole cameras. Blend to the game
+      // height scale for lobs and keep paddle input linear at the end line.
       const t=y/2.74;
-      return {x:200+x/.76*(95+83*t),y:98+194*t-z*85*(.72+.28*t),scale:.66+.34*t};
+      const weight=Math.max(0,4*t*(1-t))**2;
+      const lift=(scale,tape)=>z*scale+weight*(tape-NET_HEIGHT*scale)*
+        Math.tanh(Math.max(0,z)/.18)/Math.tanh(NET_HEIGHT/.18);
+      if(this.view==='first-person'){
+        const depth=1.66/Math.max(.65,4.4-y);
+        return {x:200+x/.76*178*depth,y:95+190*depth-lift(125*depth,19.214),scale:1.24*depth};
+      }
+      const u=95*t/Math.max(65,178-83*t);
+      return {x:200+x/.76*(95+83*u),y:98+194*u-lift(85*(.72+.28*t),23.359),scale:.66+.34*t};
     }
     unprojectPaddle(x,y) {
       const origin=this.project(0,NEAR,0),right=this.project(1,NEAR,0),up=this.project(0,NEAR,1);
@@ -166,10 +208,11 @@
       this.serveClockActive=false;this.serveClockRemaining=this.serveClockSeconds;
       this.serviceWarnings={player:0,opponent:0};this.serveVisibility='legal';this.lastRuling=null;
       this.playerX = 0; this.playerTarget = 0; this.playerVelocity = 0;
-      this.playerHand='forehand';
+      this.gripMode=this.gripMode||'auto';
+      this.playerHand=this.gripMode==='backhand'?'backhand':'forehand';
       this.playerZ=.4; this.playerTargetZ=.4; this.playerVelocityZ=0;
       this._heightAssist=this.assisted;
-      this._paddleVX=0;this._paddleVZ=0;this._inputVelocityZ=0;this._inputSampleTime=-Infinity;this._lastPoseTime=-Infinity;this._inputSampleTime=-Infinity;
+      this._paddleVX=0;this._paddleVZ=0;this._inputVelocityZ=0;this._inputSampleTime=-Infinity;this._lastPoseTime=-Infinity;
       this._motionHistory=[{time:0,x:0,z:.4}];
       this.opponentX = 0; this.opponentTarget = 0;
       this.opponentStanceX=0;this.opponentHand='backhand';this._stanceShot=null;
@@ -181,6 +224,28 @@
       this.winner = null; this.pointReason = '';
       this.lastContact=null;
       this.lastServeContact=null;
+    }
+    setGrip(mode){
+      if(!['auto','forehand','backhand'].includes(mode))return;
+      this.gripMode=mode;
+      this.playerHand=this.chooseHand(this.playerX,0,0);
+    }
+    chooseHand(x,vx,drift){
+      if(this.gripMode!=='auto')return this.gripMode;
+      if(Math.abs(x)>.12)return x<0?'forehand':'backhand';
+      if(Math.abs(vx)>.45)return vx>0?'forehand':'backhand';
+      if(Math.abs(drift)>.5)return drift<0?'forehand':'backhand';
+      return this.playerHand;
+    }
+    batAngle(){
+      return -12+clamp(this.playerVelocity*7,-22,22)-clamp(this.playerVelocityZ*9,-16,16);
+    }
+    receivingBlade(){
+      const motion=this.contactStroke(),ball=this.ball;
+      const hand=this.chooseHand((this.playerX+ball.x)*.5,motion.x,ball.vx);
+      const kind=playerTechnique(hand,ball,motion.x,motion.z);
+      const curl=(wristByStroke[kind]||0)*(kind==='banana-flick'?Math.sign(motion.x):-1);
+      return {hand,kind,motion,curl,angle:this.batAngle()-curl,face:1-(pitchByStroke[kind]||0)};
     }
     setPlayerTarget(x) {
       if(!this.assisted){this.setPlayerPose(x,this.playerTargetZ);return;}
@@ -290,8 +355,7 @@
       this.serveProgress=0;this.serveConcealed=false;this._serveConcealedUntil=0;
       this.emit('toss',this.server,this.serveType?{serveType:this.serveType,...(this.serveSpin?{serveSpin:this.serveSpin}:{})}:{});return true;
     }
-    // The short serve contact uses actual instantaneous paddle velocity; the
-    // longer rally history would dilute a down-cut just as it meets the ball.
+    // A serve has a shorter contact window than a rally stroke.
     strikeServe(stroke) {
       const b=this.ball,side=this.server,receiver=other(side),direction=side==='player'?-1:1;
       if(side==='opponent'&&['ovtcharov','wang','zhang'].includes(this.opponentProfile)){this.strikeHeavyServe();return;}
@@ -308,7 +372,7 @@
       const spin=spinName(spinTop,spinSide);
       // A fast forward brush makes a deeper, faster serve. The smaller power
       // range keeps the required two table bounces inside the table's length.
-      const power=1+.28*(1-Math.exp(-Math.max(0,motionZ)/2.5));
+      const power=1+.28*effort(motionZ);
       // Solve from the actual contact height: first bounce .58m ahead, then
       // 1.74m farther after restitution. Both bounces remain normal physics.
       const firstFlight=Math.sqrt(2*RESTITUTION*b.z/(G*(3-RESTITUTION)));
@@ -407,7 +471,7 @@
           const x0=(b0.x-p0.x)/rx,z0=(b0.y-p0.y)/ry;
           const dx=(b1.x-p1.x)/rx-x0,dz=(b1.y-p1.y)/ry-z0;
           const length=dx*dx+dz*dz,t=length>1e-12?clamp(-(x0*dx+z0*dz)/length,0,1):0;
-          if((x0+dx*t)**2+(z0+dz*t)**2<=1){b.z=previousZ+(b.z-previousZ)*t;this.strikeServe({x:this._paddleVX,z:this._paddleVZ});return;}
+          if((x0+dx*t)**2+(z0+dz*t)**2<=1){b.z=previousZ+(b.z-previousZ)*t;this.strikeServe({x:this.limitedSwipe(this._paddleVX,'x',.02),z:this.limitedSwipe(this._paddleVZ,'z',.02)});return;}
         }
       }
       if(b.z<=.06){
@@ -449,19 +513,35 @@
       // The near player holds the bat in the left hand. Outside the body lane
       // position decides; in the middle, a real sideways stroke wins over the
       // incoming drift, then the previous hand keeps a quiet bat stable.
-      const playerHand=playerPosition<-.12?'forehand':playerPosition>.12?'backhand'
-        :Math.abs(motionX)>.45?(motionX>0?'forehand':'backhand')
-        :Math.abs(ball.vx)>.5?(ball.vx<0?'forehand':'backhand'):this.playerHand;
+      const playerHand=this.chooseHand(playerPosition,motionX,ball.vx);
       const hand=side==='opponent'
         ?((ball.x-this.opponentStanceX)*(handedness==='left'?-1:1)>=-.04?'backhand':'forehand')
         :playerHand;
       if(side==='opponent')this.opponentHand=hand;else this.playerHand=hand;
+      const cut=side==='player'?cutStroke(motionX,motionZ):null;
       const dive=side==='opponent'&&opponent.dive>0&&this.random()<opponent.dive;
       // The spin coordinates follow travel direction. A retained world-space
       // rotation therefore changes sign when the shot reverses. Paddle friction
       // then adds its own rotation: brushing can cancel or reinforce that spin.
       let brushTop=clamp(clean(motionZ)/2.1,-1,1),brushSide=clamp(clean(motionX)/2.8,-1,1);
       let backspinResponse=null,strokeType=null,faceOpen=0,zhangError=false;
+      if(side==='player')strokeType=playerTechnique(hand,ball,motionX,motionZ);
+      const flick=strokeType==='banana-flick',rip=strokeType==='backhand-rip';
+      const backLoop=strokeType==='backhand-loop';
+      if(flick){
+        // Short, side-up wrist action. Use the direction of the actual swipe.
+        brushTop=.54+.75*Math.tanh(motionZ/2.1);
+        brushSide=Math.sign(motionX)*(.54+1.26*Math.tanh(Math.abs(motionX)/1.65));
+      }else if(rip){
+        brushTop=.44+.76*Math.tanh(motionZ/2.4);
+        brushSide*=.46;
+      }else if(backLoop){
+        brushTop=1.32*Math.tanh(motionZ/1.8);
+      }
+      if(cut){
+        faceOpen=cut.open;
+        brushTop=-cut.brush;
+      }
       if(side==='opponent'){
         // AI reads the incoming rotation and compensates most, not all, of it.
         // Its own varied brush is separate from the remaining passive transfer.
@@ -529,25 +609,42 @@
       const zhang=side==='opponent'&&this.opponentProfile==='zhang';
       const ovtStroke=side==='opponent'&&this.opponentProfile==='ovtcharov';
       const ovtBackhand=side==='opponent'&&['backhand-rip','backhand-loop'].includes(strokeType);
-      const maxTop=ovtStroke?1.9:zhang?1.65:side==='opponent'&&strokeType==='chop'?1.7:1.15;
-      let spinTop=clamp(brushTop-incomingTop*TOP_TRANSFER,-maxTop,zhang||ovtStroke?maxTop:1.15);
-      let spinSide=clamp(brushSide-incomingSide*SIDE_TRANSFER,zhang?-2.2:-1.15,zhang?2.2:1.15);
+      const maxTop=flick||backLoop?1.5:cut?1.7:ovtStroke?1.9:zhang?1.65:side==='opponent'&&strokeType==='chop'?1.7:1.15;
+      let spinTop=clamp(brushTop-incomingTop*TOP_TRANSFER,-maxTop,zhang||ovtStroke||flick||backLoop?maxTop:1.15);
+      const sideLimit=zhang?2.2:flick?1.85:1.15;
+      let spinSide=clamp(brushSide-incomingSide*SIDE_TRANSFER,-sideLimit,sideLimit);
       const magnitude=Math.hypot(spinTop,spinSide);
-      const maxMagnitude=ovtStroke?2:zhang?2.55:maxTop>1.15?1.8:1.25;
+      const maxMagnitude=flick?2.1:ovtStroke?2:zhang?2.55:maxTop>1.15?1.8:1.25;
       if(magnitude>maxMagnitude){spinTop*=maxMagnitude/magnitude;spinSide*=maxMagnitude/magnitude;}
       const spin=spinName(spinTop,spinSide);
       const incomingBackspin=Math.max(0,-incomingTop);
       const powerMotionZ=fresh&&!this._heightAssist?(stroke?.powerZ??motionZ):0;
-      if(side==='player'&&incomingBackspin>.32&&motionZ>.65)strokeType=powerMotionZ<1.8?'high-loop':'power-loop';
-      const forward=Math.max(0,powerMotionZ);
-      // Soft touches keep their old response; committed upward/forward swings
-      // get a wider speed range instead of saturating at medium strength.
-      const requestedPower=side==='player'?1+.6*(1-Math.exp(-forward/2.5))+.40*(1-Math.exp(-Math.max(0,forward-.7)/2.2)):(strokeType==='backhand-rip'?1.95:strokeType==='backhand-loop'?1.55:strokeType==='counter'?1.28:opponent.power)*(dive?1.4:1);
+      const force=effort(powerMotionZ);
+      const resistance=clamp(incomingBackspin/.4,0,1);
+      const normalPower=.91+.09*resistance*(1-force)+1.02*force;
+      const playerPower=backLoop?.91+.81*force:normalPower;
+      const aiPower=strokeType==='backhand-rip'?1.95:strokeType==='backhand-loop'?1.55:strokeType==='counter'?1.28:opponent.power;
+      const requestedPower=side==='player'?playerPower:aiPower*(dive?1.4:1);
       const attack=side==='player'&&strokeType!=='high-loop'?clamp((requestedPower-1.5)/.9,0,1):0;
-      const landingY=side==='opponent'?(zhang?2.48:ovtBackhand?2.43:2.19):.55-.32*attack;
+      const landingY=cut?cut.depth:side==='opponent'?(zhang?2.48:ovtBackhand?2.43:2.19)
+        :flick?.38:rip?.34:strokeType==='high-loop'?.55:.68-.13*resistance*(1-force)-.17*force-.26*attack;
       const height=Math.max(.02,ball.z);
       let flight=strokeType==='high-loop'?.75:clamp(.65/requestedPower,side==='player'?.34:ovtBackhand?.32:.43,.75);
-      if(side==='player'&&attack>0||zhang||ovtStroke){
+      // Keep a wrist flick compact. Using the full end-line flight time on
+      // a short ball turns the same brush into a high, slow lob.
+      if(flick)flight=Math.min(flight,.445-.055*force);
+      if(rip)flight=Math.min(flight,.46-.085*force);
+      if(cut){
+        // Select flight time from the height at the net. A slower stroke
+        // keeps the ball close to the net, a chop travels deeper and faster.
+        const f=clamp((ball.y-NET_Y)/(ball.y-landingY),.05,.95);
+        const clearance=NET_HEIGHT+.073+cut.strength*.045;
+        const length=ball.y-landingY;
+        const speedLimit=2.74+cut.strength*1.72;
+        flight=clamp(Math.max(length/speedLimit,
+          Math.sqrt(2*Math.max(0,clearance-height*(1-f))/(G*f*(1-f)))),.25,.8);
+      }
+      if(attack>0||flick||rip||backLoop||zhang||ovtStroke){
         // A low contact needs time to arc over the net. Limit only the speed
         // that geometry cannot support; don't grant extra lift against spin.
         const fraction=clamp((NET_Y-ball.y)/(landingY-ball.y),.05,.95);
@@ -555,7 +652,7 @@
         const denominator=.5*G*fraction*(1-fraction);
         flight=Math.max(flight,Math.sqrt(Math.max(0,(clearance-height*(1-fraction))/denominator)));
       }
-      const power=.65/flight;
+      const power=cut?1:.65/flight;
       ball.vx = (landingX - ball.x) / flight;
       ball.vy = (landingY - ball.y) / flight;
       ball.vz = (.5 * G * flight * flight - height) / flight;
@@ -572,28 +669,53 @@
       // Heavy cuts need more frictional lift; a high contact point alone must
       // not let the pre-aimed landing arc erase the incoming spin.
       const spinDrag=3+clamp((incomingBackspin-.6)*5,0,2.5);
-      ball.vz-=unhandledBackspin*spinDrag;
       ball.spinTop=spinTop;ball.spinSide=spinSide;ball.spinMode=spin;
+      if(cut||flick||rip||backLoop)aimSpinningReturn(ball,direction,landingX,landingY,flight);
+      // Preserve net errors when the incoming spin beats the open face.
+      ball.vz-=unhandledBackspin*spinDrag;
       if(side==='opponent'){
         motionX=brushSide*2.8;motionZ=brushTop*2.1;
         if((zhang||ovtStroke)&&backspinResponse!=='misread')aimSpinningReturn(ball,direction,landingX,landingY,flight);
       }
       const speed=Math.hypot(ball.vx,ball.vy,ball.vz);
       this.lastContact={side,hand,handedness,motionX,motionZ,spinTop,spinSide,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen,powerMotionZ,time:this.time};
-      this.shot = {side, receiver:other(side), serve:false, bounceCount:0, expected:[other(side)],spin,spinTop,spinSide};
+      this.shot = {side, receiver:other(side), serve:false, bounceCount:0, expected:[other(side)],spin,spinTop,spinSide,strokeType};
       this.hits++; this.aiDelay = opponent.reaction;
-      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,hand,handedness,spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen,powerMotionZ});
+      this.emit('hit', side, {x:ball.x, y:ball.y, z:ball.z, direction,hand,handedness,edge:Math.min(1,Math.abs(contact)/.13),spin,spinTop,spinSide,motionX,motionZ,incomingTop,incomingSide,brushTop,brushSide,power,speed,dive,backspinResponse,strokeType,faceOpen,powerMotionZ});
+    }
+    // A tiny pointer step can momentarily give the spring a huge velocity.
+    // Bound that spike by the directional travel in the last 60 ms. Use the
+    // turning point on reversals so a wind-up never cancels a real cut.
+    limitedSwipe(speed,axis,window=.06){
+      const target=axis==='x'?this.playerTarget:this.playerTargetZ;
+      let travel=0;
+      for(let i=this._motionHistory.length-1;i>=0;i--){
+        const sample=this._motionHistory[i];
+        const distance=(target-sample[axis])*Math.sign(speed);
+        if(distance<0)break;
+        travel=Math.max(travel,distance);
+      }
+      // Sensitivity affects the brush, not reach or the cursor-to-bat mapping.
+      return this.swingGain*Math.sign(speed)*Math.min(Math.abs(speed),travel/window);
     }
     contactStroke() {
       // Preserve stable strength between sparse mouse events, but never let a
       // preparatory stroke override the direction of a reversal at contact.
       const currentDirection=(recent,current)=>Math.abs(current)>.06&&recent*current<=0?current:recent;
-      const z=currentDirection(this.playerVelocityZ,this._paddleVZ);
+      let z=currentDirection(this.playerVelocityZ,this._paddleVZ);
+      // Catch a quick downward snap before the 60 ms average catches up.
+      // Both the input and the bat must still be moving downward.
+      if(z<0&&this.time-this._inputSampleTime<.06)
+        z=Math.min(z,Math.max(this._inputVelocityZ,this._paddleVZ));
       // Sparse pointer events can make a slow stroke briefly accelerate the
       // spring. Cap the extra power by both input speed and actual paddle speed.
       const drive=Math.max(0,Math.min(this._inputVelocityZ,this._paddleVZ));
-      return {x:currentDirection(this.playerVelocity,this._paddleVX),z,
-        powerZ:z>0?Math.max(z,drive):z};
+      const x=currentDirection(this.playerVelocity,this._paddleVX);
+      if(!this.assisted)return {x,z,powerZ:z>0?Math.max(z,drive):z};
+      const powerZ=this.limitedSwipe(z>0?Math.max(z,drive):z,'z');
+      // An upward flick can also begin inside this simulation step.
+      const brush=z>0?Math.max(z,Math.min(drive,2.1)):z;
+      return {x:this.limitedSwipe(x,'x'),z:this.limitedSwipe(brush,'z'),powerZ};
     }
     movePaddles(dt) {
       // Exact critically damped integration avoids frame-rate-dependent motion.
@@ -607,8 +729,7 @@
       [this.playerZ,this._paddleVZ]=follow(this.playerZ,this._paddleVZ,this.playerTargetZ,this.assisted&&!this._heightAssist?150:65);
       // Show the left-handed preparation before contact, retaining the last
       // comfortable grip through the body lane instead of flickering there.
-      if(this.playerX<-.12)this.playerHand='forehand';
-      else if(this.playerX>.12)this.playerHand='backhand';
+      this.playerHand=this.chooseHand(this.playerX,0,0);
       this._motionHistory.push({time:this.time,x:this.playerX,z:this.playerZ});
       const since=this.time-.06;
       while(this._motionHistory.length>2&&this._motionHistory[1].time<since)this._motionHistory.shift();
@@ -621,8 +742,8 @@
       }else this.playerVelocity=this.playerVelocityZ=0;
       if(this._heightAssist)this.playerVelocityZ=0;
       this.aiDelay = Math.max(0, this.aiDelay - dt);
-      const reaching=this.opponentProfile==='zhang';
       const receiving=this.phase==='playing'&&this.shot?.receiver==='opponent';
+      const reaching=this.opponentProfile==='zhang'||(receiving&&this.shot.strokeType==='short-push');
       if(reaching&&receiving&&this.aiDelay===0&&this._reachShot!==this.shot){
         // Forecast ordinary flight and table friction. This chooses where to
         // move; it never moves the live ball or guarantees a reachable contact.
@@ -646,7 +767,7 @@
       }
       const reachDepth=reaching&&receiving&&this.aiDelay===0?(this._reachPlan?.depth??FAR):FAR;
       // Stepping in and recovering take real time, including between strokes.
-      this.opponentY=reaching?this.opponentY+clamp(reachDepth-this.opponentY,-1.4*dt,1.4*dt):FAR;
+      this.opponentY+=clamp(reachDepth-this.opponentY,-1.4*dt,1.4*dt);
       if (receiving && this.aiDelay === 0) {
         const t = (this.opponentY-this.ball.y)/this.ball.vy;
         this.opponentTarget = clamp(reaching&&this._reachPlan?this._reachPlan.x:this.ball.x + this.ball.vx * Math.max(0,t), -.74, .74);
@@ -702,8 +823,8 @@
       // Test the height at the actual crossing, independent of frame rate.
       if ((prev.y-NET_Y)*(b.y-NET_Y) <= 0 && prev.y !== b.y) {
         const t=(NET_Y-prev.y)/(b.y-prev.y), z=prev.z+(b.z-prev.z)*t, x=prev.x+(b.x-prev.x)*t;
-        if (Math.abs(x) <= HALF_WIDTH+.06 && z <= NET_HEIGHT+.02) {
-          b.x=x;b.y=NET_Y;b.z=Math.max(.02,z); this.emit('net',shot.side);
+        if (Math.abs(x) <= NET_HALF_WIDTH && z <= NET_HEIGHT+.02) {
+          b.x=x;b.y=NET_Y;b.z=Math.max(.02,z); this.emit('net',shot.side,{x,y:NET_Y,z:b.z,speed:Math.hypot(b.vx,b.vy,b.vz)});
           this.award(other(shot.side),'net'); return;
         }
       }
@@ -733,10 +854,10 @@
         const b0=this.project(prev.x,prev.y,prev.z),b1=this.project(b.x,b.y,b.z);
         // Use the rendered paddle's tilt and dimensions, plus the ball radius.
         // A fixed upright ellipse misses the tip of a fast, visibly tilted bat.
-        const tilt=(-12+clamp(this.playerVelocity*7,-22,22)-clamp(this.playerVelocityZ*9,-16,16))*Math.PI/180;
+        const blade=this.receivingBlade(),tilt=blade.angle*Math.PI/180;
         const cosine=Math.cos(tilt),sine=Math.sin(tilt),paddleScale=p1.scale;
         const ballRadius=7*Math.max(.55,b1.scale);
-        const rx=27*paddleScale+ballRadius+2,ry=18*paddleScale+ballRadius+2;
+        const rx=27*paddleScale+ballRadius+2,ry=18*paddleScale*blade.face+ballRadius+2;
         const local=(x,y)=>({x:(x*cosine+y*sine)/rx,y:(-x*sine+y*cosine)/ry});
         const start=local(b0.x-p0.x,b0.y-p0.y),end=local(b1.x-p1.x,b1.y-p1.y);
         const x0=start.x,y0=start.y,dx=end.x-x0,dy=end.y-y0;
@@ -746,7 +867,7 @@
         const z=prev.z+(b.z-prev.z)*t;
         if((x0+dx*t)**2+(y0+dy*t)**2<=1&&z>.02&&z<=MANUAL_MAX_Z+.3){
           b.x=prev.x+(b.x-prev.x)*t;b.y=prev.y+(b.y-prev.y)*t;b.z=z;
-          this.returnBall('player',this.contactStroke());return;
+          this.returnBall('player',blade.motion);return;
         }
       }
       const line=near?(this.assisted?3.30:NEAR):this.opponentY;
@@ -754,7 +875,7 @@
       const crosses=near?(prev.y<line&&b.y>=line):(prev.y>previousLine&&b.y<=line);
       // An approaching paddle cannot volley a serve before its legal bounce.
       // Relative motion gives the actual meeting time of ball and moving bat.
-      if (crosses&&(near||this.opponentProfile!=='zhang'||shot.bounceCount===shot.expected.length)) {
+      if (crosses&&(near||line<=0||shot.bounceCount===shot.expected.length)) {
         const t=(previousLine-prev.y)/(b.y-prev.y-line+previousLine);b.x=prev.x+(b.x-prev.x)*t;b.z=prev.z+(b.z-prev.z)*t;b.y=previousLine+(line-previousLine)*t;
         if (shot.bounceCount!==shot.expected.length) {this.award(other(shot.side),'out');return;}
         if(near&&this.assisted){this.award(shot.side,'miss');return;}
@@ -766,8 +887,12 @@
       if (this.phase==='playing' && (Math.abs(b.x)>1.7 || b.y < -.5 || b.y > (this.assisted?3.42:3.24))) this.award(shot.bounceCount >= shot.expected.length ? shot.side : other(shot.side),'out');
     }
   }
-  TableTennisGame.constants={gravity:G,netY:NET_Y,netHeight:NET_HEIGHT,halfWidth:HALF_WIDTH,near:NEAR,far:FAR,paddleRadius:PADDLE_RADIUS,manualMinZ:MANUAL_MIN_Z,manualMaxZ:MANUAL_MAX_Z};
+  TableTennisGame.constants={gravity:G,netY:NET_Y,netHeight:NET_HEIGHT,netHalfWidth:NET_HALF_WIDTH,halfWidth:HALF_WIDTH,near:NEAR,far:FAR,paddleRadius:PADDLE_RADIUS,manualMinZ:MANUAL_MIN_Z,manualMaxZ:MANUAL_MAX_Z};
   TableTennisGame.opponents=OPPONENTS;
+  TableTennisGame.cutStroke=cutStroke;
+  TableTennisGame.pitchByStroke=pitchByStroke;
+  TableTennisGame.wristByStroke=wristByStroke;
+  TableTennisGame.playerTechnique=playerTechnique;
   if (typeof module!=='undefined'&&module.exports) module.exports=TableTennisGame;
   root.TableTennisGame=TableTennisGame;
 })(typeof window!=='undefined'?window:globalThis);

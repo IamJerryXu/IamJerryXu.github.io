@@ -7,16 +7,17 @@
   <link rel="stylesheet" href="../../blog/identity.css">
   <link rel="stylesheet" href="editorial.css?v=a4ac09033d02">
   <link rel="stylesheet" href="controls.css?v=b0dbc689f0f7">
-  <link rel="stylesheet" href="table-tennis.css?v=70555fe2b7f1"><link rel="stylesheet" href="embed.css?v=864474700d7f">
+  <link rel="stylesheet" href="table-tennis.css?v=f7b10c1743e4"><link rel="stylesheet" href="embed.css?v=864474700d7f">
   <script src="tracks.js?v=c7fda247179a" defer></script>
   <script src="../../assets/vendor/howler.min.js" defer></script>
-  <script src="../../blog/table-tennis-audio.js?v=10e81e00df8a" defer></script>
+  <script src="../../blog/table-tennis-audio.js?v=224714e759c5" defer></script>
   <script src="../../blog/tools.js?v=fa69edf1ed35" data-sound-scope="homepage" defer></script>
   <script src="playback.js?v=b116664d4b54" defer></script>
   <script src="demo.js?v=eda70fda331a" defer></script>
   <script src="controls.js?v=3b383fa495f3" defer></script>
-  <script src="table-tennis-engine.js?v=62e304467eff" defer></script>
-  <script src="table-tennis.js?v=fbb9237b1fbb" defer></script>
+  <script src="table-tennis-engine.js?v=d1b2338e9bab" defer></script>
+  <script src="table-tennis-court.js?v=2673fb621f41" defer></script>
+  <script src="table-tennis.js?v=d9779d24541f" defer></script>
 <link rel="icon" href="/favicon.ico?v=cheese-1" sizes="16x16 32x32 48x48 64x64"><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=cheese-1" sizes="any"></head>
 <body>
 <svg class="svg-library" aria-hidden="true"><defs>
@@ -62,7 +63,7 @@
         <button type="button" data-opponent="zhang" aria-pressed="false" title="Zhang Jike · Right-handed shakehand grip"><strong>Zhang Jike</strong><span>Reverse serve · Banana flick</span></button>
       </div>
       <div class="view-picker" role="group" aria-label="Camera view"><button type="button" data-view="overview" aria-pressed="true">Overview</button><button type="button" data-view="first-person" aria-pressed="false">First person</button></div>
-      <div class="game-footer"><span>Arrow keys work too</span><button class="text-button game-sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false" aria-label="Turn game sound on"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Sound off</span></button><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
+      <div class="game-footer"><label class="grip-control">Stroke <select id="grip-choice" aria-label="Choose striking face"><option value="auto">Auto</option><option value="backhand">Backhand</option><option value="forehand">Forehand</option></select></label><button class="text-button game-sound-toggle" id="game-sound-toggle" type="button" aria-pressed="false" aria-label="Turn game sound on"><svg aria-hidden="true"><use href="#speaker"/></svg><span>Sound off</span></button><div><button class="text-button" id="pause-game" disabled>Pause</button><button class="text-button" id="reset-game">New match</button></div></div>
       </div>
       <div class="match-score" aria-label="Match score">
         <span class="score-side score-side--you">You <b id="player-score">0</b></span>
@@ -73,37 +74,85 @@
       <button class="ping-stage rally-stage" id="ping-stage" data-opponent="wang" aria-describedby="pointer-lock-hint" aria-label="Click to lock your mouse and toss, then move to swing. Press Escape to release the mouse and pause. Drag on touchscreens, or use arrow keys and Space.">
         <svg class="rally-scene" id="rally-scene" viewBox="0 0 400 440" aria-hidden="true">
           <defs>
-            <linearGradient id="rally-table" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--rally-table-back)"/><stop offset="1" stop-color="var(--rally-table-front)"/></linearGradient>
-            <radialGradient id="rally-ball-shade" cx=".3" cy=".25" r=".8"><stop stop-color="#fff"/><stop offset=".75" stop-color="#fff8e6"/><stop offset="1" stop-color="#d8cdb0"/></radialGradient>
-            <pattern id="net-mesh" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H7V6" fill="none" stroke="var(--muted)" stroke-width=".55" opacity=".7"/></pattern>
+            <radialGradient id="occlusion"><stop stop-color="#070b16" stop-opacity=".97"/><stop offset=".61" stop-color="#080913" stop-opacity=".6"/><stop offset="1" stop-color="#060914" stop-opacity="0"/></radialGradient>
+            <linearGradient id="netShade" x2="0" y2="1"><stop stop-color="#06141c" stop-opacity=".62"/><stop offset="1" stop-color="#0c263c" stop-opacity="0"/></linearGradient>
+            <pattern id="mesh" width="2.15" height="2" patternUnits="userSpaceOnUse"><path d="M0 .3H2.15M.3 0V2" fill="none" stroke="#091527" stroke-width=".46"/></pattern>
+            <clipPath id="deck-clip"><path id="table-top"/></clipPath>
+            <radialGradient id="rally-ball-shade" cx=".32" cy=".24" r=".78"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fffdf4"/><stop offset=".85" stop-color="#dddcd5"/><stop offset="1" stop-color="#a3aab3"/></radialGradient>
+            <radialGradient id="red-face" cx=".31" cy=".15" r=".89"><stop stop-color="#fa3b30"/><stop offset=".57" stop-color="#bd1019"/><stop offset="1" stop-color="#730913"/></radialGradient>
+            <radialGradient id="black-face" cx=".34" cy=".12" r=".91"><stop stop-color="#393e47"/><stop offset=".6" stop-color="#141922"/><stop offset="1" stop-color="#0b0c13"/></radialGradient>
+            <linearGradient id="maple"><stop stop-color="#825237"/><stop offset=".28" stop-color="#e7bc81"/><stop offset=".62" stop-color="#f6da99"/><stop offset="1" stop-color="#93552e"/></linearGradient>
+            <linearGradient id="skin" x1=".1" y1="0" x2=".6" y2="1"><stop stop-color="#ffe0bd"/><stop offset=".4" stop-color="#e3a47d"/><stop offset=".8" stop-color="#b76849"/><stop offset="1" stop-color="#80402f"/></linearGradient>
+            <linearGradient id="finger" x1=".38" y1="0" x2=".6" y2=".98">
+              <stop stop-color="#8d4936"/><stop offset=".16" stop-color="#d99269"/><stop offset=".4" stop-color="#f6be95"/><stop offset=".68" stop-color="#ce875e"/><stop offset=".92" stop-color="#9e5037"/><stop offset="1" stop-color="#713223"/>
+            </linearGradient>
+            <linearGradient id="forearm" x1="0" x2="1" y1=".5" y2=".5">
+              <stop stop-color="#703726"/><stop offset=".16" stop-color="#a65737"/><stop offset=".41" stop-color="#d4885c"/><stop offset=".66" stop-color="#ebb088"/><stop offset=".84" stop-color="#d38961"/><stop offset="1" stop-color="#8a4730"/>
+            </linearGradient>
+            <linearGradient id="cuff-shadow" x2="0" y2="1" gradientUnits="userSpaceOnUse" y1="-1" x1="0" gradientTransform="scale(1 15)">
+              <stop stop-color="#270f08" stop-opacity=".85"/><stop offset="1" stop-color="#6c2812" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="blade-sheen" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="27">
+              <stop stop-color="#d8eaff" stop-opacity=".52"/><stop offset=".6" stop-color="#eff6ff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="band"><stop stop-color="#111b2b"/><stop offset=".48" stop-color="#3f546b"/><stop offset="1" stop-color="#101e2e"/></linearGradient>
+            <pattern id="rubber-dots" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><circle r=".26" cx=".5" cy=".5" fill="#fff" opacity=".22"/></pattern>
+            <g id="bat">
+              <ellipse rx="26.8" ry="18.2" cy="4.2" fill="#160f16"/>
+              <ellipse rx="27" ry="18.1" cy="3.35" fill="url(#maple)"/>
+              <ellipse rx="27" ry="18" cy="2.48" fill="#98582f"/>
+              <ellipse rx="27" ry="18" cy="1.8" fill="url(#maple)"/>
+              <ellipse rx="27" ry="18" cy=".8" fill="#59131b"/>
+              <use href="#rubber-surface"/>
+            </g>
+            <g id="rubber-surface">
+              <ellipse rx="27" ry="18" stroke="#ffffff" stroke-opacity=".22" stroke-width=".5"/>
+              <ellipse rx="26.6" ry="17.9" fill="url(#rubber-dots)"/>
+              <path d="M-24 -6Q-18 -15 -2 -17" stroke="#fff" opacity=".25" stroke-width=".6" fill="none"/>
+              <path d="M-5 12H5M-3 13.5H3M-5 9H-4L-5 11H-6ZM-3 9H-2L-3 11H-4ZM-1 9H0L-1 11H-2" stroke="#fff" opacity=".3" stroke-width=".52" fill="none"/>
+            </g>
+            <g id="grip-base">
+              <path d="M16 18Q25 15 28 23L36 32 26 41 15 33Q6 28 11 23Z" fill="url(#skin)"/>
+              <path d="M23 37Q28 34 33 26L40 31Q37 38 30 43Z" fill="url(#band)" stroke="#111d2c" stroke-width=".65"/>
+              <path d="M24 37L28 41M26 35L30 40M28 33L33 38M30 31L35 36M31.5 29L37 34M33 27L38 31" stroke="#a8bfd2" stroke-width=".46" opacity=".34"/>
+              <path d="M26 39Q32 36 36 28" stroke="#c3d5df" stroke-width="1.4" fill="none"/>
+              <path d="M1 10L13 5Q15 19 24 32L13 37Z" fill="url(#maple)" stroke="#643622" stroke-width=".65"/>
+              <path d="M7 10L19 34" stroke="#265073" stroke-width="4"/>
+              <path d="M7 10L19 34" stroke="#a3c8ce" stroke-width=".65"/>
+            </g>
+            <g id="fingers" fill="url(#finger)" stroke="#53251e" stroke-opacity=".46" stroke-width=".44">
+              <path d="M24 25C30 29 25 32 20 34L15 35C12 35 11 32 14 30Z"/>
+              <path d="M21 21C27 19 28 26 23 28L13 32C8 33 8 28 11 27Z"/>
+              <path d="M19 16C25 15 26 21 22 23L12 27C7 28 5 24 10 21Z"/>
+            </g>
+            <g id="index-finger" fill="url(#finger)" stroke="#53251e" stroke-opacity=".46" stroke-width=".44">
+              <path d="M22 21C20 15 18 14 13 13L-3 10Q-10 11 -5 15L9 19 13 22Z"/>
+              <path d="M9 14L8 17M17 19L16 20M16 24L17 26M19 29L20 30" stroke="#ab634b" fill="none" stroke-width=".45"/>
+            </g>
+            <g id="thumb">
+              <path d="M22 22C26 18 19 12 15 9C12 6 8 7 9 11L13 19Q17 24 22 22Z" fill="url(#skin)" stroke="#904b38" stroke-width=".48"/>
+              <path d="M10.2 11Q9.3 7.4 12.1 8.5L15.2 11Q15.1 13.8 12 14Z" fill="#f5c1a9" stroke="#b67058" stroke-width=".32"/>
+              <path d="M13.5 16Q17 16 17 13" stroke="#8c422a" stroke-width=".48" fill="none" opacity=".6"/>
+            </g>
+            <g id="penhold" stroke="#884b35" stroke-width=".55" fill="url(#finger)">
+              <path d="M-10 -18C-14 -29 9 -31 11 -19L7 -11H-8Z"/>
+              <path d="M-9 -19Q-19 -16 -12 -7Q-6 -2 -6 -9L-8 -13M5 -19Q15 -15 11 -8Q5 -3 5 -11L7 -14"/>
+            </g>
           </defs>
-          <ellipse cx="200" cy="314" rx="160" ry="16" id="table-floor-shadow" class="table-floor-shadow"/>
-          <path d="M48 293 55 326M352 293 345 326M113 104 117 131M287 104 283 131" id="table-legs" class="table-legs"/>
-          <path d="M105 98H295L378 292V301H22V292Z" id="table-thickness" class="table-thickness"/>
-          <path d="M105 98H295L378 292H22Z" id="table-top" class="rally-table-top"/>
-          <path d="M109 103H291L368 286H32ZM200 103V286" id="table-lines" class="rally-table-lines"/>
+          <g id="arena"></g>
+          <g id="net-shadow"></g>
           <path id="far-stroke-trail" class="far-stroke-trail" opacity="0"/>
-          <g id="far-racket" class="rally-racket racket-far"><g id="far-wrist">
-            <g class="opponent-grip opponent-grip--shakehand">
-              <path d="M16-5 31-5Q40-6 49-8L51 5Q41 4 31 5L16 5Z" class="racket-handle"/>
-              <path d="M32-7Q28-9 26-5L25 7Q26 12 32 11L41 10 42-3Q40-8 36-7Z" class="racket-hand"/>
-              <ellipse rx="24" ry="16" cy="3" class="racket-rim"/><ellipse rx="24" ry="16" class="racket-rubber"/>
-              <path d="M-14-6Q-2-13 11-7" class="racket-shine"/>
-              <path d="M28-4 15-8Q11-9 11-6Q11-4 15-3L25 1" class="racket-finger"/>
-              <path d="M31 3 38 4M30 7 37 8" class="racket-knuckle"/>
-            </g>
-            <g class="opponent-grip opponent-grip--penhold">
-              <path d="M-6 3-8-25 2-27 8 1Z" class="racket-handle"/>
-              <path d="M-10-18Q-10-24-4-23L5-21Q11-19 10-13L7-5-8-8Z" class="racket-hand"/>
-              <ellipse rx="24" ry="16" cy="3" class="racket-rim"/><ellipse rx="24" ry="16" class="racket-rubber"/>
-              <path d="M-14-6Q-2-13 11-7" class="racket-shine"/>
-              <path d="M-8-17Q-14-16-13-10L-9-6Q-6-5-6-8L-8-12M4-17Q11-15 11-10L8-7Q5-5 4-8L5-12" class="racket-finger"/>
-            </g>
-          </g>
-          </g>
-          <ellipse id="rally-shadow" class="rally-shadow" rx="7" ry="3"/>
-          <g id="bounce-ripple" opacity="0"><ellipse rx="14" ry="5"/></g>
-          <g id="net-group"><path d="M63 196V180H337V196" id="net-fill" class="rally-net-fill"/><path id="net-mesh-face" d="M63 180H337V196H63Z" fill="url(#net-mesh)" stroke="none"/><path d="M63 180H337M63 178V199M337 178V199" id="net-frame" class="rally-net-frame"/></g>
+          <g id="far-racket"><g id="far-wrist"><g id="far-grip">
+            <use class="opponent-grip--shakehand" href="#grip-base" transform="rotate(-72)"/>
+            <path class="opponent-grip--penhold" d="M-6 3-8-29 2-30 8 1Z" fill="url(#maple)"/>
+            <use href="#bat" id="far-face" fill="url(#black-face)"/>
+            <use class="opponent-grip--shakehand" href="#fingers" transform="rotate(-72)"/>
+            <g class="opponent-grip--shakehand" transform="rotate(-72)"><use href="#index-finger" class="far-index"/><use href="#thumb" class="far-thumb"/></g>
+            <use class="opponent-grip--penhold" href="#penhold"/>
+          </g></g></g>
+          <ellipse clip-path="url(#deck-clip)" id="rally-shadow" fill="url(#occlusion)" rx="7" ry="3"/>
+          <g id="bounce-ripple" opacity="0"><ellipse rx="9" ry="2.5"/></g>
+          <g id="net-group"></g>
           <g id="far-serve-head" opacity="0">
             <path d="M18 8Q37 3 49 17L55 32 26 31 12 19Z" class="serve-shirt"/>
             <path d="M8 10 21 8 27 21 14 24Z" class="racket-hand"/>
@@ -111,11 +160,22 @@
             <path d="M-29 0Q-33-25-9-29 16-35 27-15L27 1 18-5 10-1 3-8-5-3-13-9-21-4Z" class="serve-hair"/>
             <path d="M-14 12Q-1 19 12 12" class="racket-knuckle"/>
           </g>
-          <path id="paddle-trail" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" opacity="0"/>
-          <g id="near-racket" class="rally-racket racket-near"><g id="near-grip"><path d="M7 23Q15 21 20 26L27 29 22 33 11 35Q4 35 3 29Z" class="racket-hand"/><path d="M-4 7 3 36 14 34 9 4" class="racket-handle"/><path d="M2 24 12 23M4 29 14 28M6 34 15 32" class="racket-finger"/><path d="M20 27 28 25 30 29 24 32Z" class="near-sleeve"/></g><ellipse rx="27" ry="18" cy="4" class="racket-rim"/><ellipse rx="27" ry="18" class="racket-rubber"/><path d="M-16-7Q0-15 15-7" class="racket-shine"/></g>
+          <path id="paddle-trail" fill="none" stroke="#ffede2" stroke-width="2.8" stroke-linecap="round" opacity="0"/>
+          <g id="player-limb">
+            <path id="player-arm" fill="url(#forearm)"/>
+            <path id="arm-shading" fill="url(#cuff-shadow)"/>
+          </g>
+          <g id="near-racket">
+            <g id="near-grip"><use href="#grip-base"/></g>
+            <ellipse id="near-face" rx="27" ry="18" fill="url(#red-face)"/>
+            <ellipse id="near-edge" rx="27" ry="18" fill="url(#maple)" stroke="#824925" stroke-width=".6"/>
+            <use id="near-camera-face" href="#rubber-surface" fill="url(#black-face)"/>
+            <ellipse id="near-gloss" rx="26.8" ry="17.9" fill="url(#blade-sheen)"/>
+            <g id="near-fingers"><use href="#fingers"/><use href="#index-finger" id="near-index" class="near-index"/><use href="#thumb" id="near-thumb" class="near-thumb"/></g>
+          </g>
           <g id="ball-trail" opacity=".5"><circle r="4"/><circle r="3"/><circle r="2"/></g>
-          <g id="rally-ball"><circle r="7" fill="url(#rally-ball-shade)" stroke="#d2c7ae" stroke-width=".5"/><g id="ball-seam"><path d="M-4-5Q3 0-4 5"/><circle cx="2" cy="-3" r="1"/></g></g>
-          <g id="rally-spark" opacity="0"><path d="M-10 0H-5M5 0H10M0-10V-5M0 5V10"/></g>
+          <g id="rally-ball"><circle r="7" fill="url(#rally-ball-shade)" stroke="#ffe6ce" stroke-width=".25"/><g id="ball-seam"><path d="M-3 -3Q0 -2 3 -3M-2 -1.5H2" stroke="#627383" stroke-width=".65" opacity=".7"/></g></g>
+          <circle id="rally-spark" opacity="0" r="10" fill="url(#rally-ball-shade)" fill-opacity=".18"/>
         </svg>
         <span class="match-prompt" id="stage-prompt">Click to toss</span>
         <span class="rally-status" id="rally-status">Ready to serve</span>
@@ -144,8 +204,10 @@
       </aside>
       </div>
       <div class="shot-feedback"><span>Last shot <strong id="shot-label">Ready when you are</strong></span><span class="shot-strength" id="shot-strength" aria-hidden="true"><i></i></span></div>
+      <label class="swing-response">Swing sensitivity <input type="range" id="swing-response" min="55" max="120" step="5" value="100"/><output id="swing-value" for="swing-response">100%</output></label>
       <p class="pointer-lock-hint" id="pointer-lock-hint" role="status">Click the table to lock your mouse. Esc releases it and pauses. Touch: drag to swing. Keyboard: arrows and Space.</p>
-      <p class="spin-description">Click to toss, then move to swing. Brush down for backspin, up for topspin, or sideways for sidespin. Faster brushes add stronger spin and pace. Lift against heavy backspin.</p>
+      <p class="spin-description">Left-handed · Black strikes on backhands, red on forehands. You see the opposite rubber. Press B, F or A for backhand, forehand or auto.</p>
+      <p class="spin-description">Brush down lightly for a short push, farther for a deep push, or sharply for a chop (Shift + ↓). On backhand, brush diagonally up over the table for a banana flick. Drive up and forward on a rising ball for a rip. Lift a low cut for a loop.</p>
       <details class="umpire-rules"><summary>Umpire &amp; game rules</summary><p>This is a simplified game inspired by ITTF rules. The first serve called doubtful receives a warning and is replayed at the same score. A later serve called doubtful, a clearly hidden serve caught by the umpire or a missed toss loses the point. Keep the ball visible throughout service. This game-only scenario increases concealed attempts when Wang trails, with occasional missed calls.</p><p>This game allows 10 seconds to prepare each serve, after a 2-second break between points. The clock pauses with the game. This is a custom game rule, not a universal WTT time limit. A timeout loses one point, then waits for you to restart.</p><p id="umpire-rules-links"><a href="https://documents.ittf.sport/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf" target="_blank" rel="noopener noreferrer">ITTF 2026 rules</a>: service visibility (§2.6.4), doubtful serves (§2.6.6.1), service faults (§2.10.1.1), 11 points and a two-point lead (§2.11.1), continuous play (§3.4.4.1). These are game portrayals, not claims about real players.</p></details>
       <p class="opponent-hint" id="opponent-hint" hidden>Joo mixes heavy backspin with float balls and counterattacks loose returns. Use a high loop or a powerful upward brush against heavy backspin; ease off against float.</p>
       <p class="game-hint" id="game-hint" role="status">Let it bounce before you return. Miss the ball, hit the net or send it out, and you lose the point.</p>

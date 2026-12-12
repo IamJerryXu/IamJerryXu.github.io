@@ -25,11 +25,123 @@ function fixture(mode='success',reducedMotion=true,savedView=null){
   stage.requestPointerLock=()=>{requests++;if(mode==='error')return Promise.reject(Error('Denied'));document.pointerLockElement=stage;document.fire('pointerlockchange');return Promise.resolve();};
   node('rally-scene').getScreenCTM=()=>({inverse:()=>({a:.5,b:0,c:0,d:.5})});
   window.parent=window;
+  window.TableTennisCourt=require('../table-tennis-court.js').TableTennisCourt;
   class TestGame extends Game{constructor(opts){super(opts);game=this;}}
   vm.runInNewContext(source,{localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},document,window,TableTennisGame:TestGame,matchMedia:()=>({matches:reducedMotion}),performance:{now:()=>1000},CustomEvent:class{constructor(type,opts){this.type=type;Object.assign(this,opts);}},DOMPoint:class{constructor(x,y){this.x=x;this.y=y;}matrixTransform(){return this;}},requestAnimationFrame:fn=>{frames.set(++nextFrame,fn);return nextFrame;},cancelAnimationFrame:id=>frames.delete(id),Math,Set,MutationObserver:class{observe(){}}});
   return {document,window,stage,node,opponents,views,storage,game,frames,requests:()=>requests};
 }
 (async()=>{
+ // Camera side and hitting side are opposite. Force the grip across the body
+ // and verify the key binding also works while pointer lock is active.
+ for(const motion of [false,true]){
+   const q=fixture('success',motion,'first-person');
+   const response=q.node('swing-response'),target=q.game.playerTargetZ;
+   response.value='70';response.fire('input');
+   assert.equal(q.game.swingGain,.7);
+   assert.equal(q.storage.get('table-tennis-sensitivity'),'70');
+   assert.equal(q.game.playerTargetZ,target);
+   q.stage.fire('keydown',{key:'b'});
+   assert.equal(q.game.gripMode,'backhand');
+   q.game.setPlayerPose(-.6,.4);q.game.step(.1);
+   assert.equal(q.game.playerHand,'backhand');
+   assert.equal(q.node('near-camera-face').getAttribute('fill'),'url(#red-face)');
+   assert.equal(q.node('near-face').getAttribute('fill'),'url(#black-face)');
+   q.node('reset-game').fire('click');
+   assert.equal(q.game.gripMode,'backhand');
+   q.stage.fire('click',{detail:1});
+   q.document.fire('keydown',{key:'F'});
+   assert.equal(q.stage.dataset.strikingFace,'red');
+   assert.equal(q.node('near-camera-face').getAttribute('fill'),'url(#black-face)');
+   q.document.fire('keydown',{key:'a'});
+   assert.equal(q.game.gripMode,'auto');
+   q.node('grip-choice').value='forehand';q.node('grip-choice').fire('change');
+   assert.equal(q.storage.get('table-tennis-grip'),'forehand');
+ }
+ const attacks=['banana-flick','backhand-rip','backhand-loop'].map(strokeType=>{
+   const q=fixture('success',false,'first-person'),g=q.game;
+   g.setGrip('backhand');
+   g.emit('hit','player',{x:0,y:2.45,z:.28,hand:'backhand',strokeType,brushTop:1,brushSide:.8,speed:5});
+   const sample=t=>{
+     g.time=t;q.views[1].fire('click');
+     assert.equal(q.stage.dataset.playerStroke,strokeType);
+     assert.equal(q.stage.dataset.strikingFace,'black');
+     return [q.node('near-racket'),q.node('near-grip'),q.node('near-camera-face')].map(n=>n.getAttribute('transform'));
+   };
+   const contact=sample(0),roll=sample(.06);
+   for(let i=0;i<3;i++)assert.notEqual(contact[i],roll[i]);
+   return roll;
+ });
+ for(let i=0;i<3;i++)assert.equal(new Set(attacks.map(a=>a[i])).size,3);
+ console.log('PASS: grip selection, reverse rubber, separate player flick/rip/loop wrist, pitch and follow-through.');
+ // Player impact, load, directional follow-through and return to rest.
+ for(const view of ['overview','first-person'])for(const hand of ['forehand','backhand']){
+   for(const [kind,brush] of [['chop',-.85],['power-loop',.9]]){
+     const q=fixture('success',false,view),g=q.game;
+     g.playerHand=hand;
+     g.emit('hit','player',{x:0,y:2.88,z:.4,hand,strokeType:kind,brushTop:brush,speed:6});
+     q.views[view==='overview'?0:1].fire('click');
+     const origin=g.project(0,2.88,.4);
+     const pose=()=>q.node('near-racket').getAttribute('transform');
+     assert.equal(q.stage.dataset.playerPhase,'contact');
+     assert(pose().startsWith(`translate(${origin.x} ${origin.y})`),'impact must not jump');
+     assert.equal(q.node('near-face').getAttribute('fill'),hand==='backhand'?'url(#black-face)':'url(#red-face)');
+     assert.equal(!!q.node('player-arm').getAttribute('d'),view==='first-person');
+     const initialGrip=q.node('near-grip').getAttribute('transform');
+     q.stage.fire('keydown',{key:'ArrowUp'});q.stage.fire('keyup',{key:'ArrowUp'});
+     let now=1000;
+     const step=()=>{
+       const [id,fn]=q.frames.entries().next().value;q.frames.delete(id);fn(now+=1000/120);
+     };
+     while(g.time<.06)step();
+     assert.equal(q.stage.dataset.playerPhase,'follow-through');
+     const [x,y]=pose().match(/translate\(([^ ]+) ([^)]+)/).slice(1).map(Number);
+     assert.equal(x<origin.x,hand==='backhand');
+     assert.equal(y>origin.y,kind==='chop');
+     assert.notEqual(initialGrip,q.node('near-grip').getAttribute('transform'));
+     while(g.time<.16)step();
+     assert.equal(q.stage.dataset.playerPhase,'recover');
+     while(q.frames.size&&g.time<.6)step();
+     assert.equal(q.stage.dataset.playerPhase,'ready');
+     assert(pose().startsWith(`translate(${origin.x} ${origin.y})`));
+   }
+   const mesh=require('../table-tennis-court.js').TableTennisCourt;
+   const g=new Game({view}),scene=mesh(g.project.bind(g),view==='first-person',Game.constants);
+   const left=scene.deflect(-.46,3),right=scene.deflect(.46,3),rest=scene.deflect();
+   assert.notEqual(left.top,right.top);
+   assert.equal(left.top.split('C')[0],rest.top.split('C')[0]);
+   assert.equal(right.top.split(' ').slice(-2).join(' '),rest.top.split(' ').slice(-2).join(' '));
+   assert(!JSON.stringify(scene).includes('NaN'));
+ }
+ console.log('PASS: contact alignment, directional follow-through, wrist recovery, first-person arm and anchored net in both cameras.');
+ // Sample the production animation at contact, during wrist release and at rest.
+ for(const hand of ['forehand','backhand'])for(const reduced of [false,true]){
+   const traces=[];
+   for(const [kind,vx,vz] of [['short-push',0,-.5],['long-push',0,-1.5],['chop',0,-3.2],['side-chop',2.2,-3.2]]){
+     const q=fixture('success',reduced,'first-person'),g=q.game;
+     g.playerHand=hand;
+     g.emit('hit','player',{x:0,y:2.88,z:.4,hand,strokeType:kind,motionX:vx,motionZ:vz,speed:4});
+     q.views[1].fire('click');
+     const pose=()=>q.node('near-racket').getAttribute('transform');
+     const xy=()=>pose().match(/translate\(([^ ]+) ([^)]+)/).slice(1).map(Number);
+     const initial=xy();
+     assert.equal(q.stage.dataset.playerStroke,kind);
+     q.stage.fire('keydown',{key:'ArrowUp'});q.stage.fire('keyup',{key:'ArrowUp'});
+     let now=1000;
+     const advance=()=>{const [id,fn]=q.frames.entries().next().value;q.frames.delete(id);fn(now+=1000/120);};
+     while(g.time<.06)advance();
+     const [x,y]=xy();
+     traces.push([x-initial[0],y-initial[1]]);
+     assert.equal(q.node('near-grip').getAttribute('transform'),q.node('near-fingers').getAttribute('transform'));
+     while(q.frames.size&&g.time<.6)advance();
+     assert.deepEqual(xy(),initial);assert.equal(q.stage.dataset.playerStroke,'');
+   }
+   if(reduced)assert(traces.every(([x,y])=>!x&&!y));
+   else{
+     assert(traces[0][1]<0&&traces[2][1]>10,'push reaches forward, chop finishes down');
+     assert(Math.abs(traces[1][0])>Math.abs(traces[0][0]));
+     assert(traces[3][0]>traces[2][0]+4,'side cut moves toward brush direction');
+   }
+ }
  const camera=fixture();
  assert.equal(camera.stage.dataset.view,'overview');
  camera.stage.fire('click',{detail:0});camera.game.scores.player=3;
