@@ -11,6 +11,19 @@ D=json.loads((ROOT/'content.json').read_text())
 e=html.escape
 PREVIEWS=json.loads((ROOT/'assets/image-previews.json').read_text())
 
+# The Chinese PDF is embedded in its viewer. Version both routes into that
+# viewer so switching languages and opening it from Home fetch the same file.
+zh_cv_version = hashlib.sha256((ROOT/'cv/zh/index.html').read_bytes()).hexdigest()[:12]
+en_viewer = ROOT/'cv/en/index.html'
+en_html = en_viewer.read_text()
+en_updated, count = re.subn(r'href="\.\./zh/(?:\?v=[0-9a-f]+)?"',
+                            f'href="../zh/?v={zh_cv_version}"', en_html)
+if count != 1:
+ raise ValueError('Expected one link to the Chinese CV in the English viewer')
+if en_updated != en_html:
+ en_viewer.write_text(en_updated)
+en_cv_version = hashlib.sha256(en_updated.encode()).hexdigest()[:12]
+
 def preview_attrs(group, key, sizes):
  variants = PREVIEWS[group][key]['variants']
  def url(v):
@@ -125,8 +138,8 @@ body=f'''<!doctype html>
 <li><a data-blog-social="scholar" href="https://scholar.google.com/citations?user=8PtwUrkAAAAJ&amp;hl=en" target="_blank" rel="noopener" aria-label="Google Scholar" title="Google Scholar">{icon('scholar')}Scholar</a></li>
 <li><a data-blog-social="github" href="https://github.com/IamJerryXu" target="_blank" rel="noopener">{icon('github')}GitHub</a></li>
 <li><a data-blog-social="linkedin" href="https://www.linkedin.com/in/%E6%B0%B8%E9%9B%AA-%E5%BE%90-6340a4415/" target="_blank" rel="noopener">{icon('linkedin')}LinkedIn</a></li>
-<li><a href="cv/en/" target="_blank" rel="noopener">{icon('cv')}CV (EN)</a></li>
-<li><a href="cv/zh/" target="_blank" rel="noopener" lang="zh-CN">{icon('cv')}中文简历</a></li>
+<li><a href="cv/en/?v={en_cv_version}" target="_blank" rel="noopener">{icon('cv')}CV (EN)</a></li>
+<li><a href="cv/zh/?v={zh_cv_version}" target="_blank" rel="noopener" lang="zh-CN">{icon('cv')}中文简历</a></li>
 <li><button id="wechat-open" type="button" aria-haspopup="dialog" aria-controls="wechat-dialog"><img class="contact-icon" src="assets/wechat.svg" alt="" aria-hidden="true">{tr('WeChat','微信')}</button></li>
 <li><a href="https://xhslink.cn/o/60IapESrKEh" target="_blank" rel="noopener noreferrer"><img class="contact-icon" src="assets/rednote.svg" alt="" aria-hidden="true">{tr('Rednote','小红书')}</a></li>
 </ul></div>
