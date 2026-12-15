@@ -35,7 +35,8 @@ def preview_attrs(group, key, sizes):
  return f'src="{url(variants[0])}" srcset="{srcset}" sizes="{sizes}" width="{largest["width"]}" height="{largest["height"]}"'
 
 PORTRAIT_SIZES='(max-width:540px) 112px, (max-width:924px) 145px, (max-width:1279px) 160px, 175px'
-PAPER_SIZES='(max-width:380px) calc(100vw - 48px), (max-width:540px) 332px, (min-width:925px) and (max-width:1279px) 175px, 210px'
+# Lazy images use the rendered size when supported. Fallback mirrors the paper grid.
+PAPER_SIZES='auto, (max-width:540px) calc(100vw - 43px), (max-width:640px) 497px, (max-width:924px) calc(40vw - 19px), (max-width:1279px) 30vw, 394px'
 
 def tr(en,zh,tag='span',cls=''):
  return f'<{tag}'+(f' class="{cls}"' if cls else '')+f' data-en="{e(en,quote=True)}" data-zh="{e(zh,quote=True)}">{en}</{tag}>'
@@ -69,7 +70,7 @@ def paper(p):
  if p['id']=='road':venue+='<span class="award"> · '+tr('Best Paper Award','最佳论文奖')+'</span>'
  venue_html=f'<p class="venue">{venue}</p>' if venue else ''
  return f'''<article class="paper" id="{p['id']}">
- <button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>
+ <button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>
  <div class="paper-body"><h3>{title}</h3><p class="authors">{p['authors']}</p>{venue_html}
  <div class="paper-links">{links}<details class="citation"><summary class="paper-control">{paper_control("BibTeX", "disclosure")}</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details></div></div></article>'''
 nav=''.join(f'<a href="#{id}">'+tr(en,zh)+'</a>' for id,en,zh in [('about','About','关于'),('news','News','动态'),('publications','Publications','论文'),('education','Education','教育'),('honors','Honors','荣誉')])
@@ -148,7 +149,7 @@ body=f'''<!doctype html>
 <main class="page" id="content"><div class="page__inner-wrap"><div class="page__content">
 <section id="about" aria-label="About Me"><p>{' '.join(tr(x[0],x[1]) for x in D['bio'])} {tr('I welcome research collaborations in generative modeling and embodied intelligence. Feel free to <a href="mailto:jiangjiangcheng753@gmail.com">contact me</a>.','欢迎生成式模型与具身智能方向的科研合作，欢迎通过<a href="mailto:jiangjiangcheng753@gmail.com">邮件联系我</a>。')}</p></section>
 <section id="news"><h2>{tr('News','动态')}</h2><ul class="news-list">{''.join(news(n) for n in D['news'])}</ul></section>
-<section id="publications"><h2>{tr('Selected Publications','代表论文')}</h2><p class="publication-note">{tr('* Equal contribution; † Corresponding author','* 共同一作；† 通讯作者')}</p>{''.join(paper(p) for p in D['papers'])}</section>
+<section id="publications"><h2>{tr('Selected Publications','代表论文')}</h2><p class="publication-note">{tr('* Equal contribution; † Corresponding author','* 共同一作；† 通讯作者')}<span class="figure-options" role="radiogroup" aria-label="Figure labels / 图签配色"><label><input type="radio" name="caption" id="figure-ink" checked>{tr('Ink','墨蓝')}</label><label><input type="radio" name="caption" id="figure-frost">{tr('Frost','霜白')}</label></span></p>{''.join(paper(p) for p in D['papers'])}</section>
 <section id="honors"><h2>{tr('Honors and Awards','荣誉与奖项')}</h2><ul class="honors-list">{''.join('<li><span>'+tr(h[0],h[1])+'</span><time>'+h[2]+'</time></li>' for h in D['honors'])}</ul></section>
 <section id="education"><h2>{tr('Education','教育经历')}</h2><div class="education-row"><div><strong>{tr('Sun Yat-sen University','中山大学')}</strong><p>{tr('B.Eng. in Intelligent Science and Technology (in progress)','智能科学与技术 · 工学学士（在读）')}</p><p>{tr('School of Intelligent Systems Engineering','智能工程学院')}</p></div><span class="date">2023.09 – 2027.06<br><small>{tr('(expected)','（预计）')}</small></span></div></section>
 <section id="internships"><h2>{tr('Internships','实习经历')}</h2><ul class="internship-list">{''.join(internship(n) for n in D['internships'])}</ul></section>

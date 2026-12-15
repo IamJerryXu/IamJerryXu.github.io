@@ -145,6 +145,7 @@
     {
       "id": "road",
       "short": "Critical-node identification",
+      "figure_label": "Critical nodes",
       "title": "Identifying Critical Nodes with Deep Learning and Reinforcement Learning: A Case Study on Urban Road Networks",
       "authors": "Zhonghan Liu, Wenshuo Liu, <strong>Yongxue Xu</strong>, Ziqian Liu, Yichen Liu, and Shuai Wang<sup>&dagger;</sup>",
       "bib": "@inproceedings{liu2025criticalnodes,\n  title={Identifying Critical Nodes with Deep Learning and Reinforcement Learning: A Case Study on Urban Road Networks},\n  author={Liu, Zhonghan and Liu, Wenshuo and Xu, Yongxue and Liu, Ziqian and Liu, Yichen and Wang, Shuai},\n  booktitle={GBCESC},\n  note={Best Paper Award. Corresponding author: Shuai Wang},\n  year={2025}\n}",

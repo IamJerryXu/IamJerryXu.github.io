@@ -1,28 +1,105 @@
-/* Let the artwork sit directly alongside the citation. */
-.figure-button {
+/* Reserve two fifths of each row for the artwork, plus its glass edge. */
+@media screen and (min-width: 641px) {
+  .page__content #publications .paper {
+    grid-template-columns: calc(40% + 3px) minmax(0, 1fr);
+    column-gap: clamp(20px, 2.2vw, 32px);
+    align-items: center;
+  }
+  .paper .figure-button { width: 100%; }
+  .paper h3 { text-wrap: balance; }
+  .paper:has(.citation[open]) .figure-button { align-self: start; }
+}
+/* White paper under a thin cut edge. Keep type and image on one surface. */
+.paper .figure-button {
+  --contact: rgb(26 30 34 / .39);
+  --penumbra: rgb(30 35 41 / .22);
+  position: relative;
+  display: block;
   box-sizing: border-box;
-  padding: 4px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 0;
+  padding: 1px 2px 2px 1px;
   background: white;
-  box-shadow: 0 0 0 1px var(--home-outline), 0 2px 5px hsl(var(--home-shadow) / .055);
+  text-align: left;
+  color: #1e2833;
   cursor: zoom-in;
-  transition: box-shadow .2s ease;
+  box-shadow:
+    0 0 0 1px rgb(25 40 54 / .09),
+    1px 2px 1px rgb(18 23 31 / .16),
+    1px 5px 4px -1px var(--contact),
+    1px 9px 5px -2px var(--penumbra);
 }
-.figure-button img, html[data-theme="dark"] .figure-button img {
+html[data-theme="dark"] .paper .figure-button {
+  --contact: rgb(0 0 0 / .76);
+  --penumbra: rgb(0 0 0 / .48);
+}
+/* The method name crosses the left edge, leaving the glass corner visible. */
+.figure-method {
+  position: absolute;
+  z-index: 1;
+  top: clamp(8px, 1vw, 13px);
+  left: clamp(-13px, -1vw, -8px);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 4px 14px 5px;
+  font: italic 400 clamp(14px, 1.25vw, 16px)/1.12 Georgia, "Times New Roman", serif;
+  letter-spacing: -.015em;
+  font-kerning: normal;
+  color: #fff;
+  background: #254678;
+  box-shadow: 0 1px 1px rgb(20 34 57 / .18), 0 3px 5px -2px rgb(20 34 57 / .24);
+  pointer-events: none;
+  transition: opacity .16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .paper .figure-button:hover .figure-method { opacity: 0; transition-delay: .3s; }
+}
+.paper .figure-button:focus-visible .figure-method { opacity: 0; }
+.paper .figure-button img, html[data-theme="dark"] .paper .figure-button img {
+  display: block;
+  width: 100%;
+  border-radius: 0;
   box-shadow: none;
-  border-radius: 2px;
+  background: white;
 }
-.figure-button:hover {
-  opacity: 1;
-  box-shadow: 0 0 0 1px var(--home-link), 0 3px 9px hsl(var(--home-shadow) / .09);
+/* Grazing light along the right-hand bevel and its shadow on the wall. */
+.paper .figure-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: -5px;
+  left: 100%;
+  width: 4px;
+  background: linear-gradient(90deg, var(--contact), transparent);
+  clip-path: polygon(0 0, 100% 11px, 100% 100%, 0 calc(100% - 5px));
+  pointer-events: none;
 }
-.figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
-@media (max-width: 540px) {
-  .figure-button { width: min(100%, 340px); }
+.paper .figure-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: solid;
+  border-width: 1px 2px 2px 1px;
+  border-color: white #b4bcc3 #bac1c7 white;
+  border-image: linear-gradient(149deg, #fff 4%, #e9eff3 35%, #a3adb6 65%, #f9feff 88%, #9da8b0) 1;
+  box-shadow: inset 1px 1px 0 #f6f8fa, inset -1px -1px 0 white, 0 1px 0 #41495491;
+}
+.paper .figure-button:hover { opacity: 1; }
+.paper .figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
+@media screen and (max-width: 640px) {
+  .page__content #publications .paper { display: block; }
+  .paper .figure-button {
+    width: min(100%, 500px);
+    margin-bottom: 21px;
+    box-shadow: 0 0 0 1px #28374719, 1px 3px 2px #151d2529,
+      1px 7px 5px -1px var(--contact), 1px 12px 6px -2px var(--penumbra);
+  }
+  .figure-method { font-size: 15px; }
 }
 @media print {
-  .figure-button { box-shadow: none; padding: 0; }
+  .paper .figure-button { box-shadow: none; padding: 0; }
+  .figure-method, .paper .figure-button::before, .paper .figure-button::after { display: none; }
 }
 
 /* The page supplies the backdrop. Keep a single surface for the figure. */
@@ -38,6 +115,7 @@ html[data-theme] body.academic-home #figure-dialog {
   background: transparent;
   color: #fff;
   border: 0;
+  border-radius: 0;
 }
 html[data-theme] #figure-dialog::backdrop {
   background: rgb(16 20 41 / 78%);
@@ -50,7 +128,7 @@ html[data-theme="dark"] #figure-dialog::backdrop { background: rgb(9 10 19 / 82%
   aspect-ratio: var(--frame-ratio, auto);
   max-height: var(--screen-height);
   background: white;
-  border-radius: 6px;
+  border-radius: 0;
 }
 #figure-dialog #figure-caption {
   max-width: 78ch;
@@ -67,3 +145,20 @@ html[data-theme] body.academic-home #figure-original { color: #dbe2f5; }
   top: 1px;
   color: inherit;
 }
+
+/* Figure label color switch. */
+#publications .publication-note {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.figure-options{display:inline-flex;gap:15px;font:500 13px/1.5 system-ui,sans-serif;align-items:center}
+.figure-options label{margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;position:relative;color:var(--home-muted)}
+.figure-options input{position:absolute;opacity:0;width:1px;height:1px}
+.figure-options label:has(:checked){color:var(--fg);font-weight:600}
+.figure-options label:has(:focus-visible){outline:2px solid var(--home-link);outline-offset:3px}
+.figure-options label::before{content:"";width:15px;height:10px;background:#254678;box-shadow:0 0 0 1px #8694a577}
+.figure-options label:last-child::before{background:#f8f8f6;border-left:2px solid #254678}
+#publications:has(#figure-frost:checked) .figure-method {
+  background:rgb(252 252 250 / .94);color:#253e60;
+  border-left:3px solid #254678;padding-left:11px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:0 0 0 1px rgb(46 56 65 / .09),0 2px 4px rgb(14 31 48 / .19)
+}
+@media print{.figure-options{display:none}}

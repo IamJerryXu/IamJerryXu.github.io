@@ -38,7 +38,7 @@ async function main() {
   const previous = JSON.parse(await fs.readFile(path.join(assets, 'image-previews.json'), 'utf8'));
   const manifest = { papers: portraitsOnly ? previous.papers : {}, portraits: previous.portraits };
   for (const paper of portraitsOnly ? [] : content.papers) {
-    manifest.papers[paper.id] = await createVariants(paper.image_full || paper.image, paper.id, [420, 630]);
+    manifest.papers[paper.id] = await createVariants(paper.image_full || paper.image, paper.id, [420, 630, 1000]);
   }
   for (const source of ['portrait-cv.png', 'portrait-memoji-transparent-v1.png', 'portrait-shirt-extension-v1.png']) {
     manifest.portraits[source] = await createVariants(source, path.parse(source).name, [480, 960]);

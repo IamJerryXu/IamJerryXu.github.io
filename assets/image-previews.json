@@ -37,6 +37,12 @@
           "width": 630,
           "height": 261,
           "bytes": 42696
+        },
+        {
+          "src": "previews/trace-1000.webp",
+          "width": 1000,
+          "height": 414,
+          "bytes": 82906
         }
       ]
     },
@@ -57,6 +63,12 @@
           "width": 630,
           "height": 253,
           "bytes": 56590
+        },
+        {
+          "src": "previews/evigda-1000.webp",
+          "width": 1000,
+          "height": 402,
+          "bytes": 106810
         }
       ]
     },
@@ -77,6 +89,12 @@
           "width": 630,
           "height": 332,
           "bytes": 46510
+        },
+        {
+          "src": "previews/posreasoner-1000.webp",
+          "width": 1000,
+          "height": 527,
+          "bytes": 83282
         }
       ]
     },
@@ -97,6 +115,12 @@
           "width": 630,
           "height": 266,
           "bytes": 39068
+        },
+        {
+          "src": "previews/influence-1000.webp",
+          "width": 1000,
+          "height": 422,
+          "bytes": 72004
         }
       ]
     },
@@ -117,6 +141,12 @@
           "width": 630,
           "height": 354,
           "bytes": 64210
+        },
+        {
+          "src": "previews/track4d-1000.webp",
+          "width": 1000,
+          "height": 562,
+          "bytes": 128312
         }
       ]
     },
@@ -137,6 +167,12 @@
           "width": 630,
           "height": 412,
           "bytes": 48164
+        },
+        {
+          "src": "previews/road-1000.webp",
+          "width": 1000,
+          "height": 654,
+          "bytes": 108058
         }
       ]
     }
