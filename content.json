@@ -58,8 +58,8 @@
   "papers": [
     {
       "id": "track4d",
-      "summary": "LMM-Track4D answers follow-up questions about moving objects and traces their 3D paths through a video.",
-      "summary_zh": "LMM-Track4D 在多轮问答中追踪视频里的运动物体，并给出它们的三维轨迹。",
+      "summary": "LMM-Track4D maintains object states across dialogue turns to answer spatiotemporal questions about multi-view videos and predict 3D trajectories for the queried objects.",
+      "summary_zh": "LMM-Track4D 在多轮对话中持续跟踪物体状态，回答多视角视频中的时空问题，并预测问题所指物体的三维轨迹。",
       "short": "LMM-Track4D",
       "title": "LMM-Track4D: Eliciting 4D Dynamic Reasoning in LMMs via Trajectory-Grounded Dialogue",
       "authors": "Chaoyue Li<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Jie Feng<sup>*</sup>, and Jiayu Ding<sup>&dagger;</sup>",
@@ -81,8 +81,8 @@
     },
     {
       "id": "evigda",
-      "summary": "EviGDA combines predictions from graph structure and node features to classify nodes in an unlabeled target graph.",
-      "summary_zh": "EviGDA 将图模型的预测与仅依赖节点特征的预测结合起来，为无标签目标图中的节点分类。",
+      "summary": "EviGDA transfers a node classifier to an unlabeled target graph by fusing predictions from a graph model and a feature-only model after training.",
+      "summary_zh": "EviGDA 将节点分类器从有标签的源图迁移到无标签的目标图，训练后融合图模型与纯特征模型的预测。",
       "short": "EviGDA",
       "title": "Graph Domain Adaptation Does Not End with Representation Learning",
       "authors": "Ziqian Liu<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Enze Zhang, Jiaqi Zhang, Hao Wang, and Maolin Wang<sup>&dagger;</sup>",
@@ -99,8 +99,8 @@
     },
     {
       "id": "posreasoner",
-      "summary": "POSReasoner checks each proposed update against an object’s history to keep its identity consistent across frames.",
-      "summary_zh": "POSReasoner 依据物体的历史状态核验每次更新，让同一物体在不同帧中保持一致的身份。",
+      "summary": "POSReasoner verifies each object state update before storing it in memory, helping frozen segmentation models recover object identities after occlusion.",
+      "summary_zh": "POSReasoner 在更新记忆前核验物体的状态变化，无需调整分割模型参数，就能更准确地识别遮挡后重新出现的物体。",
       "short": "POSReasoner",
       "title": "Learning to Reason with Persistent Object States for Video Instance Segmentation",
       "authors": "<strong>Yongxue Xu<sup>*</sup></strong>, Boxue Yang<sup>*</sup>, Ziqian Liu, Shaoqiu Zhang, Rui Qian, and Haopeng Chen<sup>&dagger;</sup>",
@@ -118,8 +118,8 @@
     },
     {
       "id": "influence",
-      "summary": "DRCIM-ML studies how information spreads across layers to find seed nodes that retain their influence when a network is disrupted.",
-      "summary_zh": "DRCIM-ML 根据节点在多层网络中的传播作用，选择在网络受损后仍能保持竞争力的种子节点。",
+      "summary": "DRCIM-ML uses diffusion-aware role alignment and cross-layer evolutionary search to select influential seeds in competitive multilayer networks under node-removal attacks.",
+      "summary_zh": "DRCIM-ML 根据节点在传播中的作用进行跨层对齐，通过进化搜索选择种子节点，使其在多层网络中面对传播竞争和节点移除攻击时仍能保持影响力。",
       "short": "DRCIM-ML",
       "title": "Solving the Robust Influence Maximization Problem in Competitive Multilayer Networks via a Diffusion-Aware Role-Guided Evolutionary Approach",
       "authors": "<strong>Yongxue Xu</strong>, Ziqian Liu, Yongqing Huang, and Shuai Wang<sup>&dagger;</sup>",
@@ -132,8 +132,8 @@
     },
     {
       "id": "trace",
-      "summary": "With TRACE, a user can ask a robot to jump higher in a follow-up edit while keeping its arm movements unchanged.",
-      "summary_zh": "TRACE 支持用多轮对话修改动作，例如让机器人跳得更高，同时保持手臂动作不变。",
+      "summary": "TRACE uses typed motion programs to specify which joints and time intervals to edit across turns, then guides diffusion with a reference motion to preserve the rest.",
+      "summary_zh": "TRACE 将多轮指令转化为带类型约束的动作程序，指定要修改的关节和时间段，再用参考动作约束扩散采样，保留其余动作。",
       "short": "TRACE",
       "title": "TRACE: Typed Reference-Aware Conversational Editing for Humanoid Motion Diffusion",
       "authors": "Zejian Kang<sup>*</sup>, Yifu Luo<sup>*</sup>, Boyang Shen<sup>*</sup>, Jingxuan Li, Zekai Chen, Zekun Shi, <strong>Yongxue Xu</strong>, Zhenyu Hou, Bingqian Wu, Shaolei Zhang, Wentao Yang, and Xiangru Huang",
@@ -154,8 +154,8 @@
     },
     {
       "id": "road",
-      "summary": "We use deep learning and reinforcement learning to identify the most critical junctions in urban road networks.",
-      "summary_zh": "我们结合深度学习与强化学习，识别城市路网中对连通性最重要的路口。",
+      "summary": "We compare graph neural networks and deep Q-networks for identifying critical nodes in real urban road networks of different sizes.",
+      "summary_zh": "我们在不同规模的真实城市路网上，对比图神经网络（GNN）和深度 Q 网络（DQN）识别关键节点的表现。",
       "short": "Critical-node identification",
       "figure_label": "Critical nodes",
       "title": "Identifying Critical Nodes with Deep Learning and Reinforcement Learning: A Case Study on Urban Road Networks",
