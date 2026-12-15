@@ -1,58 +1,79 @@
-/* The Blog reading-note contour frames the preview without covering the figure. */
+/* A narrow glass rim around the paper. All reflections stay behind the image. */
 .figure-button {
-  --figure-mat: #e8f1fc;
-  --figure-edge: #aebfdb;
+  --rim: 6px;
+  --radius: 10px;
+  --glass: rgba(135, 162, 181, .46);
+  --edge: rgba(44, 71, 94, .32);
+  --glint: rgba(255, 255, 255, .96);
+  --shade: rgba(34, 60, 83, .24);
+  --seam: rgba(32, 58, 77, .31);
+  --ambient: rgba(27, 50, 69, .14);
+  --contact: rgba(24, 46, 65, .18);
   position: relative;
   isolation: isolate;
-  overflow: visible;
+  box-sizing: border-box;
+  padding: var(--rim);
   border: 0;
-  border-left: 3px solid var(--figure-edge);
-  border-radius: 0 8px 8px 0;
-  padding: 7px 7px 9px;
-  background: var(--figure-mat);
-  opacity: 1;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--figure-edge) 35%, transparent);
-  transition: transform 300ms cubic-bezier(.2,.8,.2,1), border-color 200ms ease, box-shadow 200ms ease;
+  border-radius: var(--radius);
+  cursor: zoom-in;
+  background-color: var(--glass);
+  background-image:
+    linear-gradient(116deg, transparent 13%, var(--glint) 24%, transparent 34%,
+      transparent 66%, var(--glint) 77%, transparent 84%),
+    linear-gradient(155deg, var(--shade), transparent 23%, var(--shade) 64%, transparent 95%);
+  background-size: 135% 100%, 100% 100%;
+  background-position: 48% 0, center;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    inset 0 1px 1px var(--glint),
+    inset 1px 0 1px var(--glint),
+    inset 0 -1px 1px var(--shade),
+    0 1px 2px var(--contact),
+    0 5px 12px -4px var(--ambient);
+  transition: background-position .45s ease, transform .22s ease, box-shadow .22s ease;
 }
 .figure-button img, html[data-theme="dark"] .figure-button img {
   display: block;
-  border-radius: 3px;
-  box-shadow: none;
+  background: white;
+  border-radius: calc(var(--radius) - var(--rim) + 1px);
+  box-shadow: 0 0 0 1px var(--seam), 0 1px 1px var(--glint), 0 -1px 3px var(--shade);
 }
-.figure-curl { position: absolute; inset: 0; pointer-events: none; }
-.figure-curl::before, .figure-curl::after {
-  content: "";
-  position: absolute;
-  left: -3px;
-  top: 0;
-  width: 14.25px;
-  height: 17.25px;
-  mask-size: 100% 100%;
-  mask-repeat: no-repeat;
+html[data-theme="dark"] .figure-button {
+  --glass: rgba(145, 174, 194, .34);
+  --edge: rgba(188, 210, 228, .42);
+  --glint: rgba(237, 248, 255, .48);
+  --shade: rgba(5, 12, 23, .52);
+  --seam: rgba(0, 7, 15, .65);
+  --ambient: rgba(0, 3, 10, .48);
+  --contact: rgba(0, 3, 10, .55);
 }
-.figure-curl::before { background: var(--home-surface); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2057%2069%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M54%200V0.716804C54%2025.9434%2035.0653%2047.1517%2010%2050L0%2057V0H54Z%22%2F%3E%3C%2Fsvg%3E"); }
-.figure-curl::after { background: var(--figure-edge); mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2057%2069%22%3E%3Cpath%20fill%3D%22black%22%20d%3D%22M56.9961%204.15364C57.0809%202.49896%2055.8083%201.08879%2054.1536%201.00394C52.499%200.919082%2051.0888%202.19168%2051.0039%203.84636L56.9961%204.15364ZM9.09704%2051.7557L8.49716%2048.8163L9.09704%2051.7557ZM6%2069V59.2227H0V69H6ZM9.69692%2054.6951L14.3373%2053.7481L13.1375%2047.8693L8.49716%2048.8163L9.69692%2054.6951ZM14.3373%2053.7481C38.202%2048.8777%2055.7486%2028.4783%2056.9961%204.15364L51.0039%203.84636C49.8967%2025.4384%2034.3213%2043.5461%2013.1375%2047.8693L14.3373%2053.7481ZM6%2059.2227C6%2057.0268%207.54537%2055.1342%209.69692%2054.6951L8.49716%2048.8163C3.55195%2049.8255%200%2054.1756%200%2059.2227H6Z%22%2F%3E%3C%2Fsvg%3E"); }
+.figure-button:hover { opacity: 1; }
 .figure-button::after {
   content: "";
   position: absolute;
-  top: -9px;
-  left: -10px;
-  width: 17px;
-  height: 17px;
-  background: var(--home-link);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7'/%3E%3C/svg%3E") center/contain no-repeat;
-  opacity: .65;
+  right: -6px;
+  top: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(30, 48, 64, .84) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6'/%3E%3C/svg%3E") center / 15px no-repeat;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 2px 5px rgba(0,18,40,.16);
   pointer-events: none;
-  transition: transform 350ms cubic-bezier(.34,1.56,.64,1), opacity 200ms;
+  opacity: 0;
+  transition: opacity .16s ease;
 }
-.figure-button:is(:hover, :focus-visible) { opacity: 1; --figure-edge: var(--home-link); }
-.figure-button:is(:hover, :focus-visible)::after { opacity: 1; transform: scale(1.15) rotate(-5deg); }
+.figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
+.figure-button:focus-visible::after { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .figure-button:is(:hover, :focus-visible) { transform: translateY(-2px); box-shadow: 0 5px 0 color-mix(in srgb, var(--figure-edge) 18%, transparent); }
+  .figure-button:hover {
+    transform: translateY(-1px);
+    background-position: 16% 0, center;
+  }
+  .figure-button:hover::after { opacity: 1; }
+  .figure-button:active { transform: none; }
 }
-.figure-button:active { transform: translateY(1px); }
-html[data-theme="dark"] .figure-button { --figure-mat: #202b40; --figure-edge: #526888; }
-html[data-theme="dark"] .figure-button:is(:hover, :focus-visible) { --figure-edge: var(--home-link); }
 
 #figure-dialog {
   border: 1px solid rgba(82,99,114,.2);
@@ -92,9 +113,10 @@ html[data-theme="dark"] .figure-button:is(:hover, :focus-visible) { --figure-edg
 
 @media (prefers-reduced-motion: reduce) {
   .figure-button, .figure-button::after, #figure-dialog .close-figure { transition: none; }
-  .figure-button:is(:hover, :focus-visible, :active), .figure-button:is(:hover, :focus-visible)::after { transform: none; }
+  .figure-button:hover { transform: none; background-position: 48% 0, center; }
 }
 @media print {
-  .figure-button::after, .figure-curl { display: none; }
-  .figure-button { background: transparent; border: 0; box-shadow: none; }
+  .figure-button::after { display: none; }
+  .figure-button { background: none; padding: 0; box-shadow: none; }
+  .figure-button img, html[data-theme="dark"] .figure-button img { box-shadow: none; border-radius: 0; }
 }
