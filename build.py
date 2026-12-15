@@ -62,16 +62,30 @@ def paper_control(label, kind='link'):
 
 def paper(p):
  links=''.join(f'<a href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)}</a>' for label,url in p['links'])
+ citation=f'''<details class="citation"><summary>BibTeX</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details>'''
  summary='<ul class="paper-summary"><li>'+tr(p['summary'],p['summary_zh'])+'</li></ul>' if p.get('summary') else ''
  title=e(p['title'])
  if p['links']:title=f'<a href="{e(p["links"][0][1])}" target="_blank" rel="noopener noreferrer">{title}</a>'
  venue=tr(p['venue'],p['venue_zh']) if p.get('venue') else ''
  if p['id']=='road':venue+='<span class="award"> · '+tr('Best Paper Award','最佳论文奖')+'</span>'
+ if p.get('compact'):
+  status=f', <strong>{venue}</strong>' if venue else ''
+  figure=f'<a href="assets/{e(p.get("image_full",p["image"]))}" target="_blank" rel="noopener noreferrer">{tr("Figure","配图")}</a>'
+  return f'''<li id="{p['id']}"><details class="paper-record">
+ <summary><span class="record-title">{title}</span>, <span class="authors">{p['authors']}</span>{status}</summary>
+ <div class="paper-links">{links}{figure}{citation}</div>{summary}
+ </details></li>'''
  venue_html=f'<p class="venue">{venue}</p>' if venue else ''
  return f'''<article class="paper" id="{p['id']}">
  <button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>
  <div class="paper-body"><h3>{title}</h3><p class="authors">{p['authors']}</p>{venue_html}
- <div class="paper-links">{links}<details class="citation"><summary>BibTeX</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details></div>{summary}</div></article>'''
+ <div class="paper-links">{links}{citation}</div>{summary}</div></article>'''
+
+def publications(papers):
+ featured=''.join(paper(p) for p in papers if not p.get('compact'))
+ compact=''.join(paper(p) for p in papers if p.get('compact'))
+ return featured+(f'<ul class="paper-list">{compact}</ul>' if compact else '')
+
 nav=''.join(f'<a href="#{id}">'+tr(en,zh)+'</a>' for id,en,zh in [('about','About','关于'),('news','News','动态'),('publications','Publications','论文'),('education','Education','教育'),('honors','Honors','荣誉')])
 icons={
 'email':'<path d="M3 5h18v14H3z"/><path d="m3 5 9 7 9-7"/>',
@@ -148,7 +162,7 @@ body=f'''<!doctype html>
 <main class="page" id="content"><div class="page__inner-wrap"><div class="page__content">
 <section id="about" aria-label="About Me"><p>{' '.join(tr(x[0],x[1]) for x in D['bio'])} {tr('I welcome research collaborations in generative modeling and embodied intelligence. Feel free to <a href="mailto:jiangjiangcheng753@gmail.com">contact me</a>.','欢迎生成式模型与具身智能方向的科研合作，欢迎通过<a href="mailto:jiangjiangcheng753@gmail.com">邮件联系我</a>。')}</p></section>
 <section id="news"><h2>{tr('News','动态')}</h2><ul class="news-list">{''.join(news(n) for n in D['news'])}</ul></section>
-<section id="publications"><h2>{tr('Selected Publications','代表论文')}</h2><p class="publication-note">{tr('* Equal contribution; † Corresponding author','* 共同一作；† 通讯作者')}<span class="figure-options" role="radiogroup" aria-label="Figure labels / 图签配色"><label><input type="radio" name="caption" id="figure-ink" checked>{tr('Ink','墨蓝')}</label><label><input type="radio" name="caption" id="figure-frost">{tr('Frost','霜白')}</label></span></p>{''.join(paper(p) for p in D['papers'])}</section>
+<section id="publications"><h2>{tr('Selected Publications','代表论文')}</h2><p class="publication-note">{tr('* Equal contribution; † Corresponding author','* 共同一作；† 通讯作者')}</p>{publications(D['papers'])}</section>
 <section id="honors"><h2>{tr('Honors and Awards','荣誉与奖项')}</h2><ul class="honors-list">{''.join('<li><span>'+tr(h[0],h[1])+'</span><time>'+h[2]+'</time></li>' for h in D['honors'])}</ul></section>
 <section id="education"><h2>{tr('Education','教育经历')}</h2><div class="education-row"><div><strong>{tr('Sun Yat-sen University','中山大学')}</strong><p>{tr('B.Eng. in Intelligent Science and Technology (in progress)','智能科学与技术 · 工学学士（在读）')}</p><p>{tr('School of Intelligent Systems Engineering','智能工程学院')}</p></div><span class="date">2023.09 – 2027.06<br><small>{tr('(expected)','（预计）')}</small></span></div></section>
 <section id="internships"><h2>{tr('Internships','实习经历')}</h2><ul class="internship-list">{''.join(internship(n) for n in D['internships'])}</ul></section>

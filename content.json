@@ -132,6 +132,7 @@
     },
     {
       "id": "trace",
+      "compact": true,
       "summary": "TRACE uses typed motion programs to specify which joints and time intervals to edit across turns, then guides diffusion with a reference motion to preserve the rest.",
       "summary_zh": "TRACE 将多轮指令转化为带类型约束的动作程序，指定要修改的关节和时间段，再用参考动作约束扩散采样，保留其余动作。",
       "short": "TRACE",
@@ -154,6 +155,7 @@
     },
     {
       "id": "road",
+      "compact": true,
       "summary": "We compare graph neural networks and deep Q-networks for identifying critical nodes in real urban road networks of different sizes.",
       "summary_zh": "我们在不同规模的真实城市路网上，对比图神经网络（GNN）和深度 Q 网络（DQN）识别关键节点的表现。",
       "short": "Critical-node identification",
