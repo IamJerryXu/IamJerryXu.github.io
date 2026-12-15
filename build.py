@@ -35,7 +35,7 @@ def preview_attrs(group, key, sizes):
  return f'src="{url(variants[0])}" srcset="{srcset}" sizes="{sizes}" width="{largest["width"]}" height="{largest["height"]}"'
 
 PORTRAIT_SIZES='(max-width:540px) 112px, (max-width:924px) 145px, (max-width:1279px) 160px, 175px'
-PAPER_SIZES='(max-width:540px) 190px, (min-width:925px) and (max-width:1279px) 175px, 210px'
+PAPER_SIZES='(max-width:380px) calc(100vw - 48px), (max-width:540px) 332px, (min-width:925px) and (max-width:1279px) 175px, 210px'
 
 def tr(en,zh,tag='span',cls=''):
  return f'<{tag}'+(f' class="{cls}"' if cls else '')+f' data-en="{e(en,quote=True)}" data-zh="{e(zh,quote=True)}">{en}</{tag}>'

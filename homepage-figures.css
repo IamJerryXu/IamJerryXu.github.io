@@ -1,122 +1,147 @@
-/* A narrow glass rim around the paper. All reflections stay behind the image. */
+/* Shallow black screening matte. The only filtered pixels are in the reflection. */
 .figure-button {
-  --rim: 6px;
-  --radius: 10px;
-  --glass: rgba(135, 162, 181, .46);
-  --edge: rgba(44, 71, 94, .32);
-  --glint: rgba(255, 255, 255, .96);
-  --shade: rgba(34, 60, 83, .24);
-  --seam: rgba(32, 58, 77, .31);
-  --ambient: rgba(27, 50, 69, .14);
-  --contact: rgba(24, 46, 65, .18);
+  --gutter: 3px;
+  --letterbox: 10px;
+  --spill: rgba(62, 108, 124, .22);
+  --shade: rgba(9, 16, 22, .26);
   position: relative;
   isolation: isolate;
   box-sizing: border-box;
-  padding: var(--rim);
+  overflow: hidden;
+  padding: var(--letterbox) var(--gutter);
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 4px;
   cursor: zoom-in;
-  background-color: var(--glass);
-  background-image:
-    linear-gradient(116deg, transparent 13%, var(--glint) 24%, transparent 34%,
-      transparent 66%, var(--glint) 77%, transparent 84%),
-    linear-gradient(155deg, var(--shade), transparent 23%, var(--shade) 64%, transparent 95%);
-  background-size: 135% 100%, 100% 100%;
-  background-position: 48% 0, center;
-  box-shadow:
-    0 0 0 1px var(--edge),
-    inset 0 1px 1px var(--glint),
-    inset 1px 0 1px var(--glint),
-    inset 0 -1px 1px var(--shade),
-    0 1px 2px var(--contact),
-    0 5px 12px -4px var(--ambient);
-  transition: background-position .45s ease, transform .22s ease, box-shadow .22s ease;
-}
-.figure-button img, html[data-theme="dark"] .figure-button img {
-  display: block;
-  background: white;
-  border-radius: calc(var(--radius) - var(--rim) + 1px);
-  box-shadow: 0 0 0 1px var(--seam), 0 1px 1px var(--glint), 0 -1px 3px var(--shade);
+  background:
+    radial-gradient(ellipse 65% 20% at 18% 0, var(--spill), transparent),
+    radial-gradient(ellipse 58% 18% at 86% 102%, rgb(187 116 58 / 18%), transparent),
+    #0a0c0f;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 26%), 0 8px 16px -8px var(--shade);
+  transition: transform .36s cubic-bezier(.2,.66,.2,1), box-shadow .36s ease;
 }
 html[data-theme="dark"] .figure-button {
-  --glass: rgba(145, 174, 194, .34);
-  --edge: rgba(188, 210, 228, .42);
-  --glint: rgba(237, 248, 255, .48);
-  --shade: rgba(5, 12, 23, .52);
-  --seam: rgba(0, 7, 15, .65);
-  --ambient: rgba(0, 3, 10, .48);
-  --contact: rgba(0, 3, 10, .55);
+  --shade: rgb(0 0 0 / 78%);
+  --spill: rgb(97 157 180 / 32%);
+  background-color: #030507;
 }
-.figure-button:hover { opacity: 1; }
-.figure-button::after {
+.figure-button img, html[data-theme="dark"] .figure-button img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #000, 0 -2px 7px rgb(222 237 255 / 12%);
+}
+
+/* Reflect the lower edge of the loaded thumbnail down into the matte.
+   Its height matches the picture so the reflection starts at the join. */
+.figure-button::before {
   content: "";
   position: absolute;
-  right: -6px;
-  top: -6px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(30, 48, 64, .84) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.65' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3h5v5m0-5-6 6M8 17H3v-5m0 5 6-6'/%3E%3C/svg%3E") center / 15px no-repeat;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 2px 5px rgba(0,18,40,.16);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity .16s ease;
+  inset: calc(100% - var(--letterbox)) var(--gutter) auto;
+  height: calc(100% - 2 * var(--letterbox));
+  transform: scaleY(-1);
+  background: var(--still, none) center / 100% 100% no-repeat;
+  filter: blur(1.7px) saturate(1.45);
+  mask-image: linear-gradient(to top, black, transparent var(--letterbox));
+  -webkit-mask-image: linear-gradient(to top, black, transparent var(--letterbox));
+  opacity: .32;
+  transition: opacity .35s ease;
 }
+.figure-button::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(168 193 205 / 16%);
+  background:
+    linear-gradient(90deg, transparent, #d1edf5a8 17%, transparent 49%) top / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent 51%, #ecd5b44d 80%, transparent) bottom / 100% 1px no-repeat;
+}
+.figure-button:hover { opacity: 1; }
 .figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
-.figure-button:focus-visible::after { opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
   .figure-button:hover {
-    transform: translateY(-1px);
-    background-position: 16% 0, center;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 13px 24px -9px var(--shade);
   }
-  .figure-button:hover::after { opacity: 1; }
+  .figure-button:hover::before { opacity: .48; }
   .figure-button:active { transform: none; }
 }
-
-#figure-dialog {
-  border: 1px solid rgba(82,99,114,.2);
-  border-radius: 12px;
-  box-shadow: 0 20px 80px rgba(13,26,40,.24), 0 3px 14px rgba(13,26,40,.12);
+@media (max-width: 540px) {
+  .figure-button {
+    --letterbox: 13px;
+    --gutter: 4px;
+    width: min(100%, 340px);
+  }
 }
 
-#figure-dialog::backdrop {
-  background: rgba(21,29,39,.58);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
+/* A neutral viewing surround in both themes. Keep the source at its original
+   contrast and leave the caption, the close control and the link off the image. */
+html[data-theme] body.academic-home #figure-dialog {
+  box-sizing: border-box;
+  --screen-height: 68vh;
+  --screen-height: clamp(160px, calc(94dvh - 164px), 70vh);
+  --side-space: clamp(10px, 2vw, 28px);
+  width: calc(var(--screen-height) * var(--frame-ratio, 1) + 2 * var(--side-space));
+  max-width: min(1220px, 96vw);
+  max-height: 94vh;
+  max-height: 94dvh;
+  padding: 44px var(--side-space) 20px;
+  background: #090b0e;
+  color: #f5f5f4;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: 0 24px 100px rgb(0 0 0 / 60%);
 }
-
+html[data-theme] #figure-dialog::backdrop {
+  background: radial-gradient(ellipse at center, rgb(18 22 28 / 86%), rgb(2 3 5 / 97%));
+  -webkit-backdrop-filter: blur(10px) saturate(.4);
+  backdrop-filter: blur(10px) saturate(.4);
+}
+#figure-dialog #figure-full {
+  width: 100%;
+  aspect-ratio: var(--frame-ratio, auto);
+  max-height: var(--screen-height);
+  background-color: #fff;
+  box-shadow: 0 0 38px -9px rgb(201 224 240 / 21%);
+}
+#figure-dialog #figure-caption {
+  max-width: 78ch;
+  margin: 18px auto 0;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+html[data-theme] body.academic-home #figure-status { color: #b8bec6; }
+html[data-theme] body.academic-home #figure-original {
+  color: #bfced8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #figure-dialog .close-figure {
-  border-radius: 50%;
-  color: #697987;
-  transition: color 160ms ease, background-color 160ms ease;
+  width: 42px;
+  height: 42px;
+  right: 4px;
+  top: 1px;
+  color: #c6cdd5;
 }
-
-#figure-dialog .close-figure:hover {
-  color: #293d4b;
-  background: rgba(78,101,121,.08);
+#figure-dialog .close-figure:hover,
+html[data-theme] body.academic-home #figure-original:hover { color: white; }
+@media (prefers-reduced-motion: no-preference) {
+  #figure-dialog[open]::backdrop { animation: house-lights .24s ease-out; }
+  #figure-dialog[open] { animation: screen-in .28s ease-out; }
+  @keyframes house-lights { from { opacity: 0; } }
+  @keyframes screen-in { from { opacity: 0; transform: translateY(4px); } }
 }
-
-@media screen {
-  html[data-theme="dark"] #figure-dialog {
-    border-color: rgba(197,214,229,.2);
-    box-shadow: 0 24px 80px rgba(0,0,0,.4), 0 3px 16px rgba(0,0,0,.3);
-  }
-  html[data-theme="dark"] #figure-dialog::backdrop { background: rgba(5,9,14,.7); }
-  html[data-theme="dark"] #figure-dialog .close-figure { color: #aebfce; }
-  html[data-theme="dark"] #figure-dialog .close-figure:hover {
-    color: #ecf4fa;
-    background: rgba(189,211,230,.09);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .figure-button, .figure-button::after, #figure-dialog .close-figure { transition: none; }
-  .figure-button:hover { transform: none; background-position: 48% 0, center; }
+  .figure-button, .figure-button::before { transition: none; }
+  .figure-button:hover { transform: none; }
 }
 @media print {
-  .figure-button::after { display: none; }
+  .figure-button::before, .figure-button::after { display: none; }
   .figure-button { background: none; padding: 0; box-shadow: none; }
   .figure-button img, html[data-theme="dark"] .figure-button img { box-shadow: none; border-radius: 0; }
 }
