@@ -131,6 +131,20 @@
       "image_full": "img/publication_preview/influence-full.webp"
     },
     {
+      "id": "last",
+      "compact": true,
+      "summary": "LaST uses fixed-size scene and object memory to preserve geometry and appearance when objects reappear after occlusion or time out of view.",
+      "summary_zh": "LaST 用固定大小的场景记忆和物体记忆保留几何与外观信息，让物体在遮挡或离开视野后重新出现时保持一致。",
+      "short": "LaST",
+      "title": "LaST: Latent State Tracking for Persistent Object Memory in Video World Models",
+      "authors": "<strong>Yongxue Xu</strong> and Harry Yang<sup>&dagger;</sup>",
+      "bib": "@misc{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  year={2026},\n  note={Submitted to ICLR 2027. Corresponding author: Harry Yang}\n}",
+      "links": [],
+      "image": "last-demo.png",
+      "venue": "Submitted to ICLR 2027",
+      "venue_zh": "已投稿 ICLR 2027"
+    },
+    {
       "id": "trace",
       "compact": true,
       "summary": "TRACE uses typed motion programs to specify which joints and time intervals to edit across turns, then guides diffusion with a reference motion to preserve the rest.",
