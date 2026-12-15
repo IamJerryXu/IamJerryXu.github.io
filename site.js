@@ -51,22 +51,11 @@ let lastFigureButton = null;
 let figureRequest = 0;
 const figureStatus = document.querySelector('#figure-status');
 const originalLink = document.querySelector('#figure-original');
-// Reuse the decoded responsive source, including after a viewport change.
-// Do not request original artwork before the reader opens a figure.
-document.querySelectorAll('.figure-button img').forEach(image => {
-  const reflect = () => {
-    if (image.naturalWidth && image.currentSrc) {
-      image.parentElement.style.setProperty('--still', 'url(' + JSON.stringify(image.currentSrc) + ')');
-    }
-  };
-  image.addEventListener('load', reflect);
-  if (image.complete) reflect();
-});
 document.querySelectorAll('[data-figure]').forEach(button => button.addEventListener('click', () => {
   const request = ++figureRequest;
   lastFigureButton = button;
   const thumbnail = button.querySelector('img');
-  // Reserve the final projection area while the full image decodes.
+  // Reserve the image space while the full image decodes.
   const ratio = Number(thumbnail.getAttribute('width')) / Number(thumbnail.getAttribute('height'));
   dialog.style.setProperty('--frame-ratio', Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
   // A fresh image node prevents the browser from painting the previous figure

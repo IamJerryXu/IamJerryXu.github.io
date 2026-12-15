@@ -1,88 +1,32 @@
-/* Shallow black screening matte. The only filtered pixels are in the reflection. */
+/* Let the artwork sit directly alongside the citation. */
 .figure-button {
-  --gutter: 3px;
-  --letterbox: 10px;
-  --spill: rgba(62, 108, 124, .22);
-  --shade: rgba(9, 16, 22, .26);
-  position: relative;
-  isolation: isolate;
   box-sizing: border-box;
-  overflow: hidden;
-  padding: var(--letterbox) var(--gutter);
+  padding: 4px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 0 0 1px var(--home-outline), 0 2px 5px hsl(var(--home-shadow) / .055);
   cursor: zoom-in;
-  background:
-    radial-gradient(ellipse 65% 20% at 18% 0, var(--spill), transparent),
-    radial-gradient(ellipse 58% 18% at 86% 102%, rgb(187 116 58 / 18%), transparent),
-    #0a0c0f;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 26%), 0 8px 16px -8px var(--shade);
-  transition: transform .36s cubic-bezier(.2,.66,.2,1), box-shadow .36s ease;
-}
-html[data-theme="dark"] .figure-button {
-  --shade: rgb(0 0 0 / 78%);
-  --spill: rgb(97 157 180 / 32%);
-  background-color: #030507;
+  transition: box-shadow .2s ease;
 }
 .figure-button img, html[data-theme="dark"] .figure-button img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 1px;
-  background: #fff;
-  box-shadow: 0 0 0 1px #000, 0 -2px 7px rgb(222 237 255 / 12%);
+  box-shadow: none;
+  border-radius: 2px;
 }
-
-/* Reflect the lower edge of the loaded thumbnail down into the matte.
-   Its height matches the picture so the reflection starts at the join. */
-.figure-button::before {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: calc(100% - var(--letterbox)) var(--gutter) auto;
-  height: calc(100% - 2 * var(--letterbox));
-  transform: scaleY(-1);
-  background: var(--still, none) center / 100% 100% no-repeat;
-  filter: blur(1.7px) saturate(1.45);
-  mask-image: linear-gradient(to top, black, transparent var(--letterbox));
-  -webkit-mask-image: linear-gradient(to top, black, transparent var(--letterbox));
-  opacity: .32;
-  transition: opacity .35s ease;
+.figure-button:hover {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--home-link), 0 3px 9px hsl(var(--home-shadow) / .09);
 }
-.figure-button::after {
-  content: "";
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(168 193 205 / 16%);
-  background:
-    linear-gradient(90deg, transparent, #d1edf5a8 17%, transparent 49%) top / 100% 1px no-repeat,
-    linear-gradient(90deg, transparent 51%, #ecd5b44d 80%, transparent) bottom / 100% 1px no-repeat;
-}
-.figure-button:hover { opacity: 1; }
 .figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) {
-  .figure-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgb(0 0 0 / 18%), 0 13px 24px -9px var(--shade);
-  }
-  .figure-button:hover::before { opacity: .48; }
-  .figure-button:active { transform: none; }
-}
 @media (max-width: 540px) {
-  .figure-button {
-    --letterbox: 13px;
-    --gutter: 4px;
-    width: min(100%, 340px);
-  }
+  .figure-button { width: min(100%, 340px); }
+}
+@media print {
+  .figure-button { box-shadow: none; padding: 0; }
 }
 
-/* A neutral viewing surround in both themes. Keep the source at its original
-   contrast and leave the caption, the close control and the link off the image. */
+/* The page supplies the backdrop. Keep a single surface for the figure. */
 html[data-theme] body.academic-home #figure-dialog {
-  box-sizing: border-box;
   --screen-height: 68vh;
   --screen-height: clamp(160px, calc(94dvh - 164px), 70vh);
   --side-space: clamp(10px, 2vw, 28px);
@@ -91,57 +35,35 @@ html[data-theme] body.academic-home #figure-dialog {
   max-height: 94vh;
   max-height: 94dvh;
   padding: 44px var(--side-space) 20px;
-  background: #090b0e;
-  color: #f5f5f4;
+  background: transparent;
+  color: #fff;
   border: 0;
-  border-radius: 4px;
-  box-shadow: 0 24px 100px rgb(0 0 0 / 60%);
 }
 html[data-theme] #figure-dialog::backdrop {
-  background: radial-gradient(ellipse at center, rgb(18 22 28 / 86%), rgb(2 3 5 / 97%));
-  -webkit-backdrop-filter: blur(10px) saturate(.4);
-  backdrop-filter: blur(10px) saturate(.4);
+  background: rgb(16 20 41 / 78%);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
+html[data-theme="dark"] #figure-dialog::backdrop { background: rgb(9 10 19 / 82%); }
 #figure-dialog #figure-full {
   width: 100%;
   aspect-ratio: var(--frame-ratio, auto);
   max-height: var(--screen-height);
-  background-color: #fff;
-  box-shadow: 0 0 38px -9px rgb(201 224 240 / 21%);
+  background: white;
+  border-radius: 6px;
 }
 #figure-dialog #figure-caption {
   max-width: 78ch;
-  margin: 18px auto 0;
+  margin: 16px auto 0;
   line-height: 1.4;
   text-wrap: balance;
 }
-html[data-theme] body.academic-home #figure-status { color: #b8bec6; }
-html[data-theme] body.academic-home #figure-original {
-  color: #bfced8;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
+html[data-theme] body.academic-home #figure-status,
+html[data-theme] body.academic-home #figure-original { color: #dbe2f5; }
 #figure-dialog .close-figure {
   width: 42px;
   height: 42px;
-  right: 4px;
+  right: max(0px, calc(var(--side-space) - 12px));
   top: 1px;
-  color: #c6cdd5;
-}
-#figure-dialog .close-figure:hover,
-html[data-theme] body.academic-home #figure-original:hover { color: white; }
-@media (prefers-reduced-motion: no-preference) {
-  #figure-dialog[open]::backdrop { animation: house-lights .24s ease-out; }
-  #figure-dialog[open] { animation: screen-in .28s ease-out; }
-  @keyframes house-lights { from { opacity: 0; } }
-  @keyframes screen-in { from { opacity: 0; transform: translateY(4px); } }
-}
-@media (prefers-reduced-motion: reduce) {
-  .figure-button, .figure-button::before { transition: none; }
-  .figure-button:hover { transform: none; }
-}
-@media print {
-  .figure-button::before, .figure-button::after { display: none; }
-  .figure-button { background: none; padding: 0; box-shadow: none; }
-  .figure-button img, html[data-theme="dark"] .figure-button img { box-shadow: none; border-radius: 0; }
+  color: inherit;
 }
