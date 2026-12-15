@@ -135,3 +135,7 @@ including six newly introduced characters. Serif: 251,884 bytes; Sans:
 weight-400 subsets, and rebuilt the archive. Each cmap covers all 1385 Han
 characters in the generated archive, including four new ones; both contain 1437
 codepoints. Serif: 253,564 bytes; Sans: 198,688 bytes.
+
+2026-12-15 refresh: verified both upstream hashes and rebuilt both weight-400
+subsets. Each cmap covers all 1388 archive Han characters (three new) and
+contains 1442 codepoints. Serif: 254,260 bytes; Sans: 199,404 bytes.
