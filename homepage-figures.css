@@ -3,11 +3,40 @@
   .page__content #publications .paper {
     grid-template-columns: calc(40% + 3px) minmax(0, 1fr);
     column-gap: clamp(20px, 2.2vw, 32px);
-    align-items: center;
+    align-items: start;
   }
   .paper .figure-button { width: 100%; }
-  .paper h3 { text-wrap: balance; }
-  .paper:has(.citation[open]) .figure-button { align-self: start; }
+  /* Keep the first title line level with the method ribbon on every row. */
+  .paper .paper-body { padding-top: var(--label-inset); }
+}
+@media screen {
+  #publications .paper { --label-inset: clamp(8px, 1vw, 13px); }
+  #publications .paper-body {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  #publications .paper h3 {
+    font-size: clamp(18px, 1.6vw, 20px);
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -.012em;
+    text-wrap: balance;
+    margin: 0 0 9px;
+  }
+  #publications .paper .authors {
+    font-size: clamp(16px, 1.33vw, 17px);
+    line-height: 1.45;
+    margin: 0;
+    text-wrap: pretty;
+  }
+  #publications .paper .venue {
+    font-size: 16px;
+    line-height: 1.4;
+    margin: 5px 0 0;
+    color: var(--home-muted);
+  }
+  #publications .paper-links { margin-top: 15px; font-size: 15px; }
 }
 /* White paper under a thin cut edge. Keep type and image on one surface. */
 .paper .figure-button {
@@ -37,7 +66,7 @@ html[data-theme="dark"] .paper .figure-button {
 .figure-method {
   position: absolute;
   z-index: 1;
-  top: clamp(8px, 1vw, 13px);
+  top: var(--label-inset, 13px);
   left: clamp(-13px, -1vw, -8px);
   box-sizing: border-box;
   max-width: 100%;
