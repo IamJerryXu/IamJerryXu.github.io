@@ -61,9 +61,8 @@ def paper_control(label, kind='link'):
  return f'<span class="paper-control-face"><span>{label}</span><svg class="paper-control-icon paper-control-icon--{kind}" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[kind]}</svg></span>'
 
 def paper(p):
- links=''
- for label,url in p['links']:
-  links+=f'<a class="paper-control" href="{e(url)}" target="_blank" rel="noopener noreferrer">{paper_control(e(label))}</a> '
+ links=''.join(f'<a href="{e(url)}" target="_blank" rel="noopener noreferrer">{e(label)}</a>' for label,url in p['links'])
+ summary='<ul class="paper-summary"><li>'+tr(p['summary'],p['summary_zh'])+'</li></ul>' if p.get('summary') else ''
  title=e(p['title'])
  if p['links']:title=f'<a href="{e(p["links"][0][1])}" target="_blank" rel="noopener noreferrer">{title}</a>'
  venue=tr(p['venue'],p['venue_zh']) if p.get('venue') else ''
@@ -72,7 +71,7 @@ def paper(p):
  return f'''<article class="paper" id="{p['id']}">
  <button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>
  <div class="paper-body"><h3>{title}</h3><p class="authors">{p['authors']}</p>{venue_html}
- <div class="paper-links">{links}<details class="citation"><summary class="paper-control">{paper_control("BibTeX", "disclosure")}</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details></div></div></article>'''
+ <div class="paper-links">{links}<details class="citation"><summary>BibTeX</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details></div>{summary}</div></article>'''
 nav=''.join(f'<a href="#{id}">'+tr(en,zh)+'</a>' for id,en,zh in [('about','About','关于'),('news','News','动态'),('publications','Publications','论文'),('education','Education','教育'),('honors','Honors','荣誉')])
 icons={
 'email':'<path d="M3 5h18v14H3z"/><path d="m3 5 9 7 9-7"/>',

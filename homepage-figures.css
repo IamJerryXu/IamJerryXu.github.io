@@ -10,31 +10,81 @@
   .paper .paper-body { padding-top: var(--label-inset); }
 }
 @media screen {
-  #publications .paper { --label-inset: clamp(8px, 1vw, 13px); }
+  #publications .publication-note { margin-bottom: 0; }
+  #publications .paper {
+    --label-inset: clamp(8px, 1vw, 13px);
+    margin: 0;
+    padding-block: clamp(22px, 2.35vw, 30px);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  #publications .paper + .paper {
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  }
   #publications .paper-body {
     min-width: 0;
     text-align: left;
     overflow-wrap: anywhere;
   }
   #publications .paper h3 {
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1.45;
-    margin: 0 0 7px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    margin: 0 0 .45em;
+    text-wrap: pretty;
   }
   #publications .paper .authors {
-    font-size: 15px;
-    line-height: 1.5;
-    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0 0 .5em;
     text-wrap: pretty;
   }
   #publications .paper .venue {
-    font-size: 15px;
-    line-height: 1.5;
-    margin: 5px 0 0;
+    display: inline-block;
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0 .65em 0 0;
     color: var(--home-muted);
   }
-  #publications .paper-links { margin-top: 12px; font-size: 14px; }
+  #publications .paper-links {
+    display: inline;
+    margin: 0;
+    font: inherit;
+  }
+  #publications .paper h3 a,
+  #publications .paper-links > a,
+  #publications .citation summary {
+    color: var(--home-link);
+    text-decoration: none;
+    text-underline-offset: .18em;
+  }
+  #publications .paper-links > a,
+  #publications .citation summary {
+    margin: 0;
+    font-weight: 700;
+  }
+  #publications .paper-links > a::after {
+    content: "";
+    display: inline-block;
+    height: .85em;
+    margin-inline: .55em;
+    border-inline-end: 1px solid var(--home-muted);
+    vertical-align: -.04em;
+  }
+  #publications .paper-body :is(a, summary):is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+  #publications .paper-summary {
+    margin: .55em 0 0;
+    padding: 0 0 0 1.25em;
+    list-style: disc;
+    font: inherit;
+  }
+  #publications .paper-summary li {
+    margin: 0;
+    font: inherit;
+    text-wrap: pretty;
+  }
 }
 /* White paper under a thin cut edge. Keep type and image on one surface. */
 .paper .figure-button {
@@ -115,10 +165,15 @@ html[data-theme="dark"] .paper .figure-button {
 .paper .figure-button:hover { opacity: 1; }
 .paper .figure-button:focus-visible { outline: 2px solid var(--home-link); outline-offset: 4px; }
 @media screen and (max-width: 640px) {
-  .page__content #publications .paper { display: block; }
+  .page__content #publications .paper {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  #publications .paper-body { order: -1; width: 100%; }
   .paper .figure-button {
     width: min(100%, 500px);
-    margin-bottom: 21px;
+    margin: 0 auto 5px;
     box-shadow: 0 0 0 1px #28374719, 1px 3px 2px #151d2529,
       1px 7px 5px -1px var(--contact), 1px 12px 6px -2px var(--penumbra);
   }
