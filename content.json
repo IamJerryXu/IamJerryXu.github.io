@@ -86,6 +86,11 @@
     },
     {
       "id": "posreasoner",
+      "demo": {
+        "preview": "video/posreasoner-state-exposure-preview.mp4",
+        "full": "video/posreasoner-state-exposure.mp4",
+        "poster": "video/posreasoner-state-exposure-poster.jpg"
+      },
       "summary": "POSReasoner verifies each object state update before storing it in memory, helping frozen segmentation models recover object identities after occlusion.",
       "summary_zh": "POSReasoner 在更新记忆前核验物体的状态变化，无需调整分割模型参数，就能更准确地识别遮挡后重新出现的物体。",
       "short": "POSReasoner",
