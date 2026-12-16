@@ -85,25 +85,12 @@
       "image_full": "img/publication_preview/lmm-track4d-figure1-full.webp"
     },
     {
-      "id": "evigda",
-      "summary": "EviGDA transfers a node classifier to an unlabeled target graph by fusing predictions from a graph model and a feature-only model after training.",
-      "summary_zh": "EviGDA 将节点分类器从有标签的源图迁移到无标签的目标图，训练后融合图模型与纯特征模型的预测。",
-      "short": "EviGDA",
-      "title": "Graph Domain Adaptation Does Not End with Representation Learning",
-      "authors": "Ziqian Liu<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Enze Zhang, Jiaqi Zhang, Hao Wang, and Maolin Wang<sup>&dagger;</sup>",
-      "bib": "@article{liu2026evigda,\n  title={Graph Domain Adaptation Does Not End with Representation Learning},\n  author={Liu, Ziqian and Xu, Yongxue and Zhang, Enze and Zhang, Jiaqi and Wang, Hao and Wang, Maolin},\n  journal={arXiv preprint arXiv:2609.25692},\n  url={https://arxiv.org/abs/2609.25692},\n  note={Submitted to ICLR 2027. Equal contribution: Ziqian Liu and Yongxue Xu. Corresponding author: Maolin Wang},\n  year={2026}\n}",
-      "links": [
-        [
-          "arXiv",
-          "https://arxiv.org/abs/2609.25692"
-        ]
-      ],
-      "image": "evigda-overview.png",
-      "venue": "Submitted to ICLR 2027",
-      "venue_zh": "已投稿 ICLR 2027"
-    },
-    {
       "id": "posreasoner",
+      "demo": {
+        "preview": "video/posreasoner-preview.mp4",
+        "full": "video/posreasoner-720p.mp4",
+        "poster": "video/posreasoner-poster.jpg"
+      },
       "summary": "POSReasoner verifies each object state update before storing it in memory, helping frozen segmentation models recover object identities after occlusion.",
       "summary_zh": "POSReasoner 在更新记忆前核验物体的状态变化，无需调整分割模型参数，就能更准确地识别遮挡后重新出现的物体。",
       "short": "POSReasoner",
@@ -120,6 +107,24 @@
       "venue": "",
       "venue_zh": "",
       "image_full": "img/publication_preview/posreasoner-full.png"
+    },
+    {
+      "id": "evigda",
+      "summary": "EviGDA transfers a node classifier to an unlabeled target graph by fusing predictions from a graph model and a feature-only model after training.",
+      "summary_zh": "EviGDA 将节点分类器从有标签的源图迁移到无标签的目标图，训练后融合图模型与纯特征模型的预测。",
+      "short": "EviGDA",
+      "title": "Graph Domain Adaptation Does Not End with Representation Learning",
+      "authors": "Ziqian Liu<sup>*</sup>, <strong>Yongxue Xu<sup>*</sup></strong>, Enze Zhang, Jiaqi Zhang, Hao Wang, and Maolin Wang<sup>&dagger;</sup>",
+      "bib": "@article{liu2026evigda,\n  title={Graph Domain Adaptation Does Not End with Representation Learning},\n  author={Liu, Ziqian and Xu, Yongxue and Zhang, Enze and Zhang, Jiaqi and Wang, Hao and Wang, Maolin},\n  journal={arXiv preprint arXiv:2609.25692},\n  url={https://arxiv.org/abs/2609.25692},\n  note={Submitted to ICLR 2027. Equal contribution: Ziqian Liu and Yongxue Xu. Corresponding author: Maolin Wang},\n  year={2026}\n}",
+      "links": [
+        [
+          "arXiv",
+          "https://arxiv.org/abs/2609.25692"
+        ]
+      ],
+      "image": "evigda-overview.png",
+      "venue": "Submitted to ICLR 2027",
+      "venue_zh": "已投稿 ICLR 2027"
     },
     {
       "id": "influence",

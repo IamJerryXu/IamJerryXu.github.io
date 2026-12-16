@@ -59,7 +59,8 @@ function startPreview(video) {
     video.play().catch(() => {}); // The poster and play control remain available.
   }
 }
-document.querySelectorAll('.demo-preview').forEach(video => {
+const demoPreviews = document.querySelectorAll('.demo-preview');
+demoPreviews.forEach(video => {
   const toggle = video.closest('.demo-frame').querySelector('.demo-toggle');
   function updateToggle() {
     toggle.classList.toggle('is-paused', video.paused);
@@ -93,6 +94,7 @@ document.querySelectorAll('.demo-preview').forEach(video => {
 document.querySelectorAll('[data-figure]').forEach(button => button.addEventListener('click', () => {
   const request = ++figureRequest;
   lastFigureButton = button;
+  demoPreviews.forEach(video => video.pause());
   const thumbnail = button.querySelector('img, video');
   // Reserve the image space while the full image decodes.
   const ratio = Number(thumbnail.getAttribute('width')) / Number(thumbnail.getAttribute('height'));
@@ -103,7 +105,6 @@ document.querySelectorAll('[data-figure]').forEach(button => button.addEventList
   originalLink.hidden = isDemo;
   demoLink.hidden = !isDemo;
   if (isDemo) {
-    thumbnail.pause();
     const player = document.createElement('video');
     player.id = 'figure-full';
     player.controls = true;
@@ -162,8 +163,8 @@ dialog.addEventListener('close', () => {
     fullFigure.pause();
     fullFigure.removeAttribute('src');
     fullFigure.load();
-    startPreview(lastFigureButton.querySelector('video'));
   }
+  demoPreviews.forEach(startPreview);
   lastFigureButton?.focus({preventScroll:true});
 });
 document.querySelectorAll('.copy-bib').forEach(button => button.addEventListener('click', async () => {
