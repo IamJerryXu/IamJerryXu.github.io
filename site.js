@@ -51,13 +51,72 @@ let lastFigureButton = null;
 let figureRequest = 0;
 const figureStatus = document.querySelector('#figure-status');
 const originalLink = document.querySelector('#figure-original');
+const demoLink = document.querySelector('#demo-original');
+const pausedByUser = new WeakSet();
+function startPreview(video) {
+  if (!pausedByUser.has(video) && !dialog.open && !document.hidden) {
+    video.muted = true;
+    video.play().catch(() => {}); // The poster and play control remain available.
+  }
+}
+document.querySelectorAll('.demo-preview').forEach(video => {
+  const toggle = video.closest('.demo-frame').querySelector('.demo-toggle');
+  function updateToggle() {
+    toggle.classList.toggle('is-paused', video.paused);
+    toggle.setAttribute('aria-label', video.paused ? 'Play preview / 播放预览' : 'Pause preview / 暂停预览');
+  }
+  video.addEventListener('play', updateToggle);
+  video.addEventListener('pause', updateToggle);
+  toggle.addEventListener('click', () => {
+    if (video.paused) {
+      pausedByUser.delete(video);
+      startPreview(video);
+    } else {
+      pausedByUser.add(video);
+      video.pause();
+    }
+  });
+  toggle.hidden = false;
+  updateToggle();
+  startPreview(video);
+  // Some mobile browsers defer autoplay until the first visible frame.
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && video.paused) startPreview(video);
+    }).observe(video);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    else startPreview(video);
+  });
+});
 document.querySelectorAll('[data-figure]').forEach(button => button.addEventListener('click', () => {
   const request = ++figureRequest;
   lastFigureButton = button;
-  const thumbnail = button.querySelector('img');
+  const thumbnail = button.querySelector('img, video');
   // Reserve the image space while the full image decodes.
   const ratio = Number(thumbnail.getAttribute('width')) / Number(thumbnail.getAttribute('height'));
   dialog.style.setProperty('--frame-ratio', Number.isFinite(ratio) && ratio > 0 ? ratio : 1);
+  const isDemo = thumbnail instanceof HTMLVideoElement;
+  document.querySelector('#figure-caption').textContent = button.dataset.caption;
+  figureStatus.textContent = '';
+  originalLink.hidden = isDemo;
+  demoLink.hidden = !isDemo;
+  if (isDemo) {
+    thumbnail.pause();
+    const player = document.createElement('video');
+    player.id = 'figure-full';
+    player.controls = true;
+    player.playsInline = true;
+    player.poster = thumbnail.poster;
+    player.setAttribute('aria-label', button.dataset.caption);
+    player.src = demoLink.href = button.dataset.figure;
+    fullFigure.replaceWith(player);
+    fullFigure = player;
+    dialog.showModal();
+    player.play().catch(() => {}); // Native controls allow manual playback.
+    return;
+  }
   // A fresh image node prevents the browser from painting the previous figure
   // while the newly selected image is still loading.
   const preview = new Image();
@@ -66,9 +125,7 @@ document.querySelectorAll('[data-figure]').forEach(button => button.addEventList
   preview.src = thumbnail.currentSrc || thumbnail.src;
   fullFigure.replaceWith(preview);
   fullFigure = preview;
-  document.querySelector('#figure-caption').textContent = button.dataset.caption;
   originalLink.href = button.dataset.figure;
-  figureStatus.textContent = '';
   dialog.showModal();
   if (new URL(button.dataset.figure, document.baseURI).href === preview.src) return;
   figureStatus.textContent = document.documentElement.lang === 'en' ? 'Loading full-size image…' : '正在加载高清图…';
@@ -101,6 +158,12 @@ dialog.addEventListener('close', () => {
   if (dialog.open) return;
   ++figureRequest;
   figureStatus.textContent = '';
+  if (fullFigure instanceof HTMLVideoElement) {
+    fullFigure.pause();
+    fullFigure.removeAttribute('src');
+    fullFigure.load();
+    startPreview(lastFigureButton.querySelector('video'));
+  }
   lastFigureButton?.focus({preventScroll:true});
 });
 document.querySelectorAll('.copy-bib').forEach(button => button.addEventListener('click', async () => {

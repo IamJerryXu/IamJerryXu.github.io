@@ -76,8 +76,16 @@ def paper(p):
  <div class="paper-links">{links}{figure}{citation}</div>{summary}
  </details></li>'''
  venue_html=f'<p class="venue">{venue}</p>' if venue else ''
+ if p.get('demo'):
+  demo=p['demo']
+  media=f'''<div class="demo-frame">
+  <button class="figure-button" type="button" data-figure="assets/{e(demo['full'])}" data-caption="{e(p['title'])}" aria-label="Play full demo: {e(p['short'])}" aria-haspopup="dialog"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><video class="demo-preview" aria-hidden="true" muted autoplay playsinline loop preload="auto" width="640" height="360" poster="assets/{e(demo['poster'])}" src="assets/{e(demo['preview'])}"></video></button>
+  <button class="demo-toggle" type="button" aria-label="Pause preview / 暂停预览" hidden><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path class="pause-icon" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="play-icon" d="M4 2l10 6-10 6z"/></svg></button>
+ </div>'''
+ else:
+  media=f'''<button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>'''
  return f'''<article class="paper" id="{p['id']}">
- <button class="figure-button" type="button" data-figure="assets/{p.get('image_full',p['image'])}" data-caption="{e(p['title'])}" aria-label="Enlarge figure: {e(p['short'])}"><span class="figure-method" aria-hidden="true">{e(p.get("figure_label",p["short"]))}</span><img {preview_attrs("papers", p["id"], PAPER_SIZES)} alt="{e(p['short'])} overview" loading="lazy" decoding="async"></button>
+ {media}
  <div class="paper-body"><h3>{title}</h3><p class="authors">{p['authors']}</p>{venue_html}
  <div class="paper-links">{links}{citation}</div>{summary}</div></article>'''
 
@@ -168,7 +176,7 @@ body=f'''<!doctype html>
 <section id="internships"><h2>{tr('Internships','实习经历')}</h2><ul class="internship-list">{''.join(internship(n) for n in D['internships'])}</ul></section>
 </div></div></main></div>
 {home_footer}
-<dialog id="figure-dialog" aria-labelledby="figure-caption"><button class="close-figure" type="button" aria-label="Close figure">×</button><img id="figure-full" alt=""><p id="figure-caption"></p><p id="figure-status" role="status"></p><a id="figure-original" target="_blank" rel="noopener">{tr("Open full-size image","查看原尺寸图片")}</a></dialog>
+<dialog id="figure-dialog" aria-labelledby="figure-caption"><button class="close-figure" type="button" aria-label="Close figure">×</button><img id="figure-full" alt=""><p id="figure-caption"></p><p id="figure-status" role="status"></p><a id="figure-original" target="_blank" rel="noopener">{tr("Open full-size image","查看原尺寸图片")}</a><a id="demo-original" hidden target="_blank" rel="noopener">{tr("Open 720p video","打开 720p 视频")}</a></dialog>
 <dialog id="wechat-dialog" aria-labelledby="wechat-title"><button id="wechat-close" type="button" aria-label="Close WeChat QR code">×</button><h2 id="wechat-title">{tr('Connect on WeChat','添加微信')}</h2><img src="assets/wechat-card.webp" loading="lazy" decoding="async" alt="Yongxue Xu's WeChat QR code" width="720" height="917"><p>{tr('Scan the QR code to add me on WeChat.','扫描二维码，添加我的微信。')}</p></dialog>
 <script>{(ROOT/"homepage-layout-init.js").read_text()}</script></body></html>'''
 (ROOT/'index.html').write_text(body)

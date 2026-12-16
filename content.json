@@ -58,6 +58,11 @@
   "papers": [
     {
       "id": "track4d",
+      "demo": {
+        "preview": "video/track4d-preview.mp4",
+        "full": "video/track4d-720p.mp4",
+        "poster": "video/track4d-poster.jpg"
+      },
       "summary": "LMM-Track4D maintains object states across dialogue turns to answer spatiotemporal questions about multi-view videos and predict 3D trajectories for the queried objects.",
       "summary_zh": "LMM-Track4D 在多轮对话中持续跟踪物体状态，回答多视角视频中的时空问题，并预测问题所指物体的三维轨迹。",
       "short": "LMM-Track4D",

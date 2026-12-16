@@ -263,3 +263,34 @@ html[data-theme="dark"] #publications .record-title { color: #aec8f0; }
 @media screen and (max-width: 640px) {
   #publications .paper-list { padding-left: 1.25em; }
 }
+
+/* Use the same glass edge as the figures, with controls outside the video. */
+.demo-frame { position: relative; min-width: 0; }
+.paper .demo-frame .figure-button { width: 100%; margin: 0; }
+.demo-preview { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #0d121a; }
+.demo-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 8px;
+  line-height: 0;
+  border: 0;
+  border-radius: 2px;
+  color: white;
+  background: rgb(8 16 32 / 70%);
+  cursor: pointer;
+}
+.demo-toggle .play-icon, .demo-toggle.is-paused .pause-icon { display: none; }
+.demo-toggle.is-paused .play-icon { display: block; }
+@media (hover: hover) and (pointer: fine) {
+  .demo-frame:not(:hover):not(:focus-within) .demo-toggle:not(.is-paused) { opacity: 0; }
+}
+@media screen and (max-width: 640px) {
+  .demo-frame { width: min(100%, 500px); margin: 0 auto 5px; }
+}
+#figure-dialog video#figure-full { height: auto; background: #080a0d; }
+html[data-theme] body.academic-home #demo-original:not([hidden]) {
+  display: block; text-align: center; font-size: 13px; margin-top: 7px; color: #dbe2f5;
+}
+#figure-dialog [hidden] { display: none; }
+@media print { .demo-toggle { display: none; } }
