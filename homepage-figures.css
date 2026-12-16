@@ -128,6 +128,11 @@ html[data-theme="dark"] .paper .figure-button {
   pointer-events: none;
   transition: opacity .16s ease;
 }
+/* Clear the source graph label at the top left of the EviGDA figure. */
+#evigda .figure-method { top: 0; transform: translateY(-55%); }
+@media screen and (max-width: 640px) {
+  #evigda .figure-button { margin-top: 10px; }
+}
 @media (hover: hover) and (pointer: fine) {
   .paper .figure-button:hover .figure-method { opacity: 0; transition-delay: .3s; }
 }
