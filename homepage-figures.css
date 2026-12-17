@@ -230,12 +230,12 @@ html[data-theme] body.academic-home #figure-original { color: #dbe2f5; }
 
 /* Keep the conference name inline with the citation and news text. */
 .venue-accent {
-  color: #a04039;
+  color: #254678;
   font-weight: 700;
   font-style: normal;
   white-space: nowrap;
 }
-html[data-theme="dark"] .venue-accent { color: #e8a18b; }
+html[data-theme="dark"] .venue-accent { color: #aec8f0; }
 
 /* Additional papers use a single, hanging bibliographic line. */
 #publications .paper-list {
