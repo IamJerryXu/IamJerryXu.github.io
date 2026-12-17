@@ -1,22 +1,28 @@
 {
   "papers": {
     "last": {
-      "source": "last-demo.png",
-      "originalBytes": 3636260,
-      "originalWidth": 2400,
-      "originalHeight": 999,
+      "source": "img/publication_preview/last-method-full.webp",
+      "originalBytes": 916888,
+      "originalWidth": 3200,
+      "originalHeight": 1616,
       "variants": [
         {
           "src": "previews/last-420.webp",
           "width": 420,
-          "height": 175,
-          "bytes": 38164
+          "height": 212,
+          "bytes": 26166
         },
         {
           "src": "previews/last-630.webp",
           "width": 630,
-          "height": 262,
-          "bytes": 79112
+          "height": 318,
+          "bytes": 51244
+        },
+        {
+          "src": "previews/last-1000.webp",
+          "width": 1000,
+          "height": 505,
+          "bytes": 96062
         }
       ]
     },

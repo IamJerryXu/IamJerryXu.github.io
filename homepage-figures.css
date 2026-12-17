@@ -128,6 +128,11 @@ html[data-theme="dark"] .paper .figure-button {
   pointer-events: none;
   transition: opacity .16s ease;
 }
+/* LaST's first panel starts at the top edge. Keep its labels visible. */
+@media screen {
+  #last .figure-button { padding-top: 34px; }
+  #last .figure-method { top: 5px; }
+}
 @media (hover: hover) and (pointer: fine) {
   .paper .figure-button:hover .figure-method { opacity: 0; transition-delay: .3s; }
 }

@@ -62,6 +62,20 @@
   ],
   "papers": [
     {
+      "id": "last",
+      "summary": "LaST uses fixed-size scene and object memory to preserve geometry and appearance when objects reappear after occlusion or time out of view.",
+      "summary_zh": "LaST 用固定大小的场景记忆和物体记忆保留几何与外观信息，让物体在遮挡或离开视野后重新出现时保持一致。",
+      "short": "LaST",
+      "title": "LaST: Latent State Tracking for Persistent Object Memory in Video World Models",
+      "authors": "<strong>Yongxue Xu</strong> and Harry Yang<sup>&dagger;</sup>",
+      "bib": "@inproceedings{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  booktitle={International Conference on Learning Representations},\n  year={2027},\n  note={Corresponding author: Harry Yang}\n}",
+      "links": [],
+      "image": "img/publication_preview/last-method-full.webp",
+      "highlight_venue": true,
+      "venue": "ICLR 2027",
+      "venue_zh": "ICLR 2027"
+    },
+    {
       "id": "track4d",
       "demo": {
         "preview": "video/track4d-preview.mp4",
@@ -146,21 +160,6 @@
       "venue": "IEEE Transactions on Network Science and Engineering · Under review",
       "venue_zh": "IEEE Transactions on Network Science and Engineering · 审稿中",
       "image_full": "img/publication_preview/influence-full.webp"
-    },
-    {
-      "id": "last",
-      "compact": true,
-      "summary": "LaST uses fixed-size scene and object memory to preserve geometry and appearance when objects reappear after occlusion or time out of view.",
-      "summary_zh": "LaST 用固定大小的场景记忆和物体记忆保留几何与外观信息，让物体在遮挡或离开视野后重新出现时保持一致。",
-      "short": "LaST",
-      "title": "LaST: Latent State Tracking for Persistent Object Memory in Video World Models",
-      "authors": "<strong>Yongxue Xu</strong> and Harry Yang<sup>&dagger;</sup>",
-      "bib": "@inproceedings{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  booktitle={International Conference on Learning Representations},\n  year={2027},\n  note={Corresponding author: Harry Yang}\n}",
-      "links": [],
-      "image": "last-demo.png",
-      "highlight_venue": true,
-      "venue": "ICLR 2027",
-      "venue_zh": "ICLR 2027"
     },
     {
       "id": "trace",
