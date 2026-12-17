@@ -67,6 +67,7 @@ def paper(p):
  title=e(p['title'])
  if p['links']:title=f'<a href="{e(p["links"][0][1])}" target="_blank" rel="noopener noreferrer">{title}</a>'
  venue=tr(p['venue'],p['venue_zh']) if p.get('venue') else ''
+ if venue and p.get('highlight_venue'):venue=f'<span class="venue-accent">{venue}</span>'
  if p['id']=='road':venue+='<span class="award"> · '+tr('Best Paper Award','最佳论文奖')+'</span>'
  if p.get('compact'):
   status=f', <strong>{venue}</strong>' if venue else ''

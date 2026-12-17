@@ -16,8 +16,8 @@
   "news": [
     [
       "2026-12-17",
-      "Three papers accepted at <strong>ICLR 2027</strong>! 🎉🎉🎉",
-      "三篇论文被 <strong>ICLR 2027</strong> 录用！ 🎉🎉🎉"
+      "Three papers accepted at <strong class=\"venue-accent\">ICLR 2027</strong>! 🎉🎉🎉",
+      "三篇论文被 <strong class=\"venue-accent\">ICLR 2027</strong> 录用！ 🎉🎉🎉"
     ],
     [
       "2026-10-19",
@@ -85,6 +85,7 @@
         ]
       ],
       "image": "lmm-track4d-figure1.webp",
+      "highlight_venue": true,
       "venue": "ICLR 2027",
       "venue_zh": "ICLR 2027",
       "image_full": "img/publication_preview/lmm-track4d-figure1-full.webp"
@@ -128,6 +129,7 @@
         ]
       ],
       "image": "evigda-overview.png",
+      "highlight_venue": true,
       "venue": "ICLR 2027",
       "venue_zh": "ICLR 2027"
     },
@@ -156,6 +158,7 @@
       "bib": "@inproceedings{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  booktitle={International Conference on Learning Representations},\n  year={2027},\n  note={Corresponding author: Harry Yang}\n}",
       "links": [],
       "image": "last-demo.png",
+      "highlight_venue": true,
       "venue": "ICLR 2027",
       "venue_zh": "ICLR 2027"
     },
