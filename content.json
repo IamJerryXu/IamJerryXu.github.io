@@ -92,6 +92,11 @@
     },
     {
       "id": "last",
+      "demo": {
+        "preview": "video/last-preview.mp4",
+        "full": "video/last-web.mp4",
+        "poster": "video/last-poster.jpg"
+      },
       "summary": "LaST uses fixed-size scene and object memory to preserve geometry and appearance when objects reappear after occlusion or time out of view.",
       "summary_zh": "LaST 用固定大小的场景记忆和物体记忆保留几何与外观信息，让物体在遮挡或离开视野后重新出现时保持一致。",
       "short": "LaST",
