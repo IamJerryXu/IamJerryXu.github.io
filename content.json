@@ -101,6 +101,7 @@
       "summary_zh": "LaST 用固定大小的场景记忆和物体记忆保留几何与外观信息，让物体在遮挡或离开视野后重新出现时保持一致。",
       "short": "LaST",
       "title": "LaST: Latent State Tracking for Persistent Object Memory in Video World Models",
+      "title_url": "https://openreview.net/pdf?id=0sqoBwx4rQ",
       "authors": "<strong>Yongxue Xu</strong> and Harry Yang<sup>&dagger;</sup>",
       "bib": "@inproceedings{xu2026last,\n  title={LaST: Latent State Tracking for Persistent Object Memory in Video World Models},\n  author={Xu, Yongxue and Yang, Harry},\n  booktitle={International Conference on Learning Representations},\n  year={2027},\n  note={Corresponding author: Harry Yang}\n}",
       "links": [],

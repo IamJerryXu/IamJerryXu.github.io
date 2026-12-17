@@ -65,7 +65,8 @@ def paper(p):
  citation=f'''<details class="citation"><summary>BibTeX</summary><div class="citation-content"><button type="button" class="copy-bib paper-control">{paper_control(tr('Copy citation','复制引用'), "copy")}</button><pre>{e(p['bib'])}</pre><span class="copy-status" role="status"></span></div></details>'''
  summary='<ul class="paper-summary"><li>'+tr(p['summary'],p['summary_zh'])+'</li></ul>' if p.get('summary') else ''
  title=e(p['title'])
- if p['links']:title=f'<a href="{e(p["links"][0][1])}" target="_blank" rel="noopener noreferrer">{title}</a>'
+ title_url=p.get('title_url') or (p['links'][0][1] if p['links'] else None)
+ if title_url:title=f'<a href="{e(title_url)}" target="_blank" rel="noopener noreferrer">{title}</a>'
  venue=tr(p['venue'],p['venue_zh']) if p.get('venue') else ''
  if venue and p.get('highlight_venue'):venue=f'<span class="venue-accent">{venue}</span>'
  if p['id']=='road':venue+='<span class="award"> · '+tr('Best Paper Award','最佳论文奖')+'</span>'
