@@ -147,3 +147,8 @@ contains 1449 codepoints. Serif: 255,192 bytes; Sans: 200,104 bytes.
 2026-12-17 refresh: verified both official source hashes, rebuilt the two
 400-weight subsets, and checked their coverage against all Han characters in
 the generated archive. Each subset contains 1462 codepoints.
+
+2026-12-18 refresh: verified both official source SHA-256 hashes, rebuilt
+the two regular-weight subsets, and regenerated the archive. Both cmap
+tables cover all 1,417 Han codepoints in the archive; each subset has
+1,472 codepoints. Serif: 259,056 bytes; Sans: 203,452 bytes.
