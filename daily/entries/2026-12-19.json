@@ -1,0 +1,469 @@
+{
+  "date": "2026-12-19",
+  "announcement_date": "2026-12-18",
+  "scope_note": "六个官方公告均为 12 月 18 日（UTC），排除替换条目并与历史 canonical ID 去重，公告候选 792 条。Atom 已取得 6 个完整分类、共 900 条记录，去重 737 条；本次成功响应内实际首次提交时间距采集 16/36 小时为 0/183 条。API 与公告并用，公告补足截断缺口。标题摘要宽筛及语义补扫后选读正文 11 篇。",
+  "papers": [
+    {
+      "arxiv_id": "2612.28941v1",
+      "title": "LotusTea-Bench: Benchmarking Interaction-Induced State Memory in Video World Models",
+      "authors": [
+        "Meihao Fan",
+        "Yuanlong Larry Di",
+        "Hongyang Cheng",
+        "Sicheng Hu",
+        "Weimin Ouyang",
+        "YuTong Chen",
+        "Hao Jiang",
+        "Gyeryung Oh",
+        "Yijie Xu",
+        "Peterson Co",
+        "Shaolei Zhang",
+        "Yuan Zhang",
+        "Shiji Zhou",
+        "Fangyuan Zhao",
+        "Rui Ma",
+        "Ju Fan",
+        "Zhongxia Zhao",
+        "Huajie Tan",
+        "Shanghang Zhang"
+      ],
+      "published": "2026-12-17",
+      "score": 10,
+      "score_reason": "5+3+2：直接测交互后的状态记忆，显式区分揭示失败与状态恢复失败。",
+      "tags": [
+        "video-world-model",
+        "camera-return",
+        "4d-object-centric"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "镜头回到同一个地方，并不意味着那里应该和第一次看到时一样。抽屉被重新打开，真正要记住的是已经发生的操作留下了什么，而不是抽屉最初看起来怎样。"
+      ],
+      "summary": [
+        "LotusTea 把交互历史、用于揭示状态的动作和真实未来配成评测题，针对历史时长、干扰和反复改写来衡量模型能否恢复最后一次有效状态。"
+      ],
+      "insight": [
+        "649 个独立设计案例分别有真人和两种机器人版本，共 1,947 个实例。模型拿到历史和接口对应的控制，生成执行揭示动作后的片段。评测先检查动作是否真的打开了抽屉或移开了遮挡、目标能不能看清，再比较通过样本中的物品清单、外观、空间关系。每段通过的结果以八个对齐时刻和参考视频比较；因此看见同一个抽屉、读出正确物品和读出正确摆放是不同层次。",
+        "表 2 中 Seedance 2.0 整体记忆分最高为 54.79；Seedance 2.5 的揭示门通过率为 88.4%，通过以后记忆分也只有 61.79。两个数应并排看：低总分可能是没打开抽屉，也可能打开了但内容错。论文还考察了记忆负载、干扰事件、相似物品和重复状态更改，尤其是把第一次看到的信息错误地当成现状。"
+      ],
+      "connection": [
+        "适合做相同闭合画面、不同操作历史的配对：只替换历史，揭示动作保持一致，单测回来的内容是否随最后一次操作改变。另设「视野外本来就不变化」对照，避免模型靠每次都生成变化拿分。"
+      ],
+      "limitations": [
+        "重点是曾观察到的交互状态被保留或更新，不是仅凭前缀推断完全未观察到的物理过程。文本与直接动作接口覆盖并不相同；条件分不可脱离通过率排名。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28018v1",
+      "title": "COMET: Compositional Memory for Temporally Consistent World Models",
+      "authors": [
+        "Jing Gao",
+        "Wei Wang",
+        "Xuecheng Nie",
+        "Luoqi Liu"
+      ],
+      "published": "2026-12-17",
+      "score": 10,
+      "score_reason": "5+3+2：有严格位姿匹配的实际回访评测，也有记忆与区域损失消融。",
+      "tags": [
+        "video-world-model",
+        "camera-return",
+        "4d-object-centric"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "历史里不是每个区域都同样有用；把全图当单一记忆，容易让大面积背景压过小结构，生成数百帧后回访尤其明显。"
+      ],
+      "summary": [
+        "COMET 把历史几何特征压成区域级槽，再按目标相机或动作预测目标视图里的槽，用这些条件辅助扩散生成。"
+      ],
+      "insight": [
+        "先从历史图像提取几何特征，再用 Slot Attention 形成组合记忆并回归区域几何。预测器用当前动作和相机条件改变查询，并读取可用参考特征，训练时以真实目标帧抽出的槽为监督；推理没有未来真值。生成损失先按槽分配权重汇总局部误差，再均衡聚合，减轻大片区域主导训练的倾向。这里的槽是区域结构，不是有显式身份和速度的对象追踪状态。",
+        "表 2 RealEstate10K 的往返轨迹中，回访 LPIPS 从 WorldMem 的 0.2940 降至 0.2776，PSNR 从 17.79 到 18.47；附录表 7 另外匹配出发和返回的相机位姿并剔除近转向的短间隔。表 3 中几何和组合槽一起用比单独用更稳，加入区域均衡后进一步改善。几何约束和记忆内容是两个独立旋钮。"
+      ],
+      "connection": [
+        "可把它作为「没变化的区域应该回到原样」的参照。另开一个同位姿、只允许目标对象变化的分支，分别评区域回访误差和动态对象状态，避免把照抄旧状态算成成功。"
+      ],
+      "limitations": [
+        "回访证据主要来自外观和空间一致性，并不验证离场期间物理事件是否推进、历史冲突是否被正确覆盖。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28870v1",
+      "title": "PhyState: From RGB to Physics-Grounded 4D Latent World Models",
+      "authors": [
+        "Yuqun Wu",
+        "Vikram Voleti",
+        "Mallikarjun Byrasandra Ramalinga Reddy",
+        "Henry Che",
+        "Wei Cao",
+        "Derek Hoiem",
+        "Shenlong Wang",
+        "Shimon Vainer",
+        "Mark Boss"
+      ],
+      "published": "2026-12-17",
+      "score": 10,
+      "score_reason": "5+3+2：动力学固定时直接换 latent，并可读出点轨迹、速度与碰撞。",
+      "tags": [
+        "4d-object-centric",
+        "video-world-model",
+        "vla-world-model"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "像素 VAE 能还原图像，不代表其坐标适合向前预测碰撞、刚体形变或速度。论文把「未来有没有预测对」和「像素渲染好不好」拆开。"
+      ],
+      "summary": [
+        "PhyState 先训练可查询 4D 运动的紧凑视觉 tokenizer，再让因果动力学模型预测未来 latent，最后分别读出物理量与外观。"
+      ],
+      "insight": [
+        "输入是短 RGB 前缀。预训练视觉特征经瓶颈后成为可滚动的状态；查询指定源像素、目标时刻与输出相机，解码 3D 点、速度和碰撞。训练 tokenizer 时跨时补丁对应约束减少同一对象因视角变化而漂移；接着以视频序列训练 latent 动力学，不必先出 RGB 再追踪。机械操作支线另外给定机器人动作。把这些物理查询与渲染隔开有实际价值：如果预测出来的物体已经互相穿透，换一个画质更好的解码器并不等于修复动力学。",
+        "表 1 在 Kubric 对照中用同一 314M 动力学网络和数据换掉 Wan VAE latent，刚体完整性 45.3→58.4，互穿 2.96%→1.64%，但体量更大的整段生成 Cosmos-Edge 的跟踪 APD 仍较高。表 3 则提示加入 RGB 监督可以让重建好看，却让 rollout 外观或形体变差。"
+      ],
+      "connection": [
+        "评价时拆成「真帧能否解出状态」「预测 latent 能否推进状态」「解码后可否保形」三个层级。若用同轨迹异相机对照，优先看世界坐标的误差而不是每像素差异。"
+      ],
+      "limitations": [
+        "不少运动指标截到第一次碰撞，不能当作长时间接触链已解决；真实世界证据也不等同于专门的相机离开再返回评测。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29375v1",
+      "title": "WAMology: What Matters in World Action Modeling",
+      "authors": [
+        "Elie Aljalbout",
+        "Moritz Reuss",
+        "Alperen Degirmenci",
+        "Jenai Xuning Yang",
+        "Yashraj Narang",
+        "Fabio Ramos"
+      ],
+      "published": "2026-12-17",
+      "score": 10,
+      "score_reason": "5+3+2：统一训练条件系统拆开未来监督、推理路径、表征与历史。",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "同叫 WAM，有的只在训练预测未来，有的回放未来参与动作生成，有的还搭了独立 VLM。横向榜单很难告诉我们应该保留哪一部分。"
+      ],
+      "summary": [
+        "WAMology 在多个训练来源和模拟／真机场景下，固定主体训练条件，对照动作—视频耦合、视觉表征、历史和语义条件；其重点是方法选择而非再提一种堆叠式架构。"
+      ],
+      "insight": [
+        "先把观测和未来帧编码成 latent，分别学视频和动作流，再改输入、注意力关系和去噪路径以形成不同耦合方案。表 2 中保留未来视频预测的五种架构，整组平均相距不到 2.1 分；完全去掉预测的 SimpleWAM 在各基准下都掉分。这不能推出推理必需跑视频：预测损失怎样提供梯度，和采样视频是否给动作提供信息，要分别切断。作者也分别测冻结 VLM 与观测历史，前者的价值更体现于对象和指令变化，不是在训练指令复用时普遍加分。",
+        "在 5B、DROID 设置换成 DINOv2 特征后，RoboLab-120 成功率 17.9→31.5，MolmoSpaces 28.9→35.2；点轨迹和 V-JEPA 2 在这组条件下没有同等增益。表征是任务依赖的，不能把「任何非像素都更好」当结论。"
+      ],
+      "connection": [
+        "我会先加一组保留预测训练但关闭推理预测读出的动作基线，再用同一时限比较真正复用未来表征的版本。涉及历史时执行 chunk 一并固定，否则多看几次观测也能改变结果。"
+      ],
+      "limitations": [
+        "比较是论文指定训练与评估协议下的平均，不覆盖每种规模、控制频率或重新推断旧判断的问题。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29191v1",
+      "title": "DualWM: Feature-Space Planning and Video Generation from a Single Diffusion Network",
+      "authors": [
+        "Jai Bardhan",
+        "Elizaveta Isianova",
+        "Josef Sivic",
+        "Vladimir Petrik"
+      ],
+      "published": "2026-12-17",
+      "score": 9,
+      "score_reason": "5+3+1：同一网络可直接做预测式规划，也有逐步反馈的控制实验。",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "unified-understanding-generation"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "为了给动作候选评分，通常不需要先花很多步画出整个未来；但做视频时，低维预测也不该只是训练结束后被丢掉的辅助头。"
+      ],
+      "summary": [
+        "DualWM 在同一动作条件视频扩散器内加 DINO 预测头：第一步就吐出可用于规划的未来特征，继续采样时则能将特征回馈给视频分支。"
+      ],
+      "insight": [
+        "给当前图像或历史、候选末端轨迹和噪声，最大噪声处一次前向读出未来 DINO 特征；下一块可以只吃前一块的 DINO 历史，不经 RGB。规划以目标图像的 DINO 表征为终点代价，用 CEM 选择候选动作并闭环重算。训练把未来特征的置信加权余弦项和 EDM 损失并用，还把自己的预测作为反馈输入，刻意让像素或特征条件偶尔缺失。视频生成时不是全程强加同一份状态，而是在指定去噪区间使用平滑反馈。",
+        "表 3 的十段 rollout 中，同模型腕视角的无反馈与区间反馈 FVD 为 96.7 和 83.3，参考未来特征是另列的 oracle；每步反馈虽也降低 FVD，却让腕视角 PSNR 比无反馈更差。表 4 联合训练与仅预测方案的 REALM 两类闭环成功计数相同，别把每个收益都归给额外的视频损失。"
+      ],
+      "connection": [
+        "拿来测「给未来状态但不渲染」的廉价规划；换动作或换状态时保持像素前缀与采样随机性不变。测试画面反馈应使用自己预测，而非借用真实未来。"
+      ],
+      "limitations": [
+        "控制依赖目标图像与候选动作，不是语言直接驱动的新判断；真机完整成功样本少，不能外推到长时离场状态。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28590v1",
+      "title": "RoboForcing: Streaming Action-Conditioned World Models across Embodiments",
+      "authors": [
+        "Runjia Qian",
+        "Yunhan Zhou",
+        "Fan Wu",
+        "Jiaxing Li",
+        "Fan Xie",
+        "Zile Wang",
+        "Guanjie Chen",
+        "Kai Zou",
+        "Yaokun Li",
+        "Zidong Wang",
+        "Jihai Zhang",
+        "Yunyi Li",
+        "Xingyu Lai",
+        "Bolun Wang",
+        "Zexiang Liu",
+        "Yuzhong Wu",
+        "Fei Kang",
+        "Mengyin An",
+        "Hua Xue",
+        "Boyi Jiang",
+        "Yaohui Wang",
+        "Yang Liu",
+        "Yangguang Li"
+      ],
+      "published": "2026-12-17",
+      "score": 9,
+      "score_reason": "5+3+1：跨具身动作接口与少步因果训练均有量化对照。",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "video-generation"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "人手、单臂、双臂和多相机机器人没有统一的关节向量；同时，一个动作变化后需要尽快生成后续，也不适合重跑整段双向扩散。"
+      ],
+      "summary": [
+        "RoboForcing 用投影关键点及相机几何统一动作接口，以因果块生成和少步蒸馏实现动作条件视频续写。"
+      ],
+      "insight": [
+        "先将人手或夹爪编码为相机视图里的同形式关键点特征，注入各 DiT 层；相机几何负责解释同一动作在不同视角的投影。视频按 VAE latent 分块，当前块只访问历史缓存。训练依次用双向 flow 模型、因果 teacher forcing、四步一致性蒸馏，再在学生自己滚动出的序列上做分布匹配，并以冻住的双向模型提供评分方向。它不是一上来就让小步采样器拟合另一小步采样器：设计把误差累积和单步压缩分开。",
+        "99 个留出案例上，最终学生较 40 步因果老师的配对 PSNR 中位增益是 0.45 dB；每 81 帧从 1,621 次块前向降到 101 次，这不是等量的全片前向，也不直接等于实测延迟。比较动作控制时，作者还在真人视角用手部关键点误差补充全图指标。"
+      ],
+      "connection": [
+        "沿用跨具身动作坐标时，可以固定历史图像、只换一小段投影动作，测目标区域和背景是否按预期分开响应。"
+      ],
+      "limitations": [
+        "大规模数据和未来控制作为输入；不证明在没有动作线索的离场时间内猜对了物理变化，也不自动产生动作规划。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28983v1",
+      "title": "Pelican-Sim 2.0: A Unified World Model Simulator for Open-World Embodied Interaction",
+      "authors": [
+        "Shilong Zou",
+        "Qinghua Xing",
+        "Guoze Sun",
+        "Shilin Zhang",
+        "Zeyuan Ding",
+        "Yi Zhang",
+        "Yuhang Huang",
+        "Lingfeng Tan",
+        "Junwei Liao",
+        "Zebin Huang",
+        "Wei Li",
+        "Ke Cheng",
+        "Han Dong",
+        "Yijie Tang",
+        "Yong Dai",
+        "Jian Tang",
+        "Xiaozhu Ju"
+      ],
+      "published": "2026-12-17",
+      "score": 9,
+      "score_reason": "5+2+2：同一模型明确区分控制、联合预测和反向动作迁移，也有记忆检索。",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "video-generation"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "移动机器人不只需要向前走，机械臂也不只是在固定相机下动。把底盘路线与机械臂控制互相绑定，很难用跨域数据组合两种行为。"
+      ],
+      "summary": [
+        "Pelican-Sim 2.0 用 RGB、路点和操作三条流共同训练，可按任务选用一条或多条控制；另通过关键帧记忆帮助多轮生成。"
+      ],
+      "insight": [
+        "底盘轨迹和手臂关键点由相机投影变成对齐的控制视频。三路 DiT 用任务遮罩来区分哪些 token 是已知条件、哪些是要预测的目标；若从动作预测视频，生成 token 读给定动作，但从视频迁移动作时信息方向相反。训练逐步从纯 RGB 动力学进入单控制，再进入双控制，用任务遮罩限制 flow 损失。回访可按指令或视角取至多四帧历史，用门控注意力喂 RGB 分支，并在训练扰动历史，避免把旧画面当无条件真值。",
+        "WorldSimProbe 的四个探针包括动作扰动、跨任务回放、换控制源和无接触时目标应静止。它们比把漂亮视频当执行正确更有针对性；尤其无接触臂和真实接触发生的两组应在对象状态上分开。"
+      ],
+      "connection": [
+        "可以借其同起始状态、换控制源的设计来检验动作条件有无被真正使用；如果另加历史对照，应固定动作视频，用冲突历史验证何时不能信旧帧。"
+      ],
+      "limitations": [
+        "关键帧检索不等于显式物理状态更新；榜单结果也不能单独归因于记忆，需匹配基干和控制输入比较。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29342v1",
+      "title": "SwiftWAM: Rolling Multi-Horizon Latent World-Action Models from Scratch for Real-Time Manipulation",
+      "authors": [
+        "Hao Chen",
+        "Guodong Lv",
+        "Kewei Zhang",
+        "Wenbo Huang",
+        "Yintianrun Zhang",
+        "Daquan Zhou"
+      ],
+      "published": "2026-12-17",
+      "score": 9,
+      "score_reason": "5+3+1：远近时域与历史均做了有对照的检验，异步执行边界清楚。",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "机器人需要眼前动作足够及时，同时记住很久之前的目标线索；把所有未来都画出来或只保最近一块观测，都不划算。"
+      ],
+      "summary": [
+        "SwiftWAM 在冻结视觉特征上滚动预测稠密近未来和稀疏远未来，用轻量腕视角逆动力学读出动作，并可并行刷新世界预测。"
+      ],
+      "insight": [
+        "未来近槽覆盖相邻短时状态，远槽承担较稀疏的长时域；滚动 flow 每轮将部分已去噪状态向前移，并把新观测编码进来。动作头不单独读语言，而是消费语言条件预测与腕部观察。异步版让动作解码读缓存计划，与世界模型更新重叠。应区分它从随机初始化训练的是策略／世界模型权重，输入的视觉 encoder 仍是已预训练冻结的。",
+        "表 1 在 clean 数据的官方 RoboTwin C2R 平均 47.94%，相同动作轨迹的 3D 重渲染后为 78.73%，所以主结果不能脱离训练数据条件。表 3 在同一固定 IDM 的记忆消融里，完整历史加远槽下隐藏线索 59.7%，移除远槽后 36.5%，最近八个历史替代完整历史也掉分；远预测和过去证据各自提供不同信息。"
+      ],
+      "connection": [
+        "设计对照时可固定动作解码器，比较缓存新鲜度、远期槽和历史观察；把动作更快出来与动作更正确地区分开。"
+      ],
+      "limitations": [
+        "重渲染给训练增加了视觉变化，部分合成设置与测试扰动有交集；异步不证明发生新语义推断。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28335v1",
+      "title": "Control-Aware Tokenization for Video World Models of Physical Interaction",
+      "authors": [
+        "Haotian Xue",
+        "Lama Moukheiber",
+        "Yongxin Chen"
+      ],
+      "published": "2026-12-17",
+      "score": 9,
+      "score_reason": "5+3+1：用等数据等预算更换 tokenizer，区分重建与受控 rollout。",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "vla-world-model"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "用重建 PSNR 选 tokenizer，可能挑中一个擅长还原桌面纹理却不愿意表达机械臂和布料运动的模型。"
+      ],
+      "summary": [
+        "CAT 用动作条件的一步 latent 预测来适配 VAE，再冻结编码器补回解码清晰度，并以同一因果 DiT 对照不同 tokenizer。"
+      ],
+      "insight": [
+        "从相邻图像和动作构成局部训练三元组，保留重建目标、加一个小预测头，让可控变化在 latent 里容易预测。后面冻结 encoder 精修 decoder，不让图像修复重新改变状态；各比较组使用相同通道 ZCA 规范化，减轻 latent 尺度或通道相关性造成的假收益。最终五个物理环境使用相同数据、对齐、216M 因果 DiT 和 60K 训练步。",
+        "移动像素上的机械臂例提升约 1.61 dB，布与绳的额外增益明显较小。论文强调，从通用 VAE 到域内重建本身提供很大一段收益，不能全归给控制目标；在刚体堆叠还看到 latent 时间变化塌缩的反例。把动作清零的性能变化可同时作为是否依赖控制的线索。"
+      ],
+      "connection": [
+        "若要为对象状态更新改 tokenization，优先统一归一化、解码预算和训练时长；分别对静态背景与目标区域评估，加入正确动作、空动作和错动作三个条件。"
+      ],
+      "limitations": [
+        "是模拟数据的开环模型与分域适配；移动像素分数不是动作因果性、长期回访或真实闭环成功的保证。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28606v1",
+      "title": "Graph2Act-VLA: Enhancing Long-Horizon Manipulation with Object-Centric Graph Representations of Stage Goals",
+      "authors": [
+        "Shuai Shao",
+        "Yao Li",
+        "Chenxi Li",
+        "Yuxuan Xiao",
+        "WeiKai Shi",
+        "Wuyang Zhang"
+      ],
+      "published": "2026-12-17",
+      "score": 8,
+      "score_reason": "4+3+1：图结构与运动两级瓶颈，在模拟和真机都有对照。",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "只预测一句「把零件装上」对长操作不够：动作头需要知道当前阶段哪两个对象应该形成什么空间关系。"
+      ],
+      "summary": [
+        "Graph2Act-VLA 让 VLA 先预测对象槽表达的阶段目标和语义子任务，再由同一动作专家给粗运动导引及密集动作。"
+      ],
+      "insight": [
+        "训练用对象图编码器提取参考表示，目标含对象属性和空间关系；部署时不需那个图编码器，由当前场景和指令预测槽。动作生成同时使用阶段目标和语言语义分支，粗运动用稀疏路点把预期方向与稠密控制连接，而不是插入每步完整目标图渲染。作者还检查阶段关系预测、路点误差，以及图标注有噪或缺项时的表现。",
+        "表 1、2 总结分别为七项模拟任务 62.4% 与四项真机任务 73.5%，较各自最强已测基线高 9.7 和 22.5 个百分点。真机表按阶段累计与最终完成同时汇报，适合定位是操作失手还是选错目标阶段。"
+      ],
+      "connection": [
+        "可把图条件当作可替换中间接口，在观测相同的同一阶段调换对象 ID 或目标关系，看动作是否定向改变，而不只比最终成功率。"
+      ],
+      "limitations": [
+        "预测的是局部阶段结构，不是动态物理模拟器或持续的全局对象 ID；不能从有限任务直接推断遮挡后一定能修正旧状态。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.27264v1",
+      "title": "MoWorld-1.5: A Reconstruction-Native World Model for Navigable 3D Worlds",
+      "authors": [
+        "Qi Zhu",
+        "Deyi Ji",
+        "Hanjie Xu",
+        "Jun Liao",
+        "Lingyu Lu",
+        "Haowei Wang",
+        "Siqi Li",
+        "Pei Liu",
+        "Kaiwen Zheng",
+        "Shuo Wang",
+        "Chengji Qiu",
+        "Shanwen Tan",
+        "Qiqi Wang",
+        "Yuxiang Xu",
+        "Xin Zhang",
+        "Zihao Xie",
+        "Jiale Yang",
+        "Yixiang Zhou",
+        "Dayi Zhu",
+        "Yifan Ye",
+        "Cheng Chen",
+        "Jiayi Ji",
+        "Shaofeng Zhang",
+        "Zhihang Zhong",
+        "Xue Yang",
+        "Yan Wang",
+        "Tianrun Chen"
+      ],
+      "published": "2026-12-16",
+      "score": 8,
+      "score_reason": "5+2+1：展示重建、可导航生成与几何复用，但物体时序证据较弱。",
+      "tags": [
+        "video-world-model",
+        "camera-return",
+        "video-generation"
+      ],
+      "reading_depth": "partial_text",
+      "motivation": [
+        "可导航场景里，来回移动会把纯视频生成中看不见的几何矛盾暴露出来；把过去视频再拼回去不是同一个可重用场景。"
+      ],
+      "summary": [
+        "MoWorld-1.5 从单图补全全景和深度，再用显式几何支撑指令导航、条件视频和 Gaussian 重建；各阶段分工而不是只靠一个视频缓存。"
+      ],
+      "insight": [
+        "先用掩码式全景扩散补图，处理全景接缝；切成球面切平面视图估深度，统一拟合球面几何场。MoLM 将几何与语义视觉路径放进共同注意力，通过深度、位姿、点云和目标定位监督接到 MoNav，后者以渲染反馈给相机动作。已有 MoWorld 接收整段点云渲染加掩码来补全视频，再将融合几何导向 3DGS。Refiner 用邻近参考细化新视图，生成结果反馈给 Gaussian，避免只凭每帧像素独立改动。",
+        "论文含全景、深度、导航定位及留出视角的不同实验。Gaussian refinement 定量只平均四个场景，单阶段对 Marble 的部分结果依赖无参考画质指标。不要把其中任何一个子表当作离场后对象动力学结果。"
+      ],
+      "connection": [
+        "更适合做静态场景记忆的高质量基线：保留同一场景表示换相机轨迹，再把会变的对象从背景解耦单独评估。"
+      ],
+      "limitations": [
+        "显式可导航 3D 与能持续更新的动态对象状态不同；补全区域是生成假设，返回同位姿也不能证明未观察物理事件推进正确。"
+      ]
+    }
+  ]
+}

@@ -152,3 +152,7 @@ the generated archive. Each subset contains 1462 codepoints.
 the two regular-weight subsets, and regenerated the archive. Both cmap
 tables cover all 1,417 Han codepoints in the archive; each subset has
 1,472 codepoints. Serif: 259,056 bytes; Sans: 203,452 bytes.
+
+2026-12-19 refresh: verified both official source hashes, rebuilt both regular-weight
+subsets, and regenerated the archive. Both cmaps cover all 1,420 archive Han
+codepoints and contain 1,475 codepoints each. Serif: 259,876 bytes; Sans: 203,804 bytes.
