@@ -1,0 +1,334 @@
+{
+  "date": "2026-12-22",
+  "announcement_date": "2026-12-21",
+  "scope_note": "六分类各150条 Atom，共757个去重条目；按实际 UTC 首次提交时间计，16及36小时内均为0。使用六类官方12月21日公告补齐，699个非替换唯一条目中结合标题、摘要与邻近主题筛查，跨日去重后选入9篇正文选读。",
+  "papers": [
+    {
+      "arxiv_id": "2612.29812v1",
+      "title": "C4RT: Complete 4D Reconstruction and Tracking, No Surface Left Behind",
+      "authors": [
+        "Ngo, Tuan Duc",
+        "Shabanov, Ahan",
+        "Harley, Adam W.",
+        "Luiten, Jonathon",
+        "Hedman, Peter",
+        "Xie, You",
+        "Li, Tuotuo",
+        "Luo, Lei",
+        "Gan, Chuang",
+        "Kalogerakis, Evangelos",
+        "Zhu, Bo",
+        "Khan, Numair"
+      ],
+      "published": "2026-12-18",
+      "tags": [
+        "4d-object-centric",
+        "video-world-model"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：直接评估可见与遮挡表面的四维几何和轨迹。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "单目视频只能看到物体表面的一部分。常规追踪即便跟对了所有可见点，也无法得到背面的运动；单独做形状补全又不一定在各帧对得齐。"
+      ],
+      "summary": [
+        "C4RT 把单目视频编码成共享潜变量，按像素射线查询其穿过物体的多个表面，再预测每个交点到指定时刻的三维位移。"
+      ],
+      "insight": [
+        "在方法的几何分支里，沿像素射线的第一个交点是可见表面，更深的交点表示遮挡表面；点查询解码器再读共享时空潜变量，回归源时刻到目标时刻的位移。不需要给所有帧先做网格配准，也不强制先构造固定拓扑的可驱动网格。时间一致性发生在生成形状潜变量及查询运动两处：论文先训练单帧 DiT，再冻结其余部分，只训练跨帧注意力。时序残差只在去噪的高噪阶段加入，让粗结构对齐，低噪阶段各帧继续恢复细节。形状 VAE 用射线穿过的深度层监督；几何和运动的证据不是单纯视觉观感：表 2 用跨帧 Chamfer 衡量形状误差，表 3 用 Chamfer Motion 单独评估含遮挡点的轨迹，三套测试上作者均报告最低误差。"
+      ],
+      "connection": [
+        "如果要评估不可见面，应该像它一样使用有完整表面真值的动画数据，把可见与遮挡轨迹分开评，而不是只看输入相机下的重投影。可把像素可查询理解为几何注册属性，不等于必须用像素网格来表达最终资产。"
+      ],
+      "limitations": [
+        "它对完整观测视频做重建，不是只看前缀预测未来；无观测一侧的估计仍依赖先验。定量几何指标使用由首帧拟合的 Sim(3) 对齐。正文选读，未运行实现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29737v1",
+      "title": "Generative World Chronology",
+      "authors": [
+        "Wang, Zhongtao",
+        "Zhu, Qingtian",
+        "Gao, Kaiwen",
+        "Au, Huishan",
+        "Cao, Xizhe",
+        "Zhou, Hao",
+        "Chen, Yisong",
+        "Gai, Meng",
+        "Zhu, Fei",
+        "Li, Sheng",
+        "Wang, Guoping"
+      ],
+      "published": "2026-12-17",
+      "tags": [
+        "camera-return",
+        "video-world-model",
+        "4d-object-centric"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：同一路径可固定或推进时间，且明示输入含时间两端。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "若稀疏照片在不同时间、不同机位拍下，同一处变化可能来自真实事件，也可能只是视角变化，直接补目标视频会把两个歧义叠起来。"
+      ],
+      "summary": [
+        "World Chronology 先生成有输入照片锚定的世界延时序列，再从任意机位重渲染其中指定时刻。"
+      ],
+      "insight": [
+        "第一阶段不是训练一个长期自回归记忆控制器，而是利用视频生成先验补相邻稀疏观测之间的时间段。用多视角几何模型估计采样帧的深度与相机位置，使每个时刻有一张参考帧、一份深度、一组机位。第二阶段把不同时间的点反投影到公共坐标里，按应当可见的时刻里有多少次观测支持来加权：跨时间稳定点用来补洞，当前时刻的点用于保留变化。目标帧按指定时间和机位重投影，投影的有效区域再给视频 DiT 提供参考特征。表 1 近视角的 LPIPS 为 0.375，对照 VGGT-Diff 为 0.421；表 4 另用同一相机轨迹比较世界时间推进与冻结，两个旋钮没有混在同一输入上。"
+      ],
+      "connection": [
+        "很适合借来设计相机回访的成对评测：最终机位不变，一条分支冻结时间，一条推进时间；独立量背景还原和对象状态变化，而非用整图像素差奖励复制。"
+      ],
+      "limitations": [
+        "输入的较晚时刻照片能约束中间演变，和只给过去片段的未来预测信息不对等。中间时刻无真值的评估不能证明历史事件如实发生。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29952v1",
+      "title": "EnactPhys: Executing Evolving Physical Processes in Video Diffusion",
+      "authors": [
+        "Zhang, Zhaoyi",
+        "Fang, Sitong",
+        "Zhou, Jiayi",
+        "Yang, Yaodong",
+        "Dai, Juntao",
+        "Ji, Jiaming",
+        "Chen, Boyuan"
+      ],
+      "published": "2026-12-18",
+      "tags": [
+        "video-generation",
+        "4d-object-centric",
+        "video-world-model"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：参数干预、对象隔离和方向／幅度是不同测试。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "视频生成可以画出看似正确的碰撞，但外力、质量或摩擦变化后，画面能不能按因果方向变化是另一回事。"
+      ],
+      "summary": [
+        "EnactPhys 在冻结的视频扩散骨干旁添加对象级动态分支，用给定物理参数更新对象状态，再将作用结果写回生成特征。"
+      ],
+      "insight": [
+        "Reader 从视频特征里读出对象位置和状态；轨迹不是仅把重力或摩擦拼到提示词，而是由带参数的状态更新处理独立运动，并利用状态相关接触门控决定对象什么时候和支撑面或另一物体交换影响。Writer 用对象位置，将变化写回视频特征。作者用 MuJoCo 和 Blender 样本里的掩码与接触标签监督读写位置和门控；视频侧仍有 flow matching、时间差分和运动加权目标。PhysDelta 通过保持其它条件不变来比较成对视频，分别测量运动改变的符号、改变幅度与应不变属性。正文还按训练中是否见过参数组合分组，不用同一平均值掩盖分布外结果。"
+      ],
+      "connection": [
+        "物理指标可以放在正确回访之后才计算，避免相机漂移被误当成物体位移。可借鉴先问方向是否正确、再问动了多少的评分结构。"
+      ],
+      "limitations": [
+        "物理参数由操作者提供，主体是刚体仿真和特定受控变化，未证明能从遮挡前的模糊线索识别未知参数；真实部分只核对方向。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.30283v1",
+      "title": "CrossMemVLA: Anchor-Event Memory Coupling for Vision-Language-Action Models",
+      "authors": [
+        "Chai, Wei",
+        "Zhu, Jiahao",
+        "Liu, Hongqing",
+        "Wu, Di",
+        "Xing, Xuetao",
+        "Xia, Huaxia"
+      ],
+      "published": "2026-12-18",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：真机任务确实制造重现相似视图，但不是视频生成模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "抽屉关上后图像几乎回到原样，当前帧却无法告诉控制器这个抽屉刚看过，还是还没看。"
+      ],
+      "summary": [
+        "CrossMemVLA 把记忆分成可回查的视觉证据与可更新的事件进度，两者共同形成下一动作块的条件。"
+      ],
+      "insight": [
+        "Anchor Bank 维护重要历史画面的编码，Event Bank 保存阶段和事件状态。用当前视觉及既有事件去读历史证据，再用经过时间确认的当前预测更新事件记录；动作块期间的中间帧也计入连续确认。训练时先固定视觉编码器学习锚，再从真值事件冷启动，接着利用模型自己的预测更新历史，最后冻住记忆模块再适配动作策略。真机表 IV 给每个任务 50 次：总体 70.7%，EventVLA 为 44.0%；Cover Blocks 从 46% 到 78%，但最难的 Drawer Search 仍只有 42%。同时测进度和空间回忆的任务比单看抓取成功更能解释提升来自哪里。"
+      ],
+      "connection": [
+        "一个直接可借的构造是相同回访构图、不同历史完成状态，正确下一动作必须不同；用它区分模型真的读记忆，还是只检测当前画面。"
+      ],
+      "limitations": [
+        "离散阶段的定义和监督会影响适用范围。事件预测作为控制条件不等于对多个候选动作做反事实规划。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29867v1",
+      "title": "Drift-WAM: Tailoring Video and Action Objectives for One-Step World-Action Models",
+      "authors": [
+        "Koo, Juil",
+        "Liu, Jia-Wei",
+        "Chu, Fu-Jen",
+        "Qian, Shengyi",
+        "Sung, Minhyuk",
+        "Su, Zhaoen"
+      ],
+      "published": "2026-12-18",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：有单步同延迟对照，是真正面向控制频率的取舍。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "把视频扩散步数压低后，动作头自身多次采样仍会拖慢世界动作模型。直接把原多步权重硬切到一步则可能显著掉成功率。"
+      ],
+      "summary": [
+        "Drift-WAM 让视频和动作两支各跑一步，训练时分别优化动作所需的未来特征和整段动作分布。"
+      ],
+      "insight": [
+        "视频头用 FVA 学习：当前观察的单步特征去接近训练时可见示范未来的参考表征，推理不需要输出未来像素。动作头对固定语境采多份噪声，一步给出动作块；drifting loss 让样本靠近示范而不挤成同一个模式，并按各控制分量跨整个动作段计算，避免某一量纲主导。RoboTwin 2.0 表 1 报告 92.6%／45.5 ms；同延迟 Faster-WAM-CD 是 90.8%，直接一步 Faster-WAM 是 68.9%。四项真机任务作者报告均值 91%，但不能把单步策略延迟、完整机器人循环和成功试次完成时间混为一谈。"
+      ],
+      "connection": [
+        "可以把该模型当低延迟反应策略参照；如果再加深思或重规划，要用额外计算换来的闭环收益来比较，而不是只对比成功率。"
+      ],
+      "limitations": [
+        "未来特征辅助控制，不代表模型在测试时显式模拟和比较候选动作。多噪声样本和目标网络把一部分开销移到训练。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.30630v1",
+      "title": "Solis: Streaming Unified World Models for Robotic Interaction",
+      "authors": [
+        "Zhang, Chenming",
+        "Zheng, Wenzhao",
+        "Song, Ruiqi",
+        "Wang, Ruilin",
+        "Chen, Long",
+        "Zheng, Nanning"
+      ],
+      "published": "2026-12-18",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：显式动作条件模式与流式闭环都有证据。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "预测下一段视频、执行动作和判断进度若各做各的，每来一帧真实反馈就丢弃后面的所有估计，会浪费先前已经做过的计算。"
+      ],
+      "summary": [
+        "Solis 用同一个轨迹模型表示图像、动作与价值，通过条件掩码在预测、控制和评估间切换，并跨控制周期保留尚未完全去噪的未来块。"
+      ],
+      "insight": [
+        "视觉历史、机器人自身状态与指令构成上下文。给定动作可预测观测和价值，设定目标价值可生成策略轨迹，给定动作加帧还可估值。训练逐块独立抽噪声，块内共同使用噪声等级，temporal block-causal attention 则限制不同时间块的信息方向，避免利用更远的清晰未来。部署时先执行队首已生成的动作，再读真实观测，保留尚在去噪的未来块进行修正。第 4.6 节把真实动作条件下的单次模拟与真机闭环期间队首生成的预测分开展示；闭环结果不能独立归功于视频画质。"
+      ],
+      "connection": [
+        "有价值的额外对照是强制每次清空未来块与按原方法保留，保持重规划次数、步数和新观测完全相同；再按意外变化前后测延迟和状态修正速度。"
+      ],
+      "limitations": [
+        "价值条件、策略生成与动作条件模拟是不同模式，不能因三种模式共用模型就断言实际采用了多候选搜索。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29746v1",
+      "title": "JEPath: a world model for first-person navigation",
+      "authors": [
+        "Meddahi, Lounes",
+        "Ramzi, Elias",
+        "Yin, Yuan",
+        "Sigaud, Olivier",
+        "Thome, Nicolas"
+      ],
+      "published": "2026-12-17",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "4+3+2：反例和未见地图对照明确，区分空间与视觉目标。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "两处走廊看起来一样，不意味着机器人到对了地方；第一人称导航特别容易让只比较图像的规划目标找错终点。"
+      ],
+      "summary": [
+        "JEPath 从观测和候选动作预测未来视觉特征与机体相对位移，在滚动规划时累积位移并比较空间目标。"
+      ],
+      "insight": [
+        "冻结编码器得到当前观察特征，因果模型再结合近期特征和动作，预测下一特征与本地坐标系里的相对运动。训练用记录位姿构造相对运动监督，两个目标分别用 smooth L1；预测器不吃绝对坐标。规划器用当前位置作外部锚点，对候选控制积分后看目标距离，墙会通过视觉影响预测位移。PADoom 的对照把俯视与第一人称，以及见过和未见地图分开；作者在表 1 报告相对最强对照高 12 至 31 个成功率百分点，但部分基线的目标接口并非完全一致。"
+      ],
+      "connection": [
+        "空间状态不仅可辅助预测，也可改变用什么作为规划成功的定义。同一视觉外观对应不同真实状态时，分别比较空间目标与视觉目标能把这种差别显出来。"
+      ],
+      "limitations": [
+        "每次重规划仍读取真实位姿；模拟为主，未验证估计位姿下的连续控制或动态环境。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29751v1",
+      "title": "Turn or Move? Vision-Language Models Cannot Tell When the Camera Does Both",
+      "authors": [
+        "Chen, Hung-Jen",
+        "Wang, Yu-Min",
+        "Fan, Sheng-Wei",
+        "Lee, Chun-Yi"
+      ],
+      "published": "2026-12-17",
+      "tags": [
+        "video-mllm",
+        "camera-return"
+      ],
+      "score": 8,
+      "score_reason": "4+3+1：真实位姿配对和仅改相机转向的干预，回答一个明确的失效问题。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "相机转动和平移能令图像向同侧移动。若大部分题目两者恰好同向，只猜净画移方向也可能拿高分。"
+      ],
+      "summary": [
+        "CameraShortcut 用位姿真值和受控渲染检查 VLM 是否真能拆分相机转动与平移。"
+      ],
+      "insight": [
+        "作者在 ScanNet 与 ARKitScenes 中构建相机运动匹配的对照，并合成只改转动、保留平移方向的视图。四个强模型在不同向样本至少掉 17.8 个百分点，受控反向转动时位置判断可跌到随机之下。表 6 用 pose 标签做仅答案监督，把 Qwen3.5-9B 的同向与冲突差从 33.0 缩到 6.7 个百分点，却没提高 MindCube 四选一移动题；从基础模型做短程 GRPO 也未消除原捷径。差距下降要与两组各自准确率一起读。"
+      ],
+      "connection": [
+        "做回访判定时不要直接问 VLM 画面是否移回去；优先核对实际位姿，并加上同图像漂移、不同相机转移的反例。"
+      ],
+      "limitations": [
+        "是两视图的运动归因测试，不等于证明所有模型会在长序列回访或物体运动上犯同一种错。未复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.29539v1",
+      "title": "STAGE-WAM: Hierarchical Generative Replay for Continual Robot Learning with World Action Models",
+      "authors": [
+        "Ghallab, Youssef",
+        "Hanif, Asif",
+        "Shukla, Shreya",
+        "Ma, Liang",
+        "Liang, Xiaodan",
+        "Karray, Fakhri",
+        "Laptev, Ivan"
+      ],
+      "published": "2026-12-17",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "4+3+1：长期任务的记忆结论来自按训练阶段比较，不是单段成功率。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "持续学新任务时，完整合成旧任务轨迹的成本高，且世界模型容易在后半段把自己的误差当成训练样本。"
+      ],
+      "summary": [
+        "STAGE-WAM 先按任务阶段生成锚定观测，再让冻结旧世界动作模型只展开短窗口，拿它们复习。"
+      ],
+      "insight": [
+        "每条回放含当前观察、动作块和随后观察。任务文本加阶段条件生成锚帧，所以不必从最初状态一直推到后期；学生和老师对局部窗口分歧更大的阶段被提高抽样权重，再和真实新任务混合训练。论文将其与留真实示范的 ER、从真实起点开始长展开的 REGEN 等分别比较。LIBERO-Long 的最后持续学习步骤，作者报告旧任务成功率短窗方案为 70.4%，同预算的 REGEN 对照为 8.9%。真实示范回放仍是更强参考之一，不能把无旧样本方法和允许存旧样本的方法混起来。"
+      ],
+      "connection": [
+        "旧能力遗忘和单条视频的误差传播是两件事；这篇适合借鉴如何按阶段定位遗忘，而非将其当作回访重建方法。"
+      ],
+      "limitations": [
+        "短窗口不保留同一长回合的前后因果关系；阶段锚本身也可能不可信。结果不保证跨任务或跨机器人直接迁移。未复现。"
+      ]
+    }
+  ]
+}
