@@ -19,13 +19,6 @@
 .academic-home .author__avatar .portrait-frame img {
   object-position: 50% 40%;
 }
-/* Leave the original lenses and their reflections visible under the painting.
-   The center follows the eye line in the 4:5 crop above. */
-.academic-home .portrait-frame .portrait--illustration {
-  --lenses: radial-gradient(ellipse 33% 19% at 65% 43%, transparent 64%, #0003 77%, #000d 95%, #000 112%);
-  -webkit-mask-image: var(--lenses);
-  mask-image: var(--lenses);
-}
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
   outline-offset: 3px;
