@@ -3,17 +3,20 @@
   const scene = document.querySelector('.portrait-scene');
   if (!scene) return;
   const toggle = scene.querySelector('.portrait-toggle');
-  const illustration = toggle.querySelector('.portrait--illustration');
+  const day = toggle.querySelector('.portrait-layer--day .portrait--illustration');
+  const night = toggle.querySelector('.portrait-layer--night .portrait--illustration');
   let pinned = false, preview = false;
   const chinese = () => document.documentElement.lang.startsWith('zh');
   function render() {
+    const illustration = document.documentElement.dataset.theme === 'dark' ? night : day;
     toggle.classList.toggle('is-illustrated', (pinned || preview) && illustration.naturalWidth > 0);
     toggle.setAttribute('aria-pressed', String(pinned));
     toggle.setAttribute('aria-label', chinese()
       ? (pinned ? '切回真人照片' : '显示卡通头像')
       : (pinned ? 'Show photo portrait' : 'Show cartoon portrait'));
   }
-  illustration.addEventListener('load', render);
+  day.addEventListener('load', render);
+  night.addEventListener('load', render);
   toggle.addEventListener('pointerenter', event => {
     if (event.pointerType === 'mouse' && matchMedia('(hover:hover)').matches) { preview = true; render(); }
   });
@@ -30,6 +33,6 @@
   scene.addEventListener('keydown', event => {
     if (event.key === 'Escape' && pinned) { event.preventDefault(); pinned = false; preview = false; render(); toggle.focus({preventScroll:true}); preview = false; render(); }
   });
-  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang', 'data-theme']});
   render();
 })();

@@ -105,6 +105,20 @@ icons={
 'linkedin':'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 10v7M7 7v.2M11 17v-7m0 3c0-4 6-4 6 0v4"/>'}
 def icon(name):
  return '<svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'
+def portrait_layer(scene):
+    def source(suffix=''):
+        path = f'assets/previews/portrait-{scene}{suffix}.webp'
+        version = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+        return f'{path}?v={version}'
+
+    return (
+        f'<span class="portrait-layer portrait-layer--{scene}" aria-hidden="true">'
+        f'<img class="portrait portrait--photo" src="{source()}" width="560" height="996" alt="" fetchpriority="high" decoding="async">'
+        '<span class="portrait-drift">'
+        f'<img class="portrait portrait--illustration" src="{source("-illustration")}" width="560" height="995" alt="" decoding="async">'
+        '</span></span>'
+    )
+
 SITE_URL = 'https://jerrysnow.me/'
 SITE_TITLE = 'Yongxue Xu - Homepage'
 SITE_DESCRIPTION = 'Yongxue Xu, undergraduate at Sun Yat-sen University. Research in video generation, world models, and multimodal spatiotemporal understanding.'
@@ -162,7 +176,7 @@ body=f'''<!doctype html>
     </filter>
   </defs>
 </svg>
-<button class="portrait-toggle" type="button" aria-label="Show cartoon portrait" aria-pressed="false"><span class="portrait-frame"><img class="portrait portrait--photo" src="assets/previews/portrait-night.webp?v={hashlib.sha256((ROOT/'assets/previews/portrait-night.webp').read_bytes()).hexdigest()[:12]}" width="560" height="996" alt="Yongxue Xu" fetchpriority="high" decoding="async"><span class="portrait-drift"><img class="portrait portrait--illustration" src="assets/previews/portrait-night-illustration.webp?v={hashlib.sha256((ROOT/'assets/previews/portrait-night-illustration.webp').read_bytes()).hexdigest()[:12]}" width="560" height="995" alt="" aria-hidden="true" decoding="async"></span></span></button></div></div>
+<button class="portrait-toggle" type="button" aria-label="Show cartoon portrait" aria-pressed="false"><span class="portrait-frame" role="img" aria-label="Yongxue Xu">{portrait_layer('day')}{portrait_layer('night')}</span></button></div></div>
 <div class="author__content"><h1 class="author__name">{render_identity(homepage=True)}</h1></div>
 <div class="author__urls-wrapper"><p class="research-interests">{tr('My research interests mainly include embodied intelligence, multimodal video understanding and generative video models.','我的研究兴趣主要包括具身智能、多模态视频理解与视频生成模型。')}</p><ul class="author__urls social-icons">
 <li class="profile-location">{icon('pin')}{tr('Shenzhen, China','中国 · 深圳')}</li>
