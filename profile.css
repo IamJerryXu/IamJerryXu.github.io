@@ -8,9 +8,9 @@
   border-radius: 0;
   box-shadow: none;
   --fade:
-    linear-gradient(to right, transparent, #0003 2%, #000d 6%, #000 10% 90%, #000d 94%, #0003 98%, transparent),
-    linear-gradient(to bottom, transparent, #0003 3%, #000e 9%, #000 13% 82%, #000c 89%, #0002 97%, transparent),
-    radial-gradient(ellipse 58% 57% at 51% 48%, #000 60%, #000e 70%, #0007 83%, #0001 96%, transparent 100%);
+    linear-gradient(to right, transparent, #0004 1.5%, #000e 5%, #000 8% 92%, #000e 95%, #0004 98.5%, transparent),
+    linear-gradient(to bottom, transparent, #0004 2.5%, #000e 7%, #000 10% 85%, #000d 91%, #0002 97%, transparent),
+    radial-gradient(ellipse 58% 57% at 51% 48%, #000 66%, #000e 75%, #0007 86%, #0001 97%, transparent 100%);
   -webkit-mask-image: var(--fade);
   -webkit-mask-composite: source-in;
   mask-image: var(--fade);
@@ -18,6 +18,13 @@
 }
 .academic-home .author__avatar .portrait-frame img {
   object-position: 50% 40%;
+}
+/* Leave the original lenses and their reflections visible under the painting.
+   The center follows the eye line in the 4:5 crop above. */
+.academic-home .portrait-frame .portrait--illustration {
+  --lenses: radial-gradient(ellipse 33% 19% at 65% 43%, transparent 64%, #0003 77%, #000d 95%, #000 112%);
+  -webkit-mask-image: var(--lenses);
+  mask-image: var(--lenses);
 }
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
