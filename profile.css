@@ -1,10 +1,6 @@
 .portrait-scene { position:relative; width:fit-content; isolation:isolate }
 .academic-home .author__avatar .portrait-toggle {
-  --portrait-rim: var(--hero-cloud, #eff9fe);
   border-radius: 46% 54% 47% 53% / 33% 39% 34% 37%;
-}
-html[data-theme="dark"] .academic-home .author__avatar .portrait-toggle {
-  --portrait-rim: #434969;
 }
 .academic-home .author__avatar .portrait-toggle .portrait-frame {
   height: auto;
@@ -12,10 +8,12 @@ html[data-theme="dark"] .academic-home .author__avatar .portrait-toggle {
   background: transparent;
   border: 0;
   border-radius: inherit;
-  box-shadow: 0 0 0 3px var(--portrait-rim);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .portrait-frame { transition: box-shadow 350ms cubic-bezier(.41,.1,.13,1); }
+  box-shadow: none;
+  /* Fade only the outer 6% of the width, following the four corner arcs.
+     The mask softens opacity, leaving the portrait pixels untouched. */
+  --portrait-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 250'%3E%3Cfilter id='edge'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23edge)' d='M92 6A102 91.5 0 0 1 194 97.5V165A88 79 0 0 1 106 244A100 86.5 0 0 1 6 157.5V82.5A86 76.5 0 0 1 92 6Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--portrait-edge) center / 100% 100% no-repeat;
+  mask: var(--portrait-edge) center / 100% 100% no-repeat;
 }
 .academic-home .author__avatar .portrait-frame img {
   object-position: 50% 40%;
