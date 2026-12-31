@@ -158,3 +158,5 @@ subsets, and regenerated the archive. Both cmaps cover all 1,420 archive Han
 codepoints and contain 1,475 codepoints each. Serif: 259,876 bytes; Sans: 203,804 bytes.
 
 2026-12-31 refresh: both official source SHA-256 values reverified; generated HTML, rebuilt both regular-weight subsets and regenerated HTML with updated asset hashes. Both cmap tables cover all 1,428 Han characters used in the archive and each contains 1,484 codepoints. Serif: 261,564 bytes; Sans: 205,032 bytes. These are static glyph checks; local rendered-font inspection was unavailable because the Chromium executable was missing.
+
+2026-12-31 historical archive backfill: both official source SHA-256 hashes reverified; regular-weight subsets rebuilt and checked against all 1,449 Han characters in the updated archive. Serif: 1,508 codepoints, 265,468 bytes; Sans: 1,508 codepoints, 208,064 bytes.

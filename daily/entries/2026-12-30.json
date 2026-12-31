@@ -1,0 +1,483 @@
+{
+  "date": "2026-12-30",
+  "announcement_date": "2026-12-29",
+  "papers": [
+    {
+      "arxiv_id": "2612.45392v1",
+      "title": "Evo4D: Agentic Evolution of Seen & Unseen 4D Worlds for Video Generation",
+      "authors": [
+        "Shangzhe Di",
+        "Zeren Jiang",
+        "Junyu Xie",
+        "Dima Damen",
+        "Andrew Zisserman",
+        "Chuhan Zhang",
+        "Tengda Han"
+      ],
+      "published": "2026-12-28",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 2/2。相关主题：世界模型、视频生成、4D 对象表征、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "相机离开不是世界时间暂停。即使几何重建完全正确，旧帧里的人、物品和物理过程也可能已改变；单纯根据视域召回历史不能解决这个问题。"
+      ],
+      "summary": [
+        "Evo4D 将视频生成拆成可执行的时间演化场景和外观渲染，用独立 critic 校验场景程序，并提供新的全局物体运动评测 GloMo-Bench。"
+      ],
+      "insight": [
+        "输入首帧、描述运动的文本和相机位姿序列。作者不是让扩散网络直接推隐状态，而是让 coding agent 在 Blender 中维护一个统一的场景程序。先粗建可见物体和空间，再扩充看不见的几何，将动作写为关键帧、约束或物理模拟。相机参数只是读出条件，而非时间演化的驱动力。Critic 根据输入制定检查项，对程序产生的几何与运动进行审核，失败就返工。多个相机共用一个场景时间轴；代理视频由同一个 Seedance 2.5 编辑器做外观转换，多视角可拼接后一起编辑。§5.2 报告 STEVO 联合成功率 45.9%，最强具相机控制的命名基线 LingBot-World 为 8.2%；仅文本 Seedance 2.5 为 15.3%，未编辑 proxy 为 41.2%；GloMo 单视角 Overall 86.5%，基线最高45.8%。表6 的25任务消融中，去掉时间演化模块后 State evolution 56%→4%，禁用 critic 后40%。这比单独报告静态背景相似度更有解释力。不过 场景 agent 平均 11.3 分钟，端到端约 18.1 分钟/视频，编辑器会偏离 proxy；流体、连续材料变化通常只是脚本近似，不是准确物理求解。"
+      ],
+      "connection": [
+        "值得优先读。它直接攻击 off-screen evolution，说明离屏演化已有直接研究。对于学习型方法，真正可区分的目标是从观测推断未给定的动态状态，再用不同离开时长检验有符号状态进度。建议把「程序提供已知动力学」作为上界对照，把固定起始帧、两种回访时刻及静态物体身份一致性分别测量。Evo4D 是高质量离线系统对标，不是实时直接生成或纯学习式同类基线。"
+      ],
+      "limitations": [
+        "高质量离线系统，依赖显式场景程序和外观编辑器；不是实时纯学习式生成。端到端成本约 18.1 分钟/视频，连续材料等物理过程仍可能近似。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.42818v1",
+      "title": "PhyStory Technical Report: Persistent Chronological Memory and Real-Time Egocentric World Modeling",
+      "authors": [
+        "Yijie Xu",
+        "Sicheng Hu",
+        "Hongyang Cheng",
+        "Meihao Fan",
+        "Hao Jiang",
+        "Gyeryung Oh",
+        "Yutong Chen",
+        "Zhijun Yin",
+        "Larry Di",
+        "Yaoxu Lyu",
+        "Qianran Li",
+        "Weimin Ouyang",
+        "Peterson Co",
+        "Dongliang Li",
+        "Henghua Liu",
+        "Chunxuan Jiao",
+        "Sixiang Chen",
+        "Yulin Luo",
+        "Guoliang Liu",
+        "Chief Hsieh",
+        "Gaole Dai",
+        "Jiaming Liu",
+        "Zhongxia Zhao",
+        "Huajie Tan",
+        "Shanghang Zhang"
+      ],
+      "published": "2026-12-26",
+      "tags": [
+        "video-world-model",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 2/2。相关主题：世界模型、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "手改变物体状态后，转头再看时应恢复修改后的状态，而不是恢复视觉最相似的旧帧。"
+      ],
+      "summary": [
+        "PhyStory 是 5B head/hand 条件视频模型，训练时用完整按时间排列的历史，部署时通过分页记忆维持低延迟。"
+      ],
+      "insight": [
+        "历史以2fps保存、输出30fps，最多2048张归档图像约17分钟；每帧绑定绝对时间、相机和手部动作。23个 FlowDelta 块执行按帧的状态更新，另7个块稀疏读取历史空间细节，因而不是所有过去 tokens 做密集 attention。历史与加噪目标分离，去噪过程中可以复用其编码。训练先将密集 backbone 改为混合结构，随后扩大条件和历史范围并进行 flow matching；CausalStream 在学生连续生成两个 chunk 中间写回预测，以减少真实历史训练与自生成历史推理的偏差。实际流式运行只取近端连续帧加旧帧均匀/几何选择，不能把完整训练窗口等同于实时一直参与计算。LotusTea-Bench 649例，base和3步模型综合记忆分73.77/73.79；共同初始化的207例消融中完整记忆比最近32帧高6分，长于128历史帧的55例为48.3 vs 26.1。附录D还做历史顺序反事实，两个时序编码同时逆序才引入错误（病例很少）。局限是低速存档可能错过快速事件、细节分辨率下降，而且记住手已完成的修改不等于模拟完全未观察的连续过程。"
+      ],
+      "connection": [
+        "非常值得直接加入回访相关工作。建议把「最后一次有效状态更新」和「事件发生后到回访的真实时间」分开。其固定相机和手部动作接口允许通过同一动作轨迹改变观测路径测不变性；若仅改离开持续时间，仍需要证明物体本身状态随时间变，不是历史最近性。权重与数据工具未独立核验，未独立实测。"
+      ],
+      "limitations": [
+        "低频归档可能遗漏快速事件；保存已经观测的手部修改不等于预测未观察的连续动力学。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.43294v1",
+      "title": "Feedforward Video Foundation Models Bind Objects but Do Not Maintain Them Under Occlusion",
+      "authors": [
+        "Jiachen Zhu",
+        "Yi-Wen Chao",
+        "Zhengyu Shao",
+        "Xiaolou Li",
+        "Xuan Liang"
+      ],
+      "published": "2026-12-27",
+      "tags": [
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 2/2。相关主题：4D 对象表征、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "模型的 latent 能解码出对象，不代表模型真的使用历史追踪该对象，更不代表遮挡时仍保存它的身份。"
+      ],
+      "summary": [
+        "论文把对象绑定和对象维持分为两个可干预的测量，发现测试的前馈视频模型在绑定上有效，却难以通过遮挡维持测试。"
+      ],
+      "insight": [
+        "第一个探针删除某物体早先可见 token，比较该物体后续预测的损害和其他物体的损害；泄漏比越小，说明信息更具有对象特异性，而不是删除任意 token 都造成整体变化。第二个探针在 amodal mask 中遮挡位置读取预测特征，与对象可见时和遮挡物的特征分别比相似度。关键负对照是把对象从历史抹去、保持遮挡区域不变。V-JEPA2-L 中较大规模测试为负差异（640事件/123段）；H 的正差异在擦除历史的世界里同样出现。VideoSAUR 与 L 的62个共同片段中，前者59个表现更好，支持显式循环槽采用另一种状态组织。冻结 encoder、微调22M predictor的遮挡补全损失令对象识别36.9%→52.2%，但三种规模中90–97%的相似度收益也在「从未存在该物体」对照里出现。换掉遮挡物纹理而历史完全相同，预测仍跟着遮挡物改变。这揭示补全先验与真正记忆的区别。"
+      ],
+      "connection": [
+        "对 object-centric 持续状态研究非常有用，尤其能使方法实验从正向相似度走到反事实。建议做同像素遮挡末帧、不同前缀（有对象/无对象/对象已被移走）的三组，确认模型改变的是对象身份与轨迹而非生成常见补全。仍需注意论文的特征读出和显式 slot 空间不同，不能从其阴性结果推断任何模型在所有内部层都无对象信息；更不能把此探针替代实际生成回访评测。"
+      ],
+      "limitations": [
+        "探针读出不是直接生成回访评测；不能从特定读出阴性结果推断所有模型内部层都没有对象信息。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.43557v1",
+      "title": "VILM: Voxel-Indexed Latent Memory for Video World Models",
+      "authors": [
+        "Changsong Lei",
+        "Sheng Ye",
+        "Mengfei Xia",
+        "Yuze He",
+        "Kairui Wen",
+        "Shaocong Wang",
+        "Yong-Jin Liu"
+      ],
+      "published": "2026-12-27",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 2/2。相关主题：世界模型、视频生成、4D 对象表征、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "3D RGB记忆往往要先渲染目标视角，再 VAE 编码，计算和细节损失均不必要。"
+      ],
+      "summary": [
+        "VILM 按几何位置索引原生视频 latent，并按目标相机直接生成空间对齐的条件。"
+      ],
+      "insight": [
+        "将历史 patch latent、源相机几何和深度关联到稀疏体素。查询相机视锥定位相关体素，再用条件注意力融合不同来源的观察，得到目标网格。可见体素还给来源帧投票，检索原始布局 keyframe latent，与生成 token 沿时间拼接；目标对齐的另一支通过 VACE 残差注入 Wan2.2-TI2V-5B。新生成 segment 根据深度写回，位置、视角和特征相近的观测共享码以压缩。训练依次优化读出器的 held-out latent 重建、VACE 分支 flow matching、LoRA，主干不是从零训练。表3 固定 FOV 检索时，多视角读取使PSNR提高0.88dB，固定多视角时可见性投票再提高0.58dB。该实验主要是 RealEstate10K/DL3DV 的视角一致性。"
+      ],
+      "connection": [
+        "它把记忆从像素转成有明确世界坐标的 latent，减少中间重建误差；但没有替代时间状态演化。对于运动对象，建议将体素位置与对象身份分开，比较覆盖旧位置和保留更新后的运动位置，否则写回反而可能造成残影。"
+      ],
+      "limitations": [
+        "评测主要是静态视角一致性；几何索引不能替代时间状态演化。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.43692v1",
+      "title": "ReCollage: Self-Supervised Token Collages as Memory for Controllable Video Generation",
+      "authors": [
+        "Wenqi Ouyang",
+        "Yifan Zhou",
+        "Yuxi Wang",
+        "Yushi Lan",
+        "Zeqi Xiao",
+        "Xiaoyang Kang",
+        "Lei Yang",
+        "Shuai Yang",
+        "Xingang Pan"
+      ],
+      "published": "2026-12-27",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：世界模型、视频生成、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "长视频中信息密度不均，纯时间窗口、视域和 token merge 容易丢掉早先少量但关键的事件。"
+      ],
+      "summary": [
+        "ReCollage 用重建训练学习「保存哪些原始 VAE tokens」，而非重新生成一个无法插入现有模型的抽象记忆。"
+      ],
+      "insight": [
+        "将历史视频编码成带原始时空位置的 tokens，六层 transformer 与学习查询产生 soft assignment，形成稀疏拼图再 scatter 回原位置，供 inpainting 模型重建；训练中用 LoRA 适配视频模型，推理选择硬 argmax，既可以给生成模型做稀疏条件，也能做冻结 AR backbone 的 KV 保留策略。表2 100组同骨干的 LingBot-World v2 文本回访中 DINO 0.671，VLM 60%，对照最高DINO 0.580、VLM 2%；241.2ms/frame。这里是目标人物→干扰人物→空场景→召回的身份测试，极高提升不能解释成任意动态世界都可靠。EgoDex 自然与人工扩充的回访也有收益，后一类更明显。硬选择重建PSNR只降0.2dB。"
+      ],
+      "connection": [
+        "适合作为「相机回访究竟需要保留多少信息」对照。保留所需事件之前/之后的少量 token 与随机同预算比较，注意生成条件和历史完全相同；测试动态事件时另测真实进度，不让高身份相似度掩盖静态复制。训练好的选择器不是完全无训练方法。"
+      ],
+      "limitations": [
+        "身份回访实验并非任意动态过程评测，选择器还需要训练。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.44398v1",
+      "title": "Mochi 2: Scaling Next-Frame Prediction for Generalist Robot Intelligence",
+      "authors": [
+        " Genmo Team"
+      ],
+      "published": "2026-12-28",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "不同机器人形态、相机视角和动作空间的数据不能直接混合模仿，但都能提供未来视觉预测监督。"
+      ],
+      "summary": [
+        "Mochi 2 采用45B稀疏 MoE 因果视频主干，兼容无动作视频与同步机器人轨迹，再读取中间特征控制机器人和估计任务进度。"
+      ],
+      "insight": [
+        "因果 VAE 压缩时空块，块内双向、块间因果；多视角图像拼成一帧，动作通过统一末端位姿/手指表示提供，具体平台再做逆运动学或使用原生关节空间。前期单块预测，接着长上下文 teacher forcing，所有样本皆有 video-target flow matching，有动作的才作为额外条件。分布匹配自蒸馏利用教师的额外信息缩短生成步数。行动头与价值头基于冻结视频 backbone 另训：给动作可以想象后果，没给未来动作时直接从任务条件特征读出指令，无需完整 RGB。论文 §7.1 固定行动头训练条件比较七个预训练 checkpoint，视频预训练计算量增加时动作误差下降；在 MolmoSpaces 报告59.6%，真实机器人展示多任务；WorldJudge 只有20个原始例子，视觉评判排名不等于物理成功。注意 zero-shot 指目标任务不微调，并非没用机器人示范。"
+      ],
+      "connection": [
+        "这是「视觉世界模型 latent 足以承载动作信息」的强正面证据。为了检验 dynamic thinking，需要额外比较同观测/行动条件下主动预测、直接行动和预测后反思。它没有证明生成视频本身一定构成规划，也没有直接验证相机回访的时间演化。"
+      ],
+      "limitations": [
+        "未直接证明像素视频生成构成规划，也未验证相机回访时间演化；zero-shot 并非完全无机器人示范。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.42047v1",
+      "title": "Teaching World Action Models to Put the Future into Words",
+      "authors": [
+        "Chongkei Chang",
+        "Zhidong Deng"
+      ],
+      "published": "2026-12-25",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "video-generation"
+      ],
+      "score": 10,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 2/2。相关主题：具身控制、世界模型、视频生成。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "视频表示未来很细，却未必把决定行动的语义变化凸显出来。文字是否具有独立的作用？"
+      ],
+      "summary": [
+        "在统一 WAM 中先预测短期未来文本，然后生成视频与动作；以相同数据比较不预测未来、文本、视频及联合。"
+      ],
+      "insight": [
+        "58K DROID 轨迹产生约178万 VLM 标注短期描述；文字预测的是将要发生的变化，不只是任务指令。使用同一视频预训练初始化，避免把额外大规模预训练混入比较。Transformer先以自回归形式输出文字，再以未来表达条件化视频/动作。RoboLab 120任务绝对成功率：不预测3.5%、文本11.7%、视频15.0%、两者20.0%。作者还比较删除方向词（9.0%）、语义等价重述（11.4%）和连续向量替代（4.3%）。因此不是多一段 latent 就能复现文字增益，但整体成功率低、VLM标注可能不可靠，不能外推到已成熟的大规模策略。"
+      ],
+      "connection": [
+        "对 interleaved AR 研究十分贴切，因为语义未来可以成为 Think 内容的监督。不过它始终生成文本，并未解决什么时候想、是否需要重新想。建议在同一固定 token 预算和动作延迟下比较未来描述、解释过去和空白/随机文本；记录生成未来与实际未来匹配度、纠错收益和错误干预。避免把预测文字等同于推理。"
+      ],
+      "limitations": [
+        "始终生成未来文本，不回答何时调用或取消思考；预测文字不等于推理。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.44619v1",
+      "title": "Inverse Forcing for World Action Modeling",
+      "authors": [
+        "Lihong Lin",
+        "Kaining Ying",
+        "Guanglu Wan",
+        "Jie Hu",
+        "Henghui Ding"
+      ],
+      "published": "2026-12-28",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "只学前向预测，模型可能利用任务演示中的表面相关，而没有掌握初态如何约束后果。"
+      ],
+      "summary": [
+        "Inverse Forcing 增加逆向重建训练，使用模型自己的预测未来和动作去恢复当前观察，推理时不执行额外逆过程。"
+      ],
+      "insight": [
+        "沿用现有视觉与动作模块，以改动注意掩码进行逆向去噪；屏蔽过近的未来视觉 token，避免相邻帧近乎复制的捷径；自生成未来进入逆分支时止梯度。表4 RoboTwin 消融：无逆向随机化42.40%，真实未来48.96%，自生成但不切梯度24.6%，止梯度51.16%。因此约束并不意味着附加损失越强越好。主实验五类 WAM 的共同训练配置只改变逆监督；RoboTwin randomized OpenWAM 48.8→56.6，LIBERO-Plus Camera 29.2→57.2，但部分细分类下降。重构可逆性不等于真实物理因果，特别是耗散/被遮挡事件本来不唯一。"
+      ],
+      "connection": [
+        "可以把前后状态一致性作为辅助训练，不必额外增大实时执行成本。建议针对不可逆接触设计允许多解的初态检查，不把精确像素逆重建当成所有事件要求；比较相同训练 FLOPs 的额外 forward batch 以隔离增益。"
+      ],
+      "limitations": [
+        "逆向约束对不可逆事件可能存在多解；需要匹配训练计算预算才能独立解释改进。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.45130v1",
+      "title": "S²Ctrl: Speculative Steering for Non-Blocking VLA Control",
+      "authors": [
+        "Chujie Wang",
+        "Yuhao Pan",
+        "Sibo He",
+        "Zien Wang",
+        "Wenchao Xu",
+        "Xi Chen",
+        "Chu He"
+      ],
+      "published": "2026-12-28",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "VLM 能给语义纠错线索，但推理慢且可能在正确动作上过度干预。"
+      ],
+      "summary": [
+        "S²Ctrl 将语义 grounding 与动作执行分离，轻量 CTSA 根据最新执行状态决定是否采用前者的引导。"
+      ],
+      "insight": [
+        "独立 VLM 从初始观测预测物体、目标的二维框及抓取方式，利用标定相机与支持面计算3D waypoint。VLA 在查询期间不停执行，五步 chunk 边界检查异步输出。仅训练约1.71M 参数的时间对齐模块，两种 backbone 固定。8000个 LIBERO-Pro配对试验 62.50→65.81%，位置/任务扰动45→52.15%；在标准 LIBERO 仅14/2000次介入，88.55→88.30%；移除 CTSA 的 harms 从19增至197。对象扰动仍有下降，且几何投影依赖标定和平面假定，不是普适语言推理。"
+      ],
+      "connection": [
+        "这个工作最值得借鉴的是 paired rescue/harm 而非另一个外部 VLM。可对纯 AR 模型做相同状态分支，用固定频率 Think、事件触发 Think、等时间直接动作对照，将思考何时来得及、什么时候会害事分别测。外部双模型结果不能直接当作内部 AR dynamic thinking 的证明。"
+      ],
+      "limitations": [
+        "外部双模型与纯 AR 内部动态思考不是同一机制，不能直接推断后者效果。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.42918v1",
+      "title": "AnchorWAM: Imagining Key Events for Faster and Reliable Robotic Manipulation",
+      "authors": [
+        "Jiaming Huang",
+        "Sicheng He",
+        "Sunlai Chen",
+        "Haoyi Jiang",
+        "Qi Lu",
+        "Yi Pan",
+        "Zhewen Zou",
+        "Qiuting Yu",
+        "Jun Zhang",
+        "Wenqi Zhang",
+        "Xuhong Zhang",
+        "Jie Zhang",
+        "Zeke Wang"
+      ],
+      "published": "2026-12-26",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "匀速模仿示范会浪费接近目标前的控制步，却在抓取等关键事件处不应随意提速。"
+      ],
+      "summary": [
+        "AnchorWAM 用事件附近保持细粒度、其他时间加速，同时用预测的关键帧表示提供目标。"
+      ],
+      "insight": [
+        "在同初始化 Fast-WAM 上，先以抓取/释放及接触定位关键帧，训练时远离事件扩大采样间隔，接近时维持节奏；另设 anchor tokens 预测下一关键帧 latent，并供未来视觉及动作 expert 使用。推理不需要真正渲染未来画面或教师编码器。实验附录F对200本来轨迹进行2400组单次加速分支，跨关键事件的失败增加9.4pp vs 非关键1.7pp；消融中 uniform 2倍导致 LIBERO-Plus 70.04→67.20，anchor-aware 单独73.86。真实桌面整理20次，15→18次成功；成功试验平均40.1→26.3秒，有小样本和条件均值局限。"
+      ],
+      "connection": [
+        "提供「何时细思考/细动作」的可操作事件定义，但这是训练时重采样和目标预测，不是动态语言思考。建议把 contact、目标转换、异常运动作为候选触发点，保持总控制时长匹配，并报告失败率和完成时间的联合结果。"
+      ],
+      "limitations": [
+        "关键事件训练和目标预测不是在线动态语言思考。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.42338v1",
+      "title": "Code2World2Action: Code-Guided World Action Models",
+      "authors": [
+        "Wenrui Bao",
+        "Xinxin Liu",
+        "Bin Ren",
+        "Yunhao Ge",
+        "Yuzhang Shang"
+      ],
+      "published": "2026-12-25",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 2/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "WAM 自己想象的动作如果不可执行，后续控制会跟着错；人工示范又未必符合当前布局和本体。"
+      ],
+      "summary": [
+        "Code2World2Action 先在程序化物理 twin 中求出经验证的方案，再利用渲染视频引导闭环 WAM。"
+      ],
+      "insight": [
+        "从标定 RGB-D 回投到机器人坐标，剔除机器人和桌面，剩余物体拟合为简单几何体并放到 MuJoCo。coding agent 得到编号对象和任务，写 edit/plan/check 程序，在模拟器检验、修正后渲染多个相机视频。建立在 Zero-WAM causal video-action 网络上，参考视频供真实观测条件生成动作。比较同骨干、同机器人轨迹、同步数训练，只用 twin vs human video；7个未见 RoboTwin任务54.6→61.6%，五项更好，两项无改善，其中三块堆叠都低于10%。真机新罐子24/30。粗几何、模拟通过不等于真实通过，论文作者栏匿名。"
+      ],
+      "connection": [
+        "和 Evo4D 类似，代码负责状态及可检验计划，视觉负责外观或控制读出；这比把视频变成代码再原样渲染更有意义。对于后续研究，比较错误 twin、正确 twin、无 twin 的下游纠错能力，才能证明计划内容的效应，不只是条件增加。"
+      ],
+      "limitations": [
+        "代码程序提供的状态和轨迹不等于从真实不完整观测自动恢复；需要控制条件与干预比较。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41961v1",
+      "title": "Causality Lives Between Steps: What Autoregressive Video Diffusion Needs from Its Past",
+      "authors": [
+        "Zekun Zhang",
+        "Yixiang Cai",
+        "Zhenyi Deng",
+        "Tianle Liu",
+        "Tianxiang Wang",
+        "Zhengyang Huang",
+        "Yuxi Liu",
+        "Kun Yuan"
+      ],
+      "published": "2026-12-25",
+      "tags": [
+        "video-generation"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5，证据 3/3，方法与可用性 1/2。相关主题：视频生成。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "相邻扩散 chunk 完全串行损失吞吐量；早期 denoise 未必需要前一 chunk 的最终纹理。"
+      ],
+      "summary": [
+        "StepRelay 研究不同去噪步究竟需要多成熟的过去；对预测进行清洁重编码后跨GPU流水。"
+      ],
+      "insight": [
+        "固定权重、输入相机与噪声，可单独把某一步的历史替换为提前读出的预测。晚步对粗略前缀有更强边界误差；直接重用 noisy KV 也可能使表示不一致。StepRelay 用较早预测的 x0 再编码成干净记忆并在后续步骤刷新。四步 Wan2.2、minWM、SolarWM-H3 均有验证；论文主张1.93倍去噪提速，与端到端实际控制不同；附录B 相比延迟匹配 noisy 控制，刷新降低接缝指标。额外GPU和重编码成本不可忽略。"
+      ],
+      "connection": [
+        "适合将「思考是否阻塞行动」拆成哪一阶段需要哪类信息的干预式评估。对于相机回访，接缝连续并不等于对象时间持续，应额外测状态。"
+      ],
+      "limitations": [
+        "跨块接缝连续不等于对象真实时间状态持续，须单独评测。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41909v1",
+      "title": "DexWAR: Reliable Dexterous Manipulation via World Model-Guided Action Refinement",
+      "authors": [
+        "Changhong He",
+        "Xuetao Xing",
+        "Zhibo Zhang"
+      ],
+      "published": "2026-12-25",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "接触状态不一定能从图像看出，视觉相似但负载不同会导致不同的动作后果。"
+      ],
+      "summary": [
+        "DexWAR 预测视觉与关节负载，再用相同初态的成功/失败 rollout 训练评分，测试时通过评分梯度调整动作。"
+      ],
+      "insight": [
+        "固定策略提出动作，世界模型 jointly 预测视觉 latent 和 torque；评分模型把前后视觉和同时间段的负载变化结合起来，利用从同一 decision state 分支的结果学会区分候选。在每个 replan，固定所有网络参数，对动作本身做梯度更新，再执行一段后重新观测。DexSuite 八任务1200配对试验58.08→65.42%，真实装配平均41.5%，比直接执行高14.5pp。逐任务训练、计算预算、真实域分布及梯度模型误差限制迁移。"
+      ],
+      "connection": [
+        "有必要区分可见预测和不可见物理状态，提高纠错时使用异质信号的合理性。无需将力矩视为所有任务必需，先在已有观察中找到失败与负载相关的样本，再做同初始状态配对的改正/伤害评估。"
+      ],
+      "limitations": [
+        "逐任务训练、真实域分布、计算预算与梯度模型误差限制迁移。未独立复现。"
+      ]
+    }
+  ]
+}

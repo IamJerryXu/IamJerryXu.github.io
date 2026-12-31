@@ -1,0 +1,492 @@
+{
+  "date": "2026-12-24",
+  "announcement_date": "2026-12-23",
+  "papers": [
+    {
+      "arxiv_id": "2612.38307v1",
+      "title": "MemReVeil: Agentic Predictive Multimodal Memory with Recursive Self-Improvement for Out-of-Sight Video Generation",
+      "authors": [
+        "Pin-Yen Chiu",
+        "Jiang Liu",
+        "Jun-Cheng Chen"
+      ],
+      "published": "2026-12-23",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：直接做不可见期间演化，且有有价值的反直觉消融",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "看到物体消失后，下一段生成既不能把物体换掉，也不能简单播放消失前的旧状态；真实过程在不可见期间仍然推进。"
+      ],
+      "summary": [
+        "MemReVeil 不训练新视频模型，而是用多模态预测记忆约束全遮挡后的续段，再根据缺陷反复修改状态、图像或提示。"
+      ],
+      "insight": [
+        "§3 把视频切成两段：第一段最后一帧完全遮挡；取遮挡前最后清晰帧，结合初始帧及事件描述预测下一段结束时的状态，并用图像编辑器修改原清晰帧。下一段以真实遮挡帧起始、编辑出的未来帧结尾、预测状态文字作额外条件。Qwen3.5-27B 负责预测、检查与诊断，FLUX.2-klein 编辑端点，MiniMax-H3-Base-FL2VA 生成视频。缺陷来自路径或来自预测端点时，分别更改视频提示、重预测记忆或重绘端点，最多三轮。§4 30 个 STEVO-Bench 全遮挡任务联合成功 27%，最强对照 14%，ReMind 13%；扩展 205 个任务为 34% 对 StoryMem 18%。尤其值得看表 2：仅图像记忆联合成功 37%，图文双记忆反而 27%，但物理错误更少。这说明增加语义条件不一定提高综合表现。"
+      ],
+      "connection": [
+        "直接相关于视频世界模型的 hidden evolution 问题，但它是在两段生成与端帧约束上做外部预测，而非严格相机轨迹、显式 elapsed time 的统一生成。建议先做同一可见前缀、同一回访姿态、不同不可见时长的配对，分别比较未编辑历史帧、按时长修改的端帧、只加文字；不要仅报告回访图好看。"
+      ],
+      "limitations": [
+        "预测状态假定过程按此前速度继续；端帧编辑不能保证中间路径/速度正确。两段约 10 秒，非任意持续世界，VLM 评测与小样本均有局限；修复准确率依赖诊断。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.37775v1",
+      "title": "EverMem: Online Updating and Evolving World States for Long Video Generation",
+      "authors": [
+        "Yukai Shi",
+        "Xiaohang Zhan",
+        "Soo Ye Kim",
+        "Hyeonho Jeong",
+        "Yao-Chih Lee",
+        "Yijun Li",
+        "Yan Kang",
+        "Ding Liu",
+        "Zhe Lin",
+        "Heung-Yeung Shum",
+        "Yuqian Zhou"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：多次回访、编辑保留和离屏动力学均有对照",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "多镜头叙事需要记得已经真正发生的改变，而不是始终引用故事板的早期画面；另一房间的事件还要独立推进。"
+      ],
+      "summary": [
+        "EverMem 把生成后的观察更新和未观测过程滚动更新写入同一在线图记忆。"
+      ],
+      "insight": [
+        "§3 每个场景、人物、物体节点保存参考图、文字状态和持续演化标记，边表达场景归属与持有关系。从当前图检索生成条件，得到可见 clip 后抽取实际改变；MLLM 还识别离屏的活跃过程，使用同一视频模型为这些过程生成辅助 clip，提取变化并只改对应节点。辅助视频不进入最终叙事。§4 Revisit-Bench 64 个故事、768 镜头，分别测试编辑持久性、关系、空间和动态，单故事三场景各回访三次。表 2 在动态子集加入离屏滚动后 OES-Tgt 0.350→0.483，OES-Ctrl 0.650→0.901，物体 ID 却从 .900 降 .814；额外的演化也可能损伤身份。重复交替访问试验 10 个故事，每个 22 镜头。"
+      ],
+      "connection": [
+        "此文最值得加入回访相关工作：记忆不仅要检索，还要按事件变更和时间演化写回。可以单独比较目标动态和静态控制对象，评估正确变化与错误更新之间的 trade-off；有相同镜头但不同等待时间的实验会比叙事打分更能证明持续当前物理状态。"
+      ],
+      "limitations": [
+        "主要是多镜头叙事，不是精确相机连续轨迹；辅助视频会增加计算成本，默认每镜头累计 679 秒（表 4）。评测包含 MLLM 语义门控，不能把 OES 当真实物理误差。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.37707v1",
+      "title": "Out of View, Still in Motion: Dynamic Entity Re-entry in Video World Models",
+      "authors": [
+        "Yansong Zhu",
+        "Shaohao Rui",
+        "Xiaofeng Mao",
+        "Chaoyang Zhang",
+        "Weijie Ma"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：重回视野，区分出现、身份和回访运动",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "物体回归后消失、变成另一个物体或运动跳变是不同错误。单一全帧一致性指标会掩盖局部失败。"
+      ],
+      "summary": [
+        "ReentryMem 把动态实体的回归分阶段评测，并直接用扩散模型内部的文本交叉注意力定位实体，用在训练及采样。"
+      ],
+      "insight": [
+        "§4 从实体描述 token 汇聚 cross-attention，使用不同的固定校准 head 集合判断是否出现及空间范围；实体不出现时 mask 为空。训练时在同噪声样本的较低噪声副本读取停止梯度的 mask，原噪声分布正常做 flow matching，实体区域损失系数 2、其他为 1。推理时只在实体 region 做局部 overshoot 与再加噪，背景保留原 Euler 更新。表 1 基线与完整方法 SC 0.8204→0.8378，TCM 0.9154→0.9318；block-causal 下 TCM .8506→.9116。附录跨两个 seed 的消融指出训练主要改善身份，采样修正主要改善时间匹配。"
+      ],
+      "connection": [
+        "可以直接借鉴三阶段诊断：是否回归→是谁→回归后是否稳定，再增加一个独立的 elapsed-time / signed state progress 指标。该方法即使输入完整历史也存在失败，说明仅加更多记忆不是充分解释。"
+      ],
+      "limitations": [
+        "指标关注可见实体恢复与时间匹配，不等于证明不可见阶段的过程按真实经过时间演化；需要每种 backbone 校准注意力 head，也含训练阶段。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.37697v1",
+      "title": "VoxWM: A Self-Evolving Voxel World Model",
+      "authors": [
+        "Xingjian Tian",
+        "Zhehan Tan",
+        "Hongyi Chen",
+        "Guohuan Xie",
+        "Haoqin Zhang",
+        "Xinhao Huang"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：先存显式状态再渲染，但测试限定体素世界",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "若视觉图像既承担状态存储、动力学又负责渲染，长期回访中生成误差会污染后续世界。"
+      ],
+      "summary": [
+        "VoxWM 将全局离散体素图作为唯一状态接口，拆开扩展、演化、渲染三个模块，显示即读取。"
+      ],
+      "insight": [
+        "局部移动、编辑先修改外部地图；VoxGen 补缺失区域，VoxEvolve 对活跃的 27 chunk 基于同一前一状态同步演化，静态门控抑制本不该改变的格子。Vox2Pix 依据 48³ 局部体素和相机独立产生帧，RGB 不写回物理。Craftium 48 条静态回访轨迹，self-LPIPS .1093，PERSIST-S .5870；48 条编辑/离屏实验动态 IoU .395，PERSIST-S .115，编辑 IoU .999。"
+      ],
+      "connection": [
+        "它证明的结构性优点来自可寻址、可写的 3D 状态而不是视频记忆本身。相比开放场景 latent prediction，可以拿可控离散模拟作为 oracle 对照，明确哪些失败来自状态错误，哪些来自 renderer。"
+      ],
+      "limitations": [
+        "Craftium 体素环境的编辑保留有外部存储提供保证；不是开放域真实物理推断。火等随机过程 aggregate F1/Acc 的差异未显著；活跃空间范围而非无限全局同时演化。 活跃区以外的世界会冻结，不能宣称全局状态随任意时间持续演化。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36479v1",
+      "title": "VoxelMem: video generation with 4D voxel control and memory",
+      "authors": [
+        "Zhiyuan Zhang",
+        "Jingbo Zhang",
+        "Zhitong Huang",
+        "Qi Sun",
+        "Haitao Lin",
+        "Shenghao Zhang",
+        "Yuzhen Liu",
+        "Jing Liao"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "5+2+2：4D 对象身份和局部外观记忆非常贴合",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "帧级历史引用不能精确地定位回访物体，静态点云也不足以控制移动和变形。"
+      ],
+      "summary": [
+        "VoxelMem 以带身份、可见性和时间变化的 4D voxel 同时作为控制及记忆载体，并蒸馏成因果流式模型。"
+      ],
+      "insight": [
+        "§3 将目标 voxel 投影为分割颜色 canvas，经 VAE 拼入 noisy latent。全局检索用目标时段可见 voxel 的覆盖率挑历史帧；局部缓存为每个 voxel 保存 RGBA patch 和时间戳，随 voxel 轨迹移动，再按深度合成到目标视角。历史帧与当前局部记忆作为 token 注入 DiT；interleave-forcing 只把视频 KV 保到后续块，局部记忆不长期占 KV。450 个 SpatialViD 的 VBench-I2V 总分 .8454；无局部/全局记忆都恶化回访。附录刷新间隔展示：15 帧更易更新昼夜也更漂移，永不刷新反而粘住旧状态。"
+      ],
+      "connection": [
+        "关键启发是更新频率不是越高越好，应区分 appearance anchor 与可变状态。在固定 4D 控制下独立变更写入/检索策略，检验同一对象在运动后能否被找回；与对象中心状态和回访相关。"
+      ],
+      "limitations": [
+        "输入 voxel 轨迹/控制已有几何和运动信息，不能把它当作从不可见前缀自主推断未来动力学的证据；真实视频的追踪与重建可能有误。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36366v1",
+      "title": "Code as Memory: Succinct World Modeling for Long-Horizon Video Generation",
+      "authors": [
+        "Xinyi Chen",
+        "Hanxin Zhu",
+        "Zhibo Chen"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "5+2+2：Code as representation，静态回访的直接工程实现",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "长期探索的视频世界若存每帧 latent、点云和几何，存储会快速增长，而且难以直接编辑。"
+      ],
+      "summary": [
+        "Code as Memory 通过 coding agent 写入 Blender 场景程序，用低成本几何代理约束冻结视频渲染器。"
+      ],
+      "insight": [
+        "§3 在线四步：根据初始图和文本建立 scene.py，执行代码沿相机路径输出 proxy，SolarRenderer 生成更真实的画面及未见区域，GPT-6 Astra 从关键帧更新程序。探索完成后固定程序，离线渲染任意新轨迹。1,361 帧评测，36 对首访/回访帧每场景，平均程序仅 22.46 KiB，基线主表示 14.74–355.68 MiB；SSIM .536 最好，但 PSNR 19.52 不及 WorldCrafter 20.13，LPIPS .218 也不及 .187。"
+      ],
+      "connection": [
+        "与 code2game/code2video 一致：程序是可执行的场景 representation，renderer 负责细节。可用程序作为稳定物体与事件的可验证中间表示，而不是要求生成器推断所有空间结构。"
+      ],
+      "limitations": [
+        "仅静态场景；离线指标是在已探索构建好的代码上渲染，不是在线实时一致性。主表示计量排除模型权重、工作缓存；能执行的代码不等于场景正确，没有自主不可见时进化的证据。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36761v1",
+      "title": "Learning a Spatial Memory Codec for Video World Models",
+      "authors": [
+        "Maksym Aslianskyi",
+        "Kfir Aberman",
+        "Chaim Baskin",
+        "Or Patashnik"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "video-world-model",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：长档案检索模型，回访评测明确",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "长时间视频中，保留全历史代价大，单个压缩状态会丢细节，朴素按姿态取帧可能找错。"
+      ],
+      "summary": [
+        "学习式 spatial memory codec 压缩每个视频块，并用带姿态和时间的 landmark 索引，在生成时读固定数量的相关条目。"
+      ],
+      "insight": [
+        "写入端用 register 输出代替原始帧，nested dropout 训练不同前缀长度，让条目可按内容自适应删减；轻量 allocation head 用预测的重建损失控制保留量。每条压缩 entry 配独立紧凑 landmark（位姿、时间和多头统计），先挑 landmark 再读取内容。第一阶段训练未来视图重建，第二阶段联合训练 codec 和视频生成器，支持固定真实历史及 AR 写入生成块。178 clips、七数据集，双向版本相对各指标最强对照 PSNR +1.83dB、LPIPS -28%、旋转误差 -47%；检索可达近两小时档案。"
+      ],
+      "connection": [
+        "适合作为记忆选择或压缩的参考基线。区分空间地点记忆与对象状态，需要问同地点更早但已失效的历史到底会不会被错误引用。"
+      ],
+      "limitations": [
+        "依赖精准相机位姿与时间；扰动存储位姿比损坏图像更致命。近两小时是记忆档案跨度，不等于两小时持续生成或正确模拟离屏过程。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36341v1",
+      "title": "Visual Memory as Evidence: Persistent Task-State Reasoning in World-Action Models",
+      "authors": [
+        "Junjie Gao",
+        "Zixuan Zhang",
+        "Zhonghua Wu",
+        "Siyuan Song",
+        "Zengrong Lin",
+        "Jiaxin Liu",
+        "Qingyi Tao",
+        "Yicheng Wu",
+        "Wen Nuan",
+        "Chen Change Loy",
+        "Mir Feroskhan"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "5+3+2：将历史观察作为证据而非状态，和对象持久推理直接相关",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "记录一段历史视频并不能保证正确累计计数或记住指令所指对象。"
+      ],
+      "summary": [
+        "State-WAM 在 Fast-WAM 的 Video DiT 与 Action DiT 间加显式持续的任务状态推理，区分 progress 和 referential 信息。"
+      ],
+      "insight": [
+        "四个进度槽加四个引用槽以指令和旧状态作为 query 读取视频特征，并由两套 GRU 每次控制请求更新一次。Action DiT 以 action token 读取槽，产生 AdaLN 的 scale/shift；去噪期间状态固定，而读取随动作特征变化。先训视频/动作 flow matching，再联合训练状态模块；进度监督含已发生事件计数、增量、操作阶段，引用监督是目标可见性和 bbox。用 full-history burn-in + 四请求 TBPTT 复原历史状态。RoboMME 完整 53.75%、RTP 48.63%、移除状态路径 41.58%。去进度监督 Counting 49.67→28.83，去引用监督 Permanence 57.50→48.67。"
+      ],
+      "connection": [
+        "与将理解视为状态推断的思路很接近，特别是目标从最初左侧移动/被遮挡后的对象身份。可在相同视觉缓存下比较 state reset / persistent，并用身份反事实检验 action 是否真正使用状态。"
+      ],
+      "limitations": [
+        "槽每个控制请求更新，未证明自触发 rethink 或真实不可见物理演化；需要任务状态标注，实机仅四任务各15次。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36206v1",
+      "title": "PlanSpan: Learning Adaptive Execution Horizons for Vision-Language-Action Models",
+      "authors": [
+        "Aleksandar Krnjaic",
+        "Guodong Long",
+        "Dinh Dang Khoa Le",
+        "Dikai Liu"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+2+2：动态决策周期的强训练基线",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "短执行窗提供更多重观察机会，但 VLA 本身可能在重采样时出错，固定每几步重算并不总是最优。"
+      ],
+      "summary": [
+        "PlanSpan 用强化学习决定冻结 VLA 每个动作序列执行多少步，再请求下一次推理。"
+      ],
+      "insight": [
+        "把 prefix length 视为 SMDP 的动作，观察候选动作、视觉特征和 proprioception；PPO 只用终局成功/失败奖励，没有独立调用罚项。文中简化 Horizon Wager 的条件：如果环境反转概率 q 小于新预测出错概率 1−ρ，保留原预测更优。50 MetaWorld 任务、冻结 π0.5/SmolVLA、匹配 200 初始状态，成功率 73.11/73.40%，平均 7.71/7.91 次调用。较成功最高的基线报告 +7.9–10.5% 成功、调用减少 71.4–74.1%。"
+      ],
+      "connection": [
+        "这是 Dynamic Thinking 应主动比的水平：仅学何时重新 query 已能提升闭环。真正的深层思考价值需在相同基本推理调用/执行时限下单独检验，并增加中途证据突变的取消/更新测试。"
+      ],
+      "limitations": [
+        "每个任务与 backbone 独训 horizon policy，目标约 15,000 episodes；只验证模拟，对未见任务、即时事件触发的能力未证实。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.38688v1",
+      "title": "Predicting What Matters: Calibrated Action Risk for Accepting Latent Forecasts in Dynamic Robot Manipulation",
+      "authors": [
+        "Rafael Miguel Andrade Costa",
+        "Isidora Paz Valenzuela Mella",
+        "Arnav Prithvi Chatterjee",
+        "Beatriz Leonor Figueiredo Matos",
+        "Jason Scott",
+        "Lukas Matthias Reinhardt",
+        "Mariana Isabel Cifuentes Robledo"
+      ],
+      "published": "2026-12-23",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：以动作后果而非预测方差作接受标准",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "视觉预测误差可能发生在无关背景，低方差也可能产生错误动作。怎样判断哪段 latent future 值得实际用于控制？"
+      ],
+      "summary": [
+        "在冻结编码器、预测器和动作解码器上训练小风险头，预测被接受的未来表示是否引入超过容忍度的动作偏差。"
+      ],
+      "insight": [
+        "§4–5 根据离线真未来动作与预测条件动作差异构造 bad-forecast 标签；风险特征含预测统计、局部网格变化、运动与时间窗。独立校准集做温度校准，用首个拒绝点决定接受跨度并在必要时回落当前观察。匹配 coverage .62 时 selective risk .16→.11；闭环 12 个动态目标设置，macro 成功 56.3→63.1%，paired CI +3.2 至 +10.4 点。采样动作分歧的离线 AUROC .80 略高于风险头 .79，但额外计算使 9.8% 步超时，闭环 57.1%。"
+      ],
+      "connection": [
+        "尤其适合讨论 Dynamic Thinking 的触发依据：别让视觉 latent 不确定性直接变成 rethink 开关，校准其能否预告实际任务意图、动作决策变化；对无关背景运动设负对照。"
+      ],
+      "limitations": [
+        "坏预测标签用动作误差代理任务后果；单一模型/模拟和 300ms deadline，真实环境泛化未知，不能将风险分数当通用安全证明。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.37657v1",
+      "title": "PipeKV: Low-Latency Inference for Flow-Matching Robot Policies via Progressive KV Refresh",
+      "authors": [
+        "Di Wu",
+        "Xiaohui Wang",
+        "Rongtian Shen",
+        "Lihao Shang",
+        "Zhiwei Feng"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：时延与 AR/context-flow action 不同步的具体实现",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "VLM 逐层编码新观测会让 flow action expert 等待，完全复用旧条件又会过时。"
+      ],
+      "summary": [
+        "PipeKV 用渐进 KV 刷新重叠观测编码与动作去噪，在训练中模拟新旧条件混合。"
+      ],
+      "insight": [
+        "先用历史缓存启动 action denoising，随着当前观测的逐层 KV 就绪逐步刷新，不必等完整编码。训练构造时间配对的观测，匹配每个去噪阶段的新旧 KV。π0.5 p95 176.83→127.49ms，Fast-WAM 163.38→119.91ms；π0.5 保留全部10去噪步且匹配权重/缓存计划/评估次数的比较。LIBERO 96.45%，全当前 KV 97.00%，移除未刷新层旧 KV 降至 91.30%；真实任务各30次。"
+      ],
+      "connection": [
+        "这条线比单纯共享 prefill 更直接。先借鉴并发计算，再检验当目标变化时是否需要拒绝旧条件结果、重新推理；加速和是否正确决定重想是不同贡献。"
+      ],
+      "limitations": [
+        "它优化推理流水线，不代表能识别语义变化、终止已提交的 stale action，或决定什么时候思考。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36783v1",
+      "title": "World Representation Policy: Predictive World Modeling for Scalable Robot Learning Beyond Visual Reconstruction",
+      "authors": [
+        "Nan Sun",
+        "Runze Suo",
+        "Yongkun Yang",
+        "Lishan Yang",
+        "Wenxuan Song",
+        "Qinlei Xie",
+        "Ryan Ruihan Gao",
+        "Yujia Zeng",
+        "Qiwei Li",
+        "Jiaxi Song",
+        "Kangchen Lv",
+        "Jun Guo",
+        "Long Qian",
+        "Wen Ye",
+        "Mengzhen Liu",
+        "Zhengshen Zhang",
+        "Xiaoshen Han",
+        "Jiahang Cao",
+        "Hengkai Tan",
+        "Qize Yu",
+        "Hang Lai",
+        "Heyun Wang",
+        "Jihong Zhu",
+        "Xuanhan Wang",
+        "Xinghang Li",
+        "Tao Kong",
+        "Jingkuan Song",
+        "David Hsu",
+        "Huaping Liu"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "vla-world-model",
+        "video-world-model",
+        "unified-understanding-generation"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：多未来表征的受控证据与大规模人类数据",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "未来像素含大量与控制无关的细节；到底哪些未来信号促进机器人动作学习，必须用同 backbone 比。"
+      ],
+      "summary": [
+        "WRP 用 Wan2.2-TI2V-5B 与 DiT 动作专家联合预测 DINO、V-JEPA 和 3D pointmap，不再预测未来 RGB。"
+      ],
+      "insight": [
+        "仍用当前 RGB tokens 加语言/本体状态条件，早晚层各视觉流内部注意，中间层允许跨流及动作读未来，但视觉流不读动作。各目标空间直接 flow matching；人类 egocentric 视频经估姿深度重投影到固定视角。预训 20K 小时人类视频、2.3K 小时机器人轨迹，后训随机 drop future streams，允许仅动作推理。表1 RGB 单独 RoboTwin C2C 78.6、LIBERO93.1，三表征 85.3/95.5；同方案加未来 RGB 反而削弱完整模型表现。"
+      ],
+      "connection": [
+        "值得测试未来状态监督是否比更逼真的像素更帮助 Dynamic Thinking，尤其 target identity、progress 与 geometry。先用公开特征冻结、作轻量 readout，不要从零预训巨型基模。"
+      ],
+      "limitations": [
+        "不是条件动作 rollout：视觉 token 不读动作，所以不能据联合生成声称具有可控的 action-conditioned simulator。大规模资源难以复现，权重与代码仅称将发布。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.36925v1",
+      "title": "CoRe-WAM: Condition-Aligned Distillation and Recurrent Action Refinement for Efficient World-Action Models",
+      "authors": [
+        "Feiyang Fu",
+        "Jianrong Zhang",
+        "Hehe Fan"
+      ],
+      "published": "2026-12-22",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9,
+      "score_reason": "5+3+1：动作反馈到视频蒸馏和循环初始化的明确消融",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "加速两阶段 WAM 若训练 action 分支用真实视频、部署却用预测视频，会发生条件分布错位。"
+      ],
+      "summary": [
+        "CoRe-WAM 对顺序 WAM 做条件对齐蒸馏，并用上一 action latent 初始化当前动作的精修。"
+      ],
+      "insight": [
+        "让 action sampler 以及真实/伪 score network 都在学生生成的未来视频条件下做 DMD；通过 VJP 将 action matching 梯度送进视频生成器，仅训练期有额外代价。推理期当前视频条件下对上一 chunk action latent 的带噪 proposal 再精修，首段两次、后续一次动作评估。RoboTwin 单个 recurrent chunk 5443.70→281.38ms（PRO 6000，排除初始化），19.35×；成功 RGB 排序完整闭环 110.64s，Flash-WAM 119.39s。LIBERO-Plus Long 分级消融 64.23→67.49→72.89→74.35%。"
+      ],
+      "connection": [
+        "反思视频预测的价值应由实际动作决策监督，比单纯把视频生成好更可证伪；连续动作的初始化可减重复计算，但需要另测突发目标变化时是否要清空 proposal。"
+      ],
+      "limitations": [
+        "顺序 video→action 而非任意 action-conditioned 模拟；19倍是模型 recurrent inference，不是任务总时长。上一动作作为先验可能在突变环境失效。未独立复现。"
+      ]
+    }
+  ]
+}

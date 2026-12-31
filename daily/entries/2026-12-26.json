@@ -1,0 +1,498 @@
+{
+  "date": "2026-12-26",
+  "announcement_date": "2026-12-25",
+  "papers": [
+    {
+      "arxiv_id": "2612.41447v1",
+      "title": "Strongly Language-Centric Causal World Models",
+      "authors": [
+        "Shengqu Cai",
+        "Jiuhai Chen",
+        "Zhiyang Xu",
+        "Hansheng Chen",
+        "Boyang Deng",
+        "Ceyuan Yang",
+        "Zhengzhong Liu",
+        "Lvmin Zhang",
+        "Maneesh Agrawala",
+        "Leonidas Guibas",
+        "Gordon Wetzstein"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 10,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 2/2。相关主题：世界模型、视频生成、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "现有视频模型把语言当成一次性 prompt，后续物体状态主要由视觉 latent 记住；一旦相机转走，生成模型需要在噪声中重新恢复过去的世界。作者反过来问，能否把每次局部的世界更新交给语言，在图像生成之前先明确发生或没有发生什么？"
+      ],
+      "summary": [
+        "把 Minecraft 短视频拆成连续的小块，语言模型自回归写密集状态，视觉专家按状态生成下一视频块，二者共享序列并联合训练。"
+      ],
+      "insight": [
+        "§3 中每个 0.2 秒块对应四帧，先写动作后的 dense state，再以 flow matching 生成视频 latent。历史由动作、旧文本状态、旧视频交错组成，当前文字只能看见此前内容；视觉专家读取当前文字和历史。两个专家有各自投影，通过注意力交换信息。每块独立加噪的 Diffusion Forcing 加上文本 next-token CE；冻结 LM、独立文本 encoder 与联合更新是不同控制配置，不仅是多写几句 prompt。表 3 的 45 个回访事件要求位置/关键对象一致、确实转开以及视图连贯，联合训练动态状态配置成功率 66%，联合训练但仅初始状态 58%，独立 encoder 动态状态 32%。较长缺席（>3.4 秒）为 52%。表 4 的 41 个建造/拆块回访中，联合动态配置的改变成功发生 83%，回访仍保持的占全部窗口 70%，条件于成功改变时为 84%；独立动态 encoder 分别为 74%、37%、49%。这个实验同时区分做没做、转开后有没有保持，比仅比较回访图像更有价值。更重的文本不总是更好：文本密度消融中不同档位回访成功有波动。"
+      ],
+      "connection": [
+        "与对象记忆、Code as Representation 和 interleaved AR 直接相连。核心不是文字能承载所有物理，而是生成状态可以先于生成画面。值得独立比较三种状态通道：无状态、固定状态、每块更新状态，同时固定视频专家/动作；在可知的离屏运动中再分别测试位置回归、状态演化和视觉读出。论文只在 Minecraft 训练与评测，测试窗口约 12.8 秒；离开后发生由未知外因触发的事件不一定可推知；未证明真实世界动力学通用性。高频文本生成还有延迟和上下文成本。不应把游戏方块保持当作连续 4D 物理。"
+      ],
+      "limitations": [
+        "仅在 Minecraft 训练与评测，测试窗口约 12.8 秒；未证明真实世界连续物理动力学通用性。高频文本生成还有延迟和上下文成本。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41293v1",
+      "title": "WorldGPT: Geometry-Grounded Video Synthesis with Revisit Consistency and Input Fidelity",
+      "authors": [
+        "Man Jiang",
+        "Zhenshan Tan",
+        "Jialin Guan",
+        "Deyi Ji",
+        "Qi Zhu",
+        "Tianrun Chen",
+        "Lanyun Zhu",
+        "Xingyu Zhu",
+        "Xianyi Chen",
+        "Qi Cui",
+        "Cheng Chen",
+        "Yi Tan",
+        "Yanbin Hao"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 2/2。相关主题：世界模型、视频生成、4D 对象表征、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "从程序化 3D 世界生成视频时，白模给出明确的结构和运动，但 diffusion 可能破坏小文字、手部形状或改变此前已经渲染的外观。"
+      ],
+      "summary": [
+        "WorldGPT 利用可执行场景的已知几何及持久表面对应关系，将历史生成外观按目标相机重新索引，联合加强细节保真。"
+      ],
+      "insight": [
+        "§3：程序 W 给出物体身份、网格、姿态、时间与相机，而渲染器输出白模 guidance，纹理渲染为配对监督。动态表面通过同一网格三角形的重心坐标从目标时刻映射至历史时刻，而不是在两帧之间直接做像素匹配；静态表面用世界坐标。投影深度、可见性检验和掩码决定哪些位置可抄用，未覆盖处仍由生成器补全。冻结 Wan2.2-Fun-A14B-Control，仅训练注意力 LoRA 和 SELF/CROSS 模式 embedding，高低噪声专家分别训；标准 flow matching 外增加文字/手局部区域损失。24,030 个训练/评估例子包含 6,313 静态与 2,607 动态一致性例子。跨段静态/动态 MAE 从 Wan 17.40/16.23 到 6.10/6.17；去掉 CROSS memory 变成 8.51/7.67；手关键点 PCK 从 45.52 到 66.79。"
+      ],
+      "connection": [
+        "建议把对象的身份及 canonical surface、运动进度、渲染外观当作不同变量；有明确的运动轨迹时，可以只从历史搬运 appearance，而把运动状态由当前几何确定。这是一条很强的对照路线。但这里运动和可见性由用户程序给定，不是从不完整视频推断离屏动态。它证明的是已知世界上的外观保持，不是自由动态场景的未知时间演化。"
+      ],
+      "limitations": [
+        "运动和可见性由用户程序提供，不是从不完整视频自主预测离屏动态。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40151v1",
+      "title": "MemAnchor: Memory-Anchored Denoising for Video World Models",
+      "authors": [
+        "Yunyi Chen",
+        "Yiyan Xu",
+        "Xingrui Wang",
+        "Jiahao Wang",
+        "Hansheng Zeng",
+        "Alan Yuille",
+        "Yu-Cheng Chou"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：世界模型、视频生成、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "取回与目标视图相关的旧帧不等于模型会真的重现它。仅作为 context 输入时，去噪 latent 仍从噪声生成，长期 rollout 容易出现旧地标漂移。"
+      ],
+      "summary": [
+        "构建目标视角的记忆 canvas，直接将可信区域的加噪历史 latent 混入当前采样状态；锚定在早期强、后期退出。"
+      ],
+      "insight": [
+        "从相机位姿与深度将一张历史帧投影到目标相机，3D 点库检索 patch 补空洞；掩码标记已观察区域。每步把 canvas 加噪至相同噪声水平，并在掩码内用 λ 加权融合；λ 随噪声水平衰减至零，50 步 sampler 约前 10 步注入。未覆盖区域不被固定，后续细节由模型生成。架构不加 token，后训练让模型适应自身预测构成的记忆。表 2 在相同上下文模型、无额外训练、50 条 20 秒测试片且三种随机种子下，context only 15.36 dB，作为额外帧读取 14.69，直接 anchor 16.27，二者同时 15.50。即同一 canvas 的使用位置比简单有无 memory 更重要。表 3 中后段 gain 1.19/1.28 dB；patch 填充让覆盖率 37.7% 变成 59.5%。完整模型在 MIND 第一人称 17.09 dB（GIM-World 13.40）；这后一项不是纯机制消融。"
+      ],
+      "connection": [
+        "这是对静态相机回访最直接的可借鉴基线。尤其值得先复现不训练的 latent anchor，对同一 canvas 比较 conditioning 与 sampling injection。但 §4.4 作者明确说明假定旧区域未发生变化，动态物体运动时会把过期内容重新强加给模型。针对离屏摆动/变化任务，必须拆开背景锚定与可变对象更新，不能把高 PSNR 解释成更好的动态推演。"
+      ],
+      "limitations": [
+        "作者明确指出依赖历史区域未改变的假设；动态物体运动时旧记忆可能被错误锚定。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40741v1",
+      "title": "R3M-WAM: Rethinking End-to-End Memory Supervision for History-Dependent Robotic Manipulation",
+      "authors": [
+        "Yiqi Deng",
+        "Jiafeng Xu",
+        "Haoming Xu",
+        "Xiaowen Chang",
+        "Xiurui Guo",
+        "Yaqing Xu",
+        "Hao Dong"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "vla-world-model",
+        "camera-return"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制、持久记忆与回访。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "动作扩散/flow 训练时，低噪声的未来动作输入含示范动作选项的线索。若同样视图之前做了不同任务步骤，模型可能仅拟合动作混合分布而没有真正学习历史。"
+      ],
+      "summary": [
+        "R3M-WAM 为已预训练的 LaWAM 加小型循环记忆，让记忆除了动作去噪还直接预测不依赖未来加噪输入的 latent action 和未来特征。"
+      ],
+      "insight": [
+        "每个动作块边界将当前视觉/语言/状态通过 attention reader 压缩为记忆读入，GRU 或 Mamba2 与前一固定大小 memory 更新；残差 query writer 把记忆信息写入策略查询。训练保留原动作 flow loss，增加 latent-action MSE 和预测未来视觉特征 MSE，目标端 stop-gradient；这些辅助分支输入仅有当前可见信息和历史，无加噪真值动作。RMBench 的 Put Back Block 表 4 只改变进入 memory 参数的梯度，其余参数每行都接全损失，10K 更新条件下：全部融合 100% vs 仅动作 27%；仅两种预测 100%，不让未来 feature 梯度进入 memory 64%。表 5 单个分析任务视觉历史本身 0%、仅循环状态 20%、一起 56%。另外 per-task GRU 与 joint Mamba2 分别训练，不是同一泛化条件。模型增加 75.5M 参数，5090 action-chunk latency 87.58→107.60 ms。"
+      ],
+      "connection": [
+        "重点是记忆是否通过损失获得需要用历史才能完成的决策梯度，而不只是把历史加长。针对 dynamic thinking，可在相同当前观测、不同前序事件的 matched-pair 中验证旧思考/新思考是否影响正确动作。论文没有显式语言思考选择、没有比较同一时间预算下的重新思考，也没有证明未来辅助 loss 是推理时规划；梯度屏蔽是强机制证据，但任务局部，不能外推全部 WAM。"
+      ],
+      "limitations": [
+        "没有显式语言思考选择、相同时间预算下的重思考比较或推理时规划证据；梯度屏蔽结果来自特定任务。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41084v1",
+      "title": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
+      "authors": [
+        "Xuechen Wang",
+        "Yangguang Zhang",
+        "Yanming Yang",
+        "Bingshan Hu",
+        "Wenguan Wang",
+        "Weiwei Xu",
+        "Chi Zhang"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5，证据 1/3，方法与可用性 2/2。相关主题：世界模型、视频生成、4D 对象表征。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "给视频生成器提供完全精细的 3D 控制能稳定状态，却把复杂非刚体、多对象交互及表情的构建成本推给程序编写。怎样使代码维持因果与几何、又保留 diffusion 的丰富运动先验？"
+      ],
+      "summary": [
+        "World2Code 将单目真实或生成视频反向转成可交互程序世界；运行时物理/规则负责状态，视频扩散负责粗事件代理需要细化的内容，必要时再次逆向建模。"
+      ],
+      "insight": [
+        "§3 首先恢复 metric 3D 场景和可分离部件；agent 基于视频时间证据与常识推断材料、物性、运动规则和自主角色行为，产生可执行代码，再靠物理校验迭代修正。世界程序随用户动作更新状态，同时发出事件。对必须精确持久的接触、几何、因果状态保持细粒度 proxy；复杂事件用时空位置/参与者等粗 proxy，让视频模型补杯子、人手姿势等细节。探索新区域时只把已知部分传入粗代理、生成发现画面，再把新增内容重建为独立可操作实体。案例为桌面城市、咖啡馆与椅子等递归扩展及物性编辑。§4 明确是定性示例，未报告与多种 WM 的系统成功率或受控物理误差数字。"
+      ],
+      "connection": [
+        "它最贴近 code2video 的研究判断：代码不必无所不包，应优先维护会影响未来的变量；视频补全的细节在需要互动时才升级成持久实体。可验证的点是细节自由度与状态控制精度的权衡，不是追求一个超大代码生成器。由于反推不可辨识的隐藏规则，生成的交互世界只是符合部分观测的一个可能解，不能宣称恢复真实因果；目前定性证据有限。"
+      ],
+      "limitations": [
+        "逆推的隐藏规则不可辨识，交互世界只是可能解；当前证据以定性案例为主。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41441v1",
+      "title": "Can Video Models Retake Dynamic Scenes from Extreme Viewpoints?",
+      "authors": [
+        "Wei Cao",
+        "Hao Zhang",
+        "Jiapeng Tang",
+        "Yuxuan Xue",
+        "Yulun Wu",
+        "Yingying Li",
+        "Ning Yu",
+        "Yaoyao Liu"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "4d-object-centric"
+      ],
+      "score": 9,
+      "score_reason": "相关性 5/5，证据 3/3，方法与可用性 1/2。相关主题：4D 对象表征。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "无真实目标视角时，常用 CLIP、FVD、VBench 鼓励视频看起来相似，即使模型没有按要求转相机，或主体变形；真正的动态相机控制评估需要目标视角参考。"
+      ],
+      "summary": [
+        "RetakeBench 通过重建既有单目动态视频并补全主体，生成训练免费的 pseudo-4D 参考，用相机误差与目标视角的主体保真度评七个重定向模型。"
+      ],
+      "insight": [
+        "将源视频拟合为动态 4D 场景，生成多种极端环绕重拍轨迹，基于重建采集目标 mask 等几何参考。相机平移/旋转误差单独测；主体部分分别考察检测率、识别率、以及成功识别条件下 mask IoU，并将识别率乘 IoU 得到整体检测失败也受罚的评估量。表 1 的 83 个真实源视频派生案例中 Manifold4D 旋转误差 3.49°，NeoVerse 4.61°；整体对象 R×cIoU 则 NeoVerse 0.462 与 Manifold4D 0.459 接近。作者还在 30 个案例以人评对排名作验证。不同传统视觉指标与几何保真并非一个目标，不能单凭高 FVD/VBench 推断相机对了。"
+      ],
+      "connection": [
+        "特别适合用于相机模型的独立门槛：先确认相机实际走到哪里，再测匹配物体的状态及时间。它固定源视频时间内容做重拍，而非相机离开时预测未来未知运动；pseudo GT 也继承源重建/遮挡补全误差，不能代替真正同步目标视图。"
+      ],
+      "limitations": [
+        "固定源视频时间内容做重拍，并非从前缀预测未来未知运动；pseudo GT 继承源重建与遮挡补全误差。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40471v1",
+      "title": "HOI-World: Joint Video and 4D Geometry Generation for Hand-Object Interaction",
+      "authors": [
+        "Shaocong Dong",
+        "Lihe Ding",
+        "Feiyu Yao",
+        "Chenxiao Yang",
+        "Li Yi",
+        "Dan Xu"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "video-world-model",
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5，证据 3/3，方法与可用性 1/2。相关主题：世界模型、视频生成、4D 对象表征。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "视频扩散有强运动先验，但通常输出像素；交互任务需要可跟踪的 3D 手与物体状态，用完全独立 3D 模型又难共享视觉先验。"
+      ],
+      "summary": [
+        "HOI-World 扩充预训练视频 latent，将规范化的时间对应点云与 RGB latent 在同一模型中联合生成，再拟合刚体位姿与 MANO 手模型。"
+      ],
+      "insight": [
+        "输入首帧、首帧 3D 手物几何和文本。每个点具备当前 3D 位置、首帧 canonical 坐标、手/物实例标识；预训练点云 VAE 将各帧稠密点云压缩为固定 latent set，通过隐式 occupancy decoder 查询位置、canonical 坐标及身份，和视频 VAE latent 组成统一 diffusion 输入。两路联合去噪，之后以 canonical 对应恢复对象刚体运动、拟合手参数。表 1 在 TACO 四个 split，seen task 接触状态 IoU 75.10、穿透体积 4.92 cm³（SyncDiff 73.00/6.64）；几何未见 split 接触 IoU 67.85 vs 70.94，类别未见 24.15 vs 26.70，不能说全部领先；移除视频路 seen IoU 62.40 且穿透增至 8.36。"
+      ],
+      "connection": [
+        "同一视频/几何时间索引持久化很值得关注，尤其是 Dan Xu 团队。canonical 坐标可以当对象状态的可读出口，减少 4D 跟踪后重建的耦合误差。它依赖起始 3D 信息，文本条件不是机器人低级 action，且拟合是额外后处理，不是单目 RGB 输入就直接生成完整含遮挡部分的可执行资产。"
+      ],
+      "limitations": [
+        "依赖起始 3D 信息，文本条件不同于机器人低级动作；拟合为额外后处理。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.39800v1",
+      "title": "From Parts to Sim: Bottom-Up Autoregressive Generation of Sim-Ready 3D Assets",
+      "authors": [
+        "Xinyu Lian",
+        "Jian Mao",
+        "Wanshui Gan",
+        "Jinghao Yan",
+        "Kaixu Chen",
+        "Manwen Liao",
+        "Weipeng Zhong",
+        "Qiao Yu",
+        "Yunsong Zhou",
+        "Jiafei Cao",
+        "Chunhua Shen",
+        "Guang Chen",
+        "Bo Dai",
+        "Zhaoyang Lyu"
+      ],
+      "published": "2026-12-23",
+      "tags": [
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5，证据 3/3，方法与可用性 1/2。相关主题：视频生成、4D 对象表征。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "几何细件与物理 rigid link 不必一一对应。直接按 link 生成会丢掉细节，生成网格后再随便连接会导致不可执行的拓扑。"
+      ],
+      "summary": [
+        "将部件几何、刚体链接与关节分成层级 token，底层向上自回归生成可导出 USD/URDF 的 articulated asset。"
+      ],
+      "insight": [
+        "作者构造 Mobility-PhyX，通过细粒度部件和物理属性标注扩充 PartNet-Mobility；连接感知的 DFS 将同一 link 内细件组织为局部序列，再用 joint 连接。先生成 layout，再逐步生成部件/链接/关节及质量、驱动有关参数；不同监督丰富程度的资产联合训练，训练阶段逐步把最大序列长度 20K 扩至 256K，总 37k 步。表 1 图像条件 joint type accuracy 0.92、axis error 3.4（Articraft 0.90/15.22）；表 4 仅生成 link mesh 几何 PSNR 3.21 但 type 0.94，full model PSNR 12.17、type 0.92，说明几何颗粒度和运动拓扑可分离。作者也展示生成资产采集的交互轨迹转到现实物体。"
+      ],
+      "connection": [
+        "与完整可动对象（movable object）建模高度相关：输出应区分可见/补全几何、运动部件分组、关节轴/类型、可执行状态、物性。论文从图像/文本作生成，不是从单目视频观测识别真实关节动力学；标注物性具估计成分，不应把生成参数当真实测量。适合参考表示和评测，不是同一 setting。"
+      ],
+      "limitations": [
+        "从图像或文本生成资产，而非从单目视频识别真实关节动力学；估计的物性标注不是实际测量。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40796v1",
+      "title": "ORIGIN-0: Embracing Action-Centric Physical AI Pretraining",
+      "authors": [
+        "Zikang Zhou",
+        "Chantong Wang",
+        "Hongxin Chen",
+        "Liang Zhong",
+        "Yangxin Wu",
+        "Yiming Wan",
+        "Bin Zhang",
+        "Ruixiang Sun",
+        "Yi Sun",
+        "Kai Liang",
+        "Ruoyu Chen",
+        "Hua Hu",
+        "Xingtai Gui",
+        "Chuangrong Chen",
+        "Jianming Li",
+        "Hao Sun",
+        "Haokun Wang",
+        "Linjunhao Xiao",
+        "Lu Zhang",
+        "Wei Zhang",
+        "Zhaoyuan Zou",
+        "Zichao Guo",
+        "Peiliang Li",
+        "Xiaozhi Chen"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 1/2。相关主题：具身控制。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "若目标是控制，预测像素未必必须；不同本体和任务能否在统一的状态—动作空间从头学习？"
+      ],
+      "summary": [
+        "ORIGIN-0 用 RAW（Representation-Action-World）联合表示学习、latent action、latent dynamics 和动作解码；WoT 将多模态观测映射到时空动作 token，在 28,000 小时多域数据上从头联合预训练。"
+      ],
+      "insight": [
+        "基本概率分解为 p(a_latent|s)、p(u|s,a_latent) 和 p(s_next|s,a_latent)，训练时 inverse dynamics encoder 从前后状态产生动作 latent，推理时去掉该 encoder。多传感器 token 融合而非固定预训练 ViT，使用联合 embedding 的下一状态预测，不需要逐像素生成；动作解码和未来状态预测共享 latent action。单动作块约 0.9B active、多块 rollout 1.1B。Table 8 LIBERO-Plus 78.1%，pi0.5 84.4%，其中相机扰动 78.0% 较强，但语言扰动仅 26.4%。RoboTwin 2.0 平均 73.69%，clean 85.76% / random 61.62%。这是多数据、模型与训练配方的系统结果。"
+      ],
+      "connection": [
+        "同时保留动作原生、latent world modeling 与跨本体训练，与具身基模设计相关：可把快速动作路径与需要显式语义更新的路径分开检验，而不是让像素生成拖慢每次动作。没有直接测动态思考的收益/时机，也没有证明完全从头训练优于同规模同数据的 VLM；缺少充分开放语义能力是重要边界。"
+      ],
+      "limitations": [
+        "未直接测量动态思考收益和时机，也未证明从头训练优于同规模同数据 VLM。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.41454v1",
+      "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+      "authors": [
+        "Ying Wu",
+        "Boxuan Dong",
+        "Heshuai Li",
+        "Xuanchen Liu",
+        "Yuanhao Guo",
+        "Junyi Hu",
+        "Weijia Wu",
+        "Zhenxiong Tan",
+        "Weihao Yu"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 1/2。相关主题：具身控制。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "过去 WAM 和 VLA 的比较中骨干、action expert、数据与推理方式经常都不同，难区分预测训练本身是否有价值。"
+      ],
+      "summary": [
+        "将 Wan2.2 TI2V-5B（带冻结 UMT5-XXL）与 Qwen3-VL-8B 分别配同设计 638M flow action expert，匹配 demonstrations 和训练 schedule。"
+      ],
+      "insight": [
+        "W-WAM 采用 Fast-WAM 路线，训练阶段有动作 flow 和辅助视频预测损失，标准推理阶段两种策略都直接从当前观测生成动作。114 个任务中 W-WAM 赢 62、平 20；LIBERO 整体 97.30% vs 96.25%；扰动 LIBERO-Plus、Pro 整体差距为 6.43、9.08 pp。4 个真实任务标准试验 78% vs 72%，有干扰物 40% vs 26.67%。当移除视频监督，作者报告六种 benchmark/data-scale 配置均落后 Q-VLA，保留视频监督提升 10.65–16.00 pp；推理也令 action expert 注意未来视频 token 进一步增加 0.50–4.67 pp。骨干预训练方式、输入通道仍不同，因此这是有意识的匹配而非所有变量完全相同。"
+      ],
+      "connection": [
+        "可把研究问题从 WAM/VLA 标签换成：同一个基础 action 路径，预测监督在训练时是否改善局部决策，显式未来推理在推理时是否有额外收益。不能把标准 W-WAM 的增益说成推理-time imagination；它大部分只是学习更好的表示。"
+      ],
+      "limitations": [
+        "标准 W-WAM 增益主要来自训练期表征学习，不能归因于推理期显式想象。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40964v1",
+      "title": "MoRA-World: A World Robots Can Practice In",
+      "authors": [
+        "Ye Fang",
+        "Shuai Yang",
+        "Xin Ma",
+        "Yixuan Li",
+        "Dongzhou Cheng",
+        "Gengxiong Zhuang",
+        "Weizhi Xue",
+        "Taoran Yi",
+        "Owen Cheng",
+        "Xingwu Zhang",
+        "Maoke Yang",
+        "Weizhi Chen",
+        "Yuxi Wei",
+        "Fan Feng",
+        "Xiruo Wang",
+        "Yikai Kang",
+        "Biyin Feng",
+        "Yao Li",
+        "Chufeng Tang",
+        "Jiaxing Huang",
+        "Jie Gui",
+        "Wenyao Jin",
+        "Siyuan Dong",
+        "Tianwei Lin",
+        "Xiaoqing Ye",
+        "Tai Wang",
+        "Qingqiu Huang",
+        "Tong Wu"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "相关性 5/5，证据 2/3，方法与可用性 1/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "传统物理仿真可决定接触与物体位置但外观域差大；纯视频 WM 又容易不同相机看到不一致的动作与物体。"
+      ],
+      "summary": [
+        "MoRA-World 联合物理或粗 3D guidance 与 H3 视频生成，从共享跨本体 action space 生成同步的头部和腕部视图，训练时加入相机回访与失败数据。"
+      ],
+      "insight": [
+        "输入初始各视角图像、历史、frustum coverage memory、相机内参外参、机器人动作和可选几何 guidance。可从稀疏夹爪路径过渡到完整模拟场景；动作空间统一描述两侧末端位置增量、6D 旋转与夹爪值，动作激活注入视频 backbone 的调制，摄像头感知注意力同时处理视图。预训练 5,000+ 小时横跨 7 个机器人平台与人手，随后训练因果 AR 和四步蒸馏生成，每块 17 帧，两张 Blackwell GPU 的 VR 标准配置。OMP 将单个示范通过 coding agent 变成任务程序，变化场景与路径并利用物理引擎验真，随后生成视觉观测；三桌面两移动任务平均 real success 18→66%。"
+      ],
+      "connection": [
+        "更像代码/物理负责可控因果，视频负责现实观测。它把 memory 用于视角一致，不代表无引擎就能真实离屏演化；数据增强成果也不能直接归因于视频模型本身，OMP 捆绑了程序、轨迹验真、外观生成与训练。值得做受控拆分。"
+      ],
+      "limitations": [
+        "记忆用于视角一致性，不代表能脱离引擎自主离屏演化；整体增强成果不能孤立归因于视频模型。未独立复现。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.40834v1",
+      "title": "WorldPACE: Physically Aligned Post-Training for Reliable World Modeling",
+      "authors": [
+        "Yuquan Xue",
+        "Chuanrui Zhang",
+        "Zhiliang Zhu",
+        "Zhirui Fang",
+        "Jinwei Liu",
+        "Baorui Ma",
+        "Ziwei Wang"
+      ],
+      "published": "2026-12-24",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 8,
+      "score_reason": "相关性 4/5，证据 3/3，方法与可用性 1/2。相关主题：具身控制、世界模型。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "常规 WM 训练主要拟合专家成功轨迹，失败与不稳定状态覆盖不足；视觉像真不意味着动作作用下的接触与位移正确。"
+      ],
+      "summary": [
+        "WorldPACE 用价值引导采集不同动作结果，结合物理对齐 self-forcing 与空间/运动 feature 监督修正已有 robot WM。"
+      ],
+      "insight": [
+        "Value-guided Experience Calibration 在冻结 flow policy 的采样方向上用价值梯度偏置，以获得多样且真实执行的互动，不是让 WM 自行标注真值。Physically Aligned Forcing 用模型滚动生成的历史对齐正常训练数据，限制预测画面空间结构和相对运动特征漂移。Table 1 Cosmos 3 在 WorldArena 2.0 composite 33.0→46.4，OOD 33.3→50.1，Wan 2.2 36.8→49.0；其中 Cosmos interaction 23→46，Wan2.2 trajectory 9.4→9.5，改善不是每项同幅。表 2 真实 picking 60% baseline、base WM 50%、ours 75%，Hanoi 20/25/45%。表 5 VEC+SFT 31.40、随机扰动+PAF 40.93、完整 57.47（该受控子集，非全评测分数）。"
+      ],
+      "connection": [
+        "与降低 OOD rollout 物理错误有关；对对象隐藏动态，可用同一 prefix 的不同真实接触/状态演化数据来验证。模型评估用视频 composite 不等同物理真值，下游提升也需要更多跨任务与随机种子验证，未直接考察相机回访。"
+      ],
+      "limitations": [
+        "视频 composite 并不等同物理真值；需更多跨任务与随机种子验证，未直接考察相机回访。未独立复现。"
+      ]
+    }
+  ]
+}
