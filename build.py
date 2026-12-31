@@ -114,9 +114,8 @@ def portrait_layer(scene):
     return (
         f'<span class="portrait-layer portrait-layer--{scene}" aria-hidden="true">'
         f'<img class="portrait portrait--photo" src="{source()}" width="560" height="996" alt="" fetchpriority="high" decoding="async">'
-        '<span class="portrait-drift">'
         f'<img class="portrait portrait--illustration" src="{source("-illustration")}" width="560" height="995" alt="" decoding="async">'
-        '</span></span>'
+        '</span>'
     )
 
 SITE_URL = 'https://jerrysnow.me/'
@@ -167,15 +166,6 @@ body=f'''<!doctype html>
 <body id="top" class="academic-home"><div class="home-atmosphere" aria-hidden="true"><div class="home-horizon">{home_cloud}</div></div><div class="home-companion"><button class="scene-portrait home-character character-interactive" type="button"><span class="visually-hidden">{tr('Say hi to Jerry and give the mouse some cheese','向 Jerry 打招呼，给小鼠一块奶酪')}</span>{character_images(ROOT, interactive=True)}</button></div><a class="skip-link" href="#content">Skip to content</a>
 <div class="masthead"><div class="masthead__inner-wrap"><nav class="greedy-nav" aria-label="Main navigation"><ul class="visible-links"><li class="masthead__menu-item"><a href="#about">{tr('Homepage','主页')}</a></li>{''.join('<li class="masthead__menu-item"><a href="#'+i+'">'+tr(en,zh)+'</a></li>' for i,en,zh in [('about','About Me','关于我'),('news','News','动态'),('publications','Publications','论文'),('honors','Honors and Awards','荣誉与奖项'),('education','Education','教育经历'),('internships','Internships','实习经历')])}<li class="masthead__menu-item"><a href="daily/">{tr("Daily Papers","每日论文")}</a></li><li class="masthead__menu-item"><a class="blog-entry" href="blog/" aria-label="Playground"><span class="playground-word">Playground</span><svg class="playground-arrows" viewBox="0 0 36 12" aria-hidden="true"><path class="playground-arrow-main" d="M.75 6h10.5M6 .75 11.25 6 6 11.25"/><path class="playground-chevron playground-chevron--1" d="M15 10 19.5 5.5 15 1"/><path class="playground-chevron playground-chevron--2" d="M23 10 27.5 5.5 23 1"/><path class="playground-chevron playground-chevron--3" d="M31 10 35.5 5.5 31 1"/></svg></a></li></ul></nav>{SOUND_BUTTON}{THEME_BUTTON}<button id="language" type="button" aria-label="切换到中文">中文</button></div></div>
 <div id="main"><aside class="sidebar sticky" aria-label="Profile"><div class="profile_box"><div class="author__avatar"><div class="portrait-scene">
-<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
-  <defs>
-    <filter id="portrait-drift" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation=".009 .0016" result="trail"/>
-      <feOffset in="trail" dx=".0045" dy=".0009"/>
-      <feComposite in2="SourceGraphic" operator="arithmetic" k2=".68" k3=".32"/>
-    </filter>
-  </defs>
-</svg>
 <button class="portrait-toggle" type="button" aria-label="Show cartoon portrait" aria-pressed="false"><span class="portrait-frame" role="img" aria-label="Yongxue Xu">{portrait_layer('day')}{portrait_layer('night')}</span></button></div></div>
 <div class="author__content"><h1 class="author__name">{render_identity(homepage=True)}</h1></div>
 <div class="author__urls-wrapper"><p class="research-interests">{tr('My research interests mainly include embodied intelligence, multimodal video understanding and generative video models.','我的研究兴趣主要包括具身智能、多模态视频理解与视频生成模型。')}</p><ul class="author__urls social-icons">

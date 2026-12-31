@@ -95,12 +95,10 @@ html[data-theme="dark"] .internship-logo img{filter:url(#simpleai-dark-ink)}
 .author__avatar .portrait-toggle.is-illustrated img.portrait--illustration{opacity:1}
 @media(prefers-reduced-motion:no-preference){
   .author__avatar .portrait-frame img.portrait--illustration {
-    filter: blur(2px) brightness(.88);
-    transition: opacity 420ms ease-in-out, filter 420ms ease-in-out;
+    transition: opacity 420ms ease-in-out;
   }
   .author__avatar .portrait-toggle.is-illustrated img.portrait--illustration {
-    filter: none;
-    transition-duration: 560ms, 720ms;
+    transition-duration: 560ms;
   }
 }
 /* Only pause for a mouse preview. Taps, clicks and keyboard focus respond immediately. */

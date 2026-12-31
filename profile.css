@@ -23,12 +23,6 @@
 .academic-home .author__avatar .portrait-frame img.portrait--illustration {
   object-position: 50% 44%;
 }
-/* The directional trail scales with the portrait, separately from its focus transition. */
-.portrait-frame .portrait-drift {
-  position: absolute;
-  inset: 0;
-  filter: url(#portrait-drift);
-}
 
 /* Crossfade the street with the sky, keeping the selected portrait. */
 .portrait-frame .portrait-layer { position: absolute; inset: 0; }
