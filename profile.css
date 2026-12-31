@@ -23,6 +23,29 @@
 .academic-home .author__avatar .portrait-frame img.portrait--illustration {
   object-position: 50% 44%;
 }
+/* The directional trail scales with the portrait, separately from its focus transition. */
+.portrait-frame .portrait-drift {
+  position: absolute;
+  inset: 0;
+  filter: url(#portrait-drift);
+}
+
+/* Let daylight reach the outer street scene without washing out the face. */
+.portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 50% 56% at 64% 48%, transparent 42%, #9ac8ed28 61%, #b2d9f38a 88%, #b9e7ffe8 116%),
+    linear-gradient(155deg, #b9e7ff85, transparent 40%);
+  transition: opacity 350ms cubic-bezier(.41,.1,.13,1);
+}
+html[data-theme="dark"] .portrait-frame::after { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .portrait-frame::after { transition: none; }
+}
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
   outline-offset: 3px;
