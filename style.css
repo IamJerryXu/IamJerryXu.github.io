@@ -93,7 +93,6 @@ html[data-theme="dark"] .internship-logo img{filter:url(#simpleai-dark-ink)}
 .author__avatar .portrait-frame img{position:absolute;inset:0;object-position:50% 44%}
 .author__avatar .portrait-frame img.portrait--illustration{opacity:0}
 .author__avatar .portrait-toggle.is-illustrated img.portrait--illustration{opacity:1}
-.author__avatar .portrait-toggle.is-illustrated img.portrait--photo{opacity:0}
 @media(prefers-reduced-motion:no-preference){
   .author__avatar .portrait-frame img{transition:opacity 260ms ease}
 }

@@ -1,23 +1,23 @@
-/* Keep the sky visible through both portraits. The outlines follow each native image. */
+/* Keep the street in the picture and use the same crop for both portraits. */
 .portrait-scene { position:relative; width:fit-content; isolation:isolate }
+.academic-home .portrait-toggle {
+  --mat: #fffefb;
+  border-radius: 4px;
+}
+html[data-theme="dark"] .academic-home .portrait-toggle {
+  --mat: #5c627b;
+}
 .academic-home .author__avatar .portrait-toggle .portrait-frame {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  --shoulders: radial-gradient(ellipse 51% 52% at 50% 48%, #000 73%, transparent 99%);
-  -webkit-mask-image: var(--shoulders);
-  mask-image: var(--shoulders);
+  height: auto;
+  aspect-ratio: 4 / 5;
+  background: var(--mat);
+  border: 3px solid var(--mat);
+  border-radius: inherit;
+  box-shadow: 0 1px 2px #10243721, 0 5px 13px #1024371a;
 }
 .academic-home .author__avatar .portrait-frame img {
-  inset: -13% auto auto -9%;
-  width: 100%;
-  height: auto;
-  -webkit-mask: var(--outline) 0 0 / 100% 100% no-repeat;
-  mask: var(--outline) 0 0 / 100% 100% no-repeat;
+  object-position: 50% 45%;
 }
-.portrait--photo { --outline: url("assets/portrait-outline.svg") }
-.portrait--illustration { --outline: url("assets/portrait-illustration-outline.svg") }
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
   outline-offset: 3px;
