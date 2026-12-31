@@ -1,11 +1,21 @@
 .portrait-scene { position:relative; width:fit-content; isolation:isolate }
+.academic-home .author__avatar .portrait-toggle {
+  --portrait-rim: var(--hero-cloud, #eff9fe);
+  border-radius: 46% 54% 47% 53% / 33% 39% 34% 37%;
+}
+html[data-theme="dark"] .academic-home .author__avatar .portrait-toggle {
+  --portrait-rim: #434969;
+}
 .academic-home .author__avatar .portrait-toggle .portrait-frame {
   height: auto;
   aspect-ratio: 4 / 5;
   background: transparent;
   border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--portrait-rim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-frame { transition: box-shadow 350ms cubic-bezier(.41,.1,.13,1); }
 }
 .academic-home .author__avatar .portrait-frame img {
   object-position: 50% 40%;
@@ -30,7 +40,7 @@
 html[data-theme="dark"] .portrait-layer--night { opacity: 1; }
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
-  outline-offset: 3px;
+  outline-offset: 5px;
 }
 @media(prefers-reduced-motion:reduce){.portrait-scene *{animation:none!important;transition:none!important}}
 
