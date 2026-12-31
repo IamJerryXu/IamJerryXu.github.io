@@ -19,6 +19,10 @@
 .academic-home .author__avatar .portrait-frame img {
   object-position: 50% 40%;
 }
+/* Align the drawn glasses with the eye line in the photograph. */
+.academic-home .author__avatar .portrait-frame img.portrait--illustration {
+  object-position: 50% 44%;
+}
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
   outline-offset: 3px;

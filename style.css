@@ -94,7 +94,20 @@ html[data-theme="dark"] .internship-logo img{filter:url(#simpleai-dark-ink)}
 .author__avatar .portrait-frame img.portrait--illustration{opacity:0}
 .author__avatar .portrait-toggle.is-illustrated img.portrait--illustration{opacity:1}
 @media(prefers-reduced-motion:no-preference){
-  .author__avatar .portrait-frame img{transition:opacity 260ms ease}
+  .author__avatar .portrait-frame img.portrait--illustration {
+    filter: blur(2px) brightness(.88);
+    transition: opacity 420ms ease-in-out, filter 420ms ease-in-out;
+  }
+  .author__avatar .portrait-toggle.is-illustrated img.portrait--illustration {
+    filter: none;
+    transition-duration: 560ms, 720ms;
+  }
+}
+/* Only pause for a mouse preview. Taps, clicks and keyboard focus respond immediately. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .author__avatar .portrait-toggle.is-illustrated[aria-pressed="false"]:hover:not(:focus-visible) img.portrait--illustration {
+    transition-delay: 220ms;
+  }
 }
 
 /* Keep the original portrait anchor; only the decorative marks extend outward. */
