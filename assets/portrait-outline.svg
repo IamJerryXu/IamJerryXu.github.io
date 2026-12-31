@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 996">
+  <!-- The photograph has soft motion edges. Keep the web mask just inside them. -->
+  <defs>
+    <filter id="feather" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+  <path filter="url(#feather)" fill="white" d="
+    M-14 725 Q60 647 153 631 Q139 568 258 551
+    L261 510 Q254 474 241 458 L233 438
+    Q217 414 221 376 L217 343
+    Q206 265 278 235 Q312 218 332 187
+    Q362 168 432 212 Q517 242 519 306
+    Q546 344 510 425 Q515 450 493 474
+    Q459 511 442 547 L442 557
+    Q496 579 509 639 L574 733 V1010 H-14 Z"/>
+</svg>

@@ -1,39 +1,27 @@
-/* Interactive photo and cartoon portraits. */
-.portrait-scene{position:relative;width:fit-content;isolation:isolate}
-.author__avatar .portrait-frame{transition:border-color 260ms,box-shadow 260ms;box-shadow:0 2px 8px #142a3c04}
-.portrait-toggle:hover .portrait-frame,.portrait-toggle:focus-visible .portrait-frame{border-color:#bacbd5;box-shadow:0 5px 22px #24465e0d}
-.portrait-toggle:active .portrait-frame{box-shadow:0 1px 5px #24465e12}
-html[data-theme=dark] .portrait-toggle:hover .portrait-frame,html[data-theme=dark] .portrait-toggle:focus-visible .portrait-frame{border-color:#637786;box-shadow:0 5px 22px #0003}
-
-/* Fade into the actual sky, clouds or page as the sidebar scrolls. */
-.academic-home .author__avatar .portrait-toggle:not(.is-memoji) .portrait-frame {
+/* Keep the sky visible through both portraits. The outlines follow each native image. */
+.portrait-scene { position:relative; width:fit-content; isolation:isolate }
+.academic-home .author__avatar .portrait-toggle .portrait-frame {
   background: transparent;
-  border-color: transparent;
+  border: 0;
   border-radius: 0;
   box-shadow: none;
+  --shoulders: radial-gradient(ellipse 51% 52% at 50% 48%, #000 73%, transparent 99%);
+  -webkit-mask-image: var(--shoulders);
+  mask-image: var(--shoulders);
 }
-.author__avatar .portrait-frame img.portrait--photo {
-  object-position: 50% 44%;
-  --side-fade: 13%;
-  --top-fade: 16%;
-  --bottom-fade: 21%;
-  --portrait-mask:
-    linear-gradient(to right, transparent, #000 var(--side-fade), #000 calc(100% - var(--side-fade)), transparent),
-    linear-gradient(to bottom, transparent, #000 var(--top-fade), #000 calc(100% - var(--bottom-fade)), transparent),
-    radial-gradient(ellipse 69% 69% at 50% 49%, #000 66%, transparent 97%);
-  -webkit-mask-image: var(--portrait-mask);
-  -webkit-mask-composite: source-in;
-  mask-image: var(--portrait-mask);
-  mask-composite: intersect;
+.academic-home .author__avatar .portrait-frame img {
+  inset: -13% auto auto -9%;
+  width: 100%;
+  height: auto;
+  -webkit-mask: var(--outline) 0 0 / 100% 100% no-repeat;
+  mask: var(--outline) 0 0 / 100% 100% no-repeat;
 }
-html[data-theme="dark"] .author__avatar .portrait-frame img.portrait--photo {
-  --side-fade: 10%;
-  --top-fade: 12%;
-  --bottom-fade: 18%;
+.portrait--photo { --outline: url("assets/portrait-outline.svg") }
+.portrait--illustration { --outline: url("assets/portrait-illustration-outline.svg") }
+.portrait-toggle:focus-visible {
+  outline: 2px solid var(--home-link);
+  outline-offset: 3px;
 }
-
-@media(max-width:924px){.portrait-scene.is-expanded .portrait-sparkle{right:37px;top:-10px}}
-@media(max-width:540px){.portrait-scene.is-expanded .portrait-sparkle{right:33px}}
 @media(prefers-reduced-motion:reduce){.portrait-scene *{animation:none!important;transition:none!important}}
 
 /* Keep the established profile and content spacing across portrait sizes. */
@@ -81,10 +69,6 @@ html[data-theme="dark"] .author__avatar .portrait-frame img.portrait--photo {
   /* Preserve the established spacing below the profile. */
   .profile_box .author__urls-wrapper {margin-top:26px}
 }
-
-/* The sparkle tracks the pointer or keyboard focus. */
-.portrait-toggle.is-memoji:not(.is-previewing) .portrait-sparkle { opacity: 0 }
-.portrait-toggle.is-previewing .portrait-sparkle { opacity: 1 }
 
 .sidebar .author__urls .contact-icon {
   transform-origin: 50% 70%;
