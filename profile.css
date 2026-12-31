@@ -1,22 +1,23 @@
-/* Keep the street in the picture and use the same crop for both portraits. */
+/* A shared feathered edge keeps the street aligned during the crossfade. */
 .portrait-scene { position:relative; width:fit-content; isolation:isolate }
-.academic-home .portrait-toggle {
-  --mat: #fffefb;
-  border-radius: 4px;
-}
-html[data-theme="dark"] .academic-home .portrait-toggle {
-  --mat: #5c627b;
-}
 .academic-home .author__avatar .portrait-toggle .portrait-frame {
   height: auto;
   aspect-ratio: 4 / 5;
-  background: var(--mat);
-  border: 3px solid var(--mat);
-  border-radius: inherit;
-  box-shadow: 0 1px 2px #10243721, 0 5px 13px #1024371a;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  --fade:
+    linear-gradient(to right, transparent, #0003 2%, #000d 6%, #000 10% 90%, #000d 94%, #0003 98%, transparent),
+    linear-gradient(to bottom, transparent, #0003 3%, #000e 9%, #000 13% 82%, #000c 89%, #0002 97%, transparent),
+    radial-gradient(ellipse 58% 57% at 51% 48%, #000 60%, #000e 70%, #0007 83%, #0001 96%, transparent 100%);
+  -webkit-mask-image: var(--fade);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade);
+  mask-composite: intersect;
 }
 .academic-home .author__avatar .portrait-frame img {
-  object-position: 50% 45%;
+  object-position: 50% 40%;
 }
 .portrait-toggle:focus-visible {
   outline: 2px solid var(--home-link);
