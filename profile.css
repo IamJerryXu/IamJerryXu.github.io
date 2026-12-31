@@ -4,6 +4,34 @@
 .portrait-toggle:hover .portrait-frame,.portrait-toggle:focus-visible .portrait-frame{border-color:#bacbd5;box-shadow:0 5px 22px #24465e0d}
 .portrait-toggle:active .portrait-frame{box-shadow:0 1px 5px #24465e12}
 html[data-theme=dark] .portrait-toggle:hover .portrait-frame,html[data-theme=dark] .portrait-toggle:focus-visible .portrait-frame{border-color:#637786;box-shadow:0 5px 22px #0003}
+
+/* Fade into the actual sky, clouds or page as the sidebar scrolls. */
+.academic-home .author__avatar .portrait-toggle:not(.is-memoji) .portrait-frame {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.author__avatar .portrait-frame img.portrait--photo {
+  object-position: 50% 44%;
+  --side-fade: 13%;
+  --top-fade: 16%;
+  --bottom-fade: 21%;
+  --portrait-mask:
+    linear-gradient(to right, transparent, #000 var(--side-fade), #000 calc(100% - var(--side-fade)), transparent),
+    linear-gradient(to bottom, transparent, #000 var(--top-fade), #000 calc(100% - var(--bottom-fade)), transparent),
+    radial-gradient(ellipse 69% 69% at 50% 49%, #000 66%, transparent 97%);
+  -webkit-mask-image: var(--portrait-mask);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--portrait-mask);
+  mask-composite: intersect;
+}
+html[data-theme="dark"] .author__avatar .portrait-frame img.portrait--photo {
+  --side-fade: 10%;
+  --top-fade: 12%;
+  --bottom-fade: 18%;
+}
+
 @media(max-width:924px){.portrait-scene.is-expanded .portrait-sparkle{right:37px;top:-10px}}
 @media(max-width:540px){.portrait-scene.is-expanded .portrait-sparkle{right:33px}}
 @media(prefers-reduced-motion:reduce){.portrait-scene *{animation:none!important;transition:none!important}}
