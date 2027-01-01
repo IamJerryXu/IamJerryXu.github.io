@@ -121,7 +121,7 @@ def portrait_layer(scene):
 
 SITE_URL = 'https://jerrysnow.me/'
 SITE_TITLE = 'Yongxue Xu - Homepage'
-SITE_DESCRIPTION = 'Yongxue Xu, undergraduate at Sun Yat-sen University. Research in video generation, world models, and multimodal spatiotemporal understanding.'
+SITE_DESCRIPTION = 'Yongxue Xu, undergraduate at Sun Yat-sen University. Research in video generation, world models, and embodied AI.'
 SITE_SCHEMA = json.dumps({'@context':'https://schema.org','@type':'WebSite','@id':SITE_URL+'#website','url':SITE_URL,'name':'Yongxue Xu','alternateName':['Yongxue Xu Homepage','徐永雪']}, ensure_ascii=False)
 THEME_INIT = """(() => {
  let theme;
