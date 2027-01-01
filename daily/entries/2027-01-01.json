@@ -1,0 +1,484 @@
+{
+  "date": "2027-01-01",
+  "scope_note": "北京时间2027-01-01 11:26检索。六类API各150条，共900条、745个唯一ID；按精确UTC时间筛选16小时未命中，36小时内排除已发表记录后446条，宽关键词56条，另复核语义相关标题及摘要。六类官方新文列表仍为12月31日，608个新文/交叉唯一ID（未将旧公告重复作为新一期）；本期12篇都不在该公告中，实际可访问v1正文，来自API最近提交记录；不将API提交日期误称为公告日期。正文选读、未复现。",
+  "papers": [
+    {
+      "arxiv_id": "2612.49210v1",
+      "title": "Ora: Real-Time, Long-Context Robot Intelligence",
+      "authors": [
+        "Haoru Xue",
+        "Tonghe Zhang",
+        "Douglas Chen",
+        "Wenli Xiao",
+        "Chaoyi Pan",
+        "Ziqi Pang",
+        "Toru Lin",
+        "Sumedh Sontakke",
+        "Max Fu",
+        "Ken Goldberg",
+        "Pieter Abbeel",
+        "Rocky Duan",
+        "Peter Chen",
+        "Max Simchowitz",
+        "Shankar Sastry",
+        "Guanya Shi"
+      ],
+      "published": "2026-12-30",
+      "tags": [
+        "vla-world-model",
+        "video-mllm",
+        "unified-understanding-generation"
+      ],
+      "score": 10,
+      "score_reason": "5/5 相关性，3/3 机制及实机评估，2/2 可用性。单模型原生思考与动作接口。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "不少具身系统把慢速规划器与快速动作模型分开，二者有独立上下文和调度规则。能否像语言模型生成普通 token 一样，把何时思考、何时输出动作的决策放进一个自回归分布，同时满足真实机器人控制周期？"
+      ],
+      "summary": [
+        "Ora 将整段机器人交互建模成图像、状态、用户输入、文本推理和离散动作的交错序列，使用同一 softmax 选择思考或动作。它从 Qwen3.5-9B 出发，使用具身中训练和在线强化学习，报告了真实双臂任务与长上下文能力。"
+      ],
+      "insight": [
+        "架构见 §5：30 Hz 机器人每五帧进入一次 6 Hz 决策，给模型 166.7 ms 的时隙。每轮输入多视角图像、离散文本化的本体状态与可选用户指令。首个输出 token 在动作词表（4096 个码）、思考标记和完成标记中选择；一旦进入动作模式，余下四个码组成一个五步双臂动作块。冻结的 FSQ 编解码器将 100 个连续数值映射为五个 12 bit token。动作以观测时刻的末端相对位姿为基准，每次刷新，从而控制误差不在单一块内累积。",
+        "历史管理同样关键。32 层骨干中仅八层使用完整注意力，其余 Gated DeltaNet 保存固定大小的压缩状态。完整注意力保留用户指令、关键推理及对应观测；普通动作轮次在下一步移除 KV，线性注意力状态仍连续。训练掩码与部署的缓存规则一致，减少长序列训练与推理脱节。中训练由下一 token 交叉熵联合监督文本与动作，训练数据在任务开头、子任务边界和用户纠正后提供思考；之后在线 Dr. GRPO 利用相同词表的 token 似然优化。",
+        "表 1 的 29 项 ABC 仿真任务共 580 次试验，BF16 成功 421 次（72.6%）；FP8 成功 400 次（69.0%），成功回合平均约 25.7 秒。表 2 另外 75 项推理任务，RL 后严格成功从 10.5% 提升至 36.2%。真实 XDOF 测试展示低时延，但无时间限制时完整任务成功率仍落后慢速模型。实际表现不是单凭一条成功演示得到的。"
+      ],
+      "connection": [
+        "对于统一具身基模，这是直接参考：同一个模型中的模式 token 可以作为干预点。在相同真实 wall-clock 预算、输入状态与动作执行器下，比较每步思考、固定频率、学习触发和直接动作，并统计思考救回与破坏的回合，而非只比较输出 token 数量。"
+      ],
+      "limitations": [
+        "推理时长与成功同时受数据、RL、编码器、控制周期影响；表 1 不是单独改变思考触发的因果实验。无约束下长任务验证、精细动态控制仍有限，部分复杂任务为零成功。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.50049v1",
+      "title": "TTT-Scene: Persistent Scene Memory for Real-Time Interactive 4D Scene Generation",
+      "authors": [
+        "YiPeng Chen",
+        "Zhichao Ye",
+        "Xiaoyu Zhang",
+        "Donghui Shen",
+        "Chaoran Tian",
+        "Zhenzhou Fan",
+        "Guofeng Zhang",
+        "Haomin Liu"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "video-world-model",
+        "camera-return",
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 9.7,
+      "score_reason": "5/5 直接回访；3/3 同权重清零消融；1.7/2 对动态状态的证据尚有限。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "相机离开以后，历史帧可能已不在滑动窗口内。即便能够检索旧帧，模型也可能把房门、家具或小物体重新画成另一种状态。怎样把低成本累积的长时记忆和高保真历史证据共同带入生成？"
+      ],
+      "summary": [
+        "TTT-Scene 在自回归视频 DiT 的每层并联可持续更新的测试时训练（TTT）记忆与视锥覆盖检索。它以四步蒸馏进行交互探索，并在相机回访评估中对比十种生成基线。"
+      ],
+      "insight": [
+        "§3 的生成器从文本、参考 RGB/视频、参考深度及目标相机轨迹出发，参考图像先几何投影并编码，再与噪声 latent 拼接，另有参考特征注意力。每三个 latent 帧形成一个 AR 块。生成新块前，由相机内外参计算历史帧对目标视锥的覆盖，贪心检索至多五帧，与参考和最近帧共同提供 KV。",
+        "另一条路径是每注意力头内固定参数形状的快速 MLP，输入是当前特征投影后的 q、k、v。每次用 k 预测归一化的 v-k 残差，依据逐 token 学得的正学习率更新快速权重，再查询 q。块完成后用零噪声的 clean latent 按时间顺序写入；下一块仍保留这份状态。两支读出独立处理同一特征，经投影相加到每层残差。训练分为双向 flow matching teacher、AR 初始化、四步自生成轨迹上的联合分布匹配蒸馏。这样，检索提供具体局部细节，快速权重保留更长期的上下文。",
+        "表 1 以 RealEstate10K 测试图像与三类目标轨迹比较，同一裁剪区域下 PSNR 20.52，最佳外部基线 16.55；LPIPS 0.209。表 2 1.3B 消融：仅滑窗 14.10 dB、仅检索 15.11、仅 TTT 15.79、完整 20.05。尤其图 5 完整模型和 RESET 共享生成前缀、历史检索及局部上下文，仅逐块将快速权重重置，RESET 回访时花束和花瓶消失；表中 PSNR 降到 17.54。比不同模型比较更接近记忆持久状态的作用。"
+      ],
+      "connection": [
+        "应把静态重现、物体身份、相机控制和离屏运动的正确推进拆开。可以固定前缀、返回位姿和生成噪声，只改变离屏时长或只清除持续记忆，再分别评估这些量。动态物体回到相同位置并不自动等于它真实推进了状态。"
+      ],
+      "limitations": [
+        "主量化回访来自静态房产图像，动态参考的示例不足以证明任意离屏物理演化。固定快速状态不等于固定总存储，历史帧仍需保存；PSNR 等相似指标不能替代动态时间正确性。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.50263v1",
+      "title": "ARMS: Alarm-triggered Routing with Matched Supervision for Frozen Vision-Language-Action Policies",
+      "authors": [
+        "Jianyu Chen",
+        "Chenyang Jiang",
+        "Junyu Long",
+        "Guoying Sun",
+        "Yandong Guo",
+        "Yiren Zhao",
+        "Ziyang Rao",
+        "Yiling Wu",
+        "Hongyang Yu",
+        "Weiyu Guo",
+        "Jingyong Su"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model"
+      ],
+      "score": 9.4,
+      "score_reason": "5/5 恢复触发，2.7/3 配对干预，1.7/2 可迁移评测。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "冻结的 VLA 在同一个困难状态下都可能失败。检测到失败后直接换模型未必有用，且比较两条起点不同的轨迹无法说明切换本身是否有效。"
+      ],
+      "summary": [
+        "ARMS 在失败预警后执行有限预算的 VLM 恢复，再通过相同修正后状态分叉的监督训练策略路由器。两个动作模型保持冻结。"
+      ],
+      "insight": [
+        "§3 将问题分成报警、恢复、交接三步。SAFER-accel 联合两类报警信号；触发后 SMAG 从相同任务与本体的示范中，先按初始场景 DINOv2 相似度筛选，再用近期历史特征定位示范片段，同时取成功和失败例子作恢复背景。外部 GPT 根据最新观测生成数值末端纠正，存在固定执行块预算。端点评分连续上升时较早交接，否则最多扩至三秒的恢复窗口。",
+        "关键训练样本不来自任意原始失败状态：先还原锚点前的检查点并完成一段修正，从实际修正结束的那一个状态分叉六次，分别三次保留原策略、三次切换，使用 RoboMeter 标注同一未来时长的进展增量。两头 MLP 分别用 Huber 损失回归平均增益，部署时仅在切换预测的额外收益超过验证阈值时换模型。用动作特征聚类平衡不同操作阶段，降低大量常规步骤对采样的支配。",
+        "表 1 在 RoboCasa365 的 2500 次试验和 LIBERO-Pro 的 2000 次试验中，完整方法汇总成功率 52.44% 和 58.70%，分别超最佳单策略 6.84 和 4.95 个百分点。表 2 还报告相同报警前缀分叉下的救回与破坏结果，避免只拣成功恢复。物理双臂的变体用基于进度的路由而非同一个仿真训练增益头，60 次试验成功 71.67%。"
+      ],
+      "connection": [
+        "如果要判断机器人是否值得进入复杂思考，最有价值的监督也是同一实际状态下的反事实：固定可用观测、剩余时间和执行能力，分别行动、思考后行动及更简单的反馈修正；记录双方真实物理结果。仅预测失败概率不等于预测思考的收益。"
+      ],
+      "limitations": [
+        "报警遗漏静默失败；恢复依赖额外 GPT、示范库和进度代理，代理的高分不保证最终成功。仿真分叉便利不能直接等同真实机器人任意历史恢复。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49708v1",
+      "title": "RoGE: Benchmarking Robot Adaptation in a Changing World",
+      "authors": [
+        "Xuanya Zhu",
+        "Feifan Song",
+        "Wenqing Wang",
+        "Haosen Yang",
+        "Da Li",
+        "Xiatian Zhu"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model",
+        "video-world-model"
+      ],
+      "score": 9.3,
+      "score_reason": "5/5 当前状态与目标重估，3/3 配对设计，1.3/2 直接可借鉴。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "世界变化和人的意图变化可能相互作用：抽屉自己关闭，对原本要放勺子的任务是障碍，对改为收拾桌面且关上抽屉的任务却可能是帮助。只测视觉追踪或只测指令修改会漏掉这种组合。"
+      ],
+      "summary": [
+        "RoGE 在机器人自身完成共享任务前缀后，交叉两个目标与三种环境条件，系统测量行为对新指令和新物理状态的适应能力。"
+      ],
+      "insight": [
+        "§3 从可验证的任务里程碑分叉，六个分支共享物理状态及观察、动作历史，分别使用原指令或改后指令，环境不变或发生两类匹配扰动。每个目标有自己的无扰动对照，避免由指令难度差异误判。36 个设置涵盖 RoboCasa365 六类厨房活动，五种布局、各三初始态构成 540 个配置；自主模型比较因计算成本只选每设置一个固定配置。",
+        "表 4 比较八个 VLA、八个 WAM 和一个 agentic 系统。总体最高 VLA 15.74%、WAM 16.20%，HexaShell 41.20%，但其修改指令后的第一次决策平均耗时 6.63 秒。表 6 只对原始任务已完成且回放证明两个变化均需要调整的 50 个前缀比较：追踪移动目标 34/50，改用另一个目标仅 7/50。表 7 对原本成功且动作回放可辨别变化是否需要反应的条件，VLA/WAM 在动作仍有效时成功 73.8%，动作失效时 57.3%。更困难的双变化组合中，先通过三个单变化对照的 VLA/WAM 仅 5/17 成功。"
+      ],
+      "connection": [
+        "思考机制应关注当前剩余的目标与因果约束，而非在每次像素变化时重规划。可从同一真实执行前缀构造相同视觉变化但不同目标的匹配对，并单独检查无需思考的正确继续与确实需要修改的错误继续。"
+      ],
+      "limitations": [
+        "自主评估每设置仅一个配置；模型自身前缀不一定相同，跨模型匹配任务也非相同精确状态。HexaShell 未作严格时间与算力匹配。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49933v1",
+      "title": "KineBridge-WAM: Bridging 3D Scene Geometry with Robot Actions via Kinematic 3D Velocity for Occlusion-Robust World Action Models",
+      "authors": [
+        "Chupeng Liu",
+        "Jialin Liu",
+        "Zijun Qiu",
+        "Yinchen Tian",
+        "Yantong Hao",
+        "Runkai Zhao",
+        "Weijian Xie",
+        "Donghui Shen",
+        "Zhichao Ye",
+        "Nan Wang",
+        "Weidong Cai",
+        "Guofeng Zhang",
+        "Haomin Liu"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "score": 9.2,
+      "score_reason": "5/5 3D 动作与生成；2.6/3 对照；1.6/2 可迁移监督。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "WAM 将视频预测先验用于机器人动作学习，但遮挡使 RGB 中的场景几何不完整。直接拼接深度未必能让动作 latent 理解自身运动与几何的联系。"
+      ],
+      "summary": [
+        "KineBridge-WAM 显式联合 RGB、深度与动作流，并用机器人关节记录经过正运动学得到的夹爪表面点速度监督桥接查询。部署只需预测动作。"
+      ],
+      "insight": [
+        "§3 用预训练视频编码器同结构、冻结初始化权重编码三通道映射后的深度；深度有独立 patch embedding 和 flow-matching 输出头。RGB、深度共享时空布局但位置编码可区分模态。MoT 中插入可学习 KBQ，块稀疏注意力使执行相关查询仅访问首帧 RGB-D、桥接和动作 token，不访问训练期未来真值；未来视觉 token 单独参与视觉预测。",
+        "训练第一阶段同时优化 RGB、深度和动作三个 flow-matching 目标。第二阶段冻结其余参数，仅将 KBQ 与运动学预测头对齐到沿记录关节运动计算的夹爪固定表面点三维速度；这不是把光流或整幅未来深度作为动作标注。推理移除所有未来视觉和深度 token，保持剩余注意力连接不变，基于首帧、语言和可选本体状态去噪动作块。",
+        "表 3 的 LIBERO-Occ 无腕相机消融从 62.20% 到深度 64.00%、加入 KBQ 64.50%、运动学监督后 66.40%。表 5 光流监督 64.80%，未来几何渲染监督 63.40%。完整模型带腕相机达到 84.55%，RoboTwin 2.0 平均 92.73%，与其他强监督 WAM 的差距较小。"
+      ],
+      "connection": [
+        "具身模型中可把已执行或计划动作的运动学结果变成结构化几何监督，而不是盲目增加图像预测头。应比较相同信息量的光流、末端轨迹、表面点速度和普通动作 latent；若希望证明理解物体运动而非自身动作，另测接触后的物体响应。"
+      ],
+      "limitations": [
+        "这不是推理时生成视频再做规划，深度的获得和精度也会影响实机适用性；动作相关几何监督不能证明被遮挡物体独立状态的预测准确性。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49319v1",
+      "title": "ASTER: Interaction Pretraining for Video World Simulator",
+      "authors": [
+        "Haoyang Li",
+        "Yu-Wei Chao",
+        "Zhaoshuo Li",
+        "Jinwei Gu",
+        "Tsung-Yi Lin",
+        "Ming-Yu Liu",
+        "Shuran Song",
+        "Kaichun Mo"
+      ],
+      "published": "2026-12-30",
+      "tags": [
+        "video-world-model",
+        "vla-world-model",
+        "video-generation",
+        "4d-object-centric"
+      ],
+      "score": 9.1,
+      "score_reason": "5/5 动作条件视频；2.6/3 同骨干对照；1.5/2 数据统一接口。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "机器人、人手或模拟器的动作格式差异甚大，直接混训常要求每种数据有独立动作编码。动作条件世界模型的核心不只是画出行动主体的位置，而是预测这个主体推动其他东西产生的环境响应。"
+      ],
+      "summary": [
+        "ASTER 使用 3D 运动点作为跨本体的统一动作条件，在十三个机器人、人手和仿真数据源进行交互预训练，改变的是驱动主体的运动输入而非完整未来场景。"
+      ],
+      "insight": [
+        "§2 给定初始图像、可选文字、驱动主体点轨迹和相机参数。机器人轨迹由 FK 转为点，人视频用手/工具跟踪，模拟场景用真值轨迹。初始帧 latent 对每个点采样一次外观，连同累积与逐步位移、深度等特征通过投影 splat 到未来位置；相机 Plücker ray 经卷积得到同分辨率几何场。两者通过零初始化残差注入 Cosmos 3 8B 的未来视频 token，各层生成侧 K/V 适配读取条件。不把被接触物体的运动作为输入。",
+        "第一阶段只训练条件模块和 K/V，第二阶段解冻生成支路，使用同一 rectified-flow 目标监督记录的未来视频。整窗口联合去噪，多视角训练随机去除部分视角的运动输入而保留预测目标。表 1 在六个已有域、两个 DROID 适配量下，与同架构 Cosmos 3 平均 LPIPS 0.335 降至 0.269（下降约 19.3%）；行为校验中固定初始帧和相机、替换记录运动，测量预测误差变化，但该变化并非物理正确率。绘画加工实验中作者人工评分的过程正确率 73% 对纯文本对照 17%。"
+      ],
+      "connection": [
+        "将动作分成驱动者自身运动与由动作引起的环境结果，有利于定义跨本体接口和因果测试；可保持动作点轨迹之外的物体完全未指定，检查接触、无接触、方向反转等配对动作是否生成正确的后果。"
+      ],
+      "limitations": [
+        "外部系统条件与预算并不匹配；主表 DROID 为适配结果，不能写成全部零样本。窗口联合去噪和 LPIPS 不是长时闭环稳定或遮挡后续演化的证明。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49296v1",
+      "title": "Dropout Forcing: Unbiased Historical Regularization for Minute-Scale Video Generation",
+      "authors": [
+        "Zanwei Zhou",
+        "Yizhen Zhang",
+        "Xijun Wang",
+        "Xiaobo Shu",
+        "Ziheng Chen",
+        "Yuchi Xu",
+        "Wenbo Su",
+        "Wei Shen",
+        "Bo Zheng"
+      ],
+      "published": "2026-12-30",
+      "tags": [
+        "video-generation",
+        "video-world-model"
+      ],
+      "score": 8.8,
+      "score_reason": "4.8/5 AR 长视频；2.6/3 数值消融；1.4/2 易集成。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "历史条件是 AR 视频保持一致性的基础，却也会不断传播早期生成错误。训练时简单删除过去 KV 会同时改变 softmax 归一化，可能让模型更难保持运动。"
+      ],
+      "summary": [
+        "Dropout Forcing 将历史正则化设计为保留所有 key 的无偏 value dropout；推理时对非保护历史 KV 采样读取，减少计算并抑制漂移。"
+      ],
+      "insight": [
+        "§3 在每个去噪步骤独立抽历史掩码，使某些被屏蔽的 token 在下一步可再出现。训练注意力保持完整 key 和 softmax 权重，将历史 value 乘伯努利掩码并除以保留比例 p。当 Q/K/V 固定时其期望等于原始注意力输出。当前块和保护 token 不受影响；只在计算内临时修改 value，不改存储缓存。直接嵌入原 self-rollout 的 DMD 损失，不增加参数或辅助目标。推理时才实际采样非 sink 历史 KV，保留全部当前块和保护位置。",
+        "表 2 Self Forcing 的 240 秒结果，固定 KV 丢弃令 Dynamic Degree 0.713→0.505、每步重采样恢复到 0.689、无偏 value dropout 达到 0.776，推理历史采样后 0.790。三种生成器均报告 60 秒、240 秒多指标提高；H20 稳态每块 0.72 秒降至 0.64 秒。附录拆开训练与推理后发现仅推理丢弃也能改善画面质量，而训练 dropout 对运动指标提升更明显。"
+      ],
+      "connection": [
+        "可针对可疑旧观察与稳定历史身份做不同的衰减实验，在等预算下检查哪些历史信息越用越错，而不是认为所有记忆永远应该保留。单次注意力数学无偏不表示整个非线性 rollout 无偏。"
+      ],
+      "limitations": [
+        "推理只减少被读取的 token，并未压缩存储的完整 KV。VBench 长视频指标不等于经过相机回访的对象身份和动态状态测量。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49995v1",
+      "title": "MemoWrist: Spatial Memory for Real-Time Robot Manipulation with a Single Wrist Camera",
+      "authors": [
+        "Hsuan-I Ho",
+        "Can Zhang",
+        "Yu-Chiang Frank Wang",
+        "GimHee Lee"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model",
+        "camera-return",
+        "4d-object-centric"
+      ],
+      "score": 8.7,
+      "score_reason": "4.8/5 记忆与具身，2.5/3 仿真及实机，1.4/2 可落地。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "腕相机适合在陌生工作空间部署机器人，但视野狭窄，一旦抓起物体就可能挡住目标位置。缺失的全局观察不一定需要额外固定相机。"
+      ],
+      "summary": [
+        "MemoWrist 在执行前使用腕部 RGB-D 扫描构建彩色三维空间记忆，再将渲染俯视图与实时腕部图像作为 VLA 条件进行微调。"
+      ],
+      "insight": [
+        "§2 通过时间同步的手眼标定和本体位姿将腕相机 RGB-D 投到机器人坐标系，TSDF 按深度反平方加权融合，再用 marching cubes 提取带颜色的网格。扫描约 30–40 秒。网格在执行阶段固定：以俯视渲染替代外部相机画面，同时保留近距离实时腕 RGB；几何骨干还可读取该网格渲染出的全局或当前视角 xyz pointmap。动作头仍使用原 flow matching 目标，训练与部署均只需要腕相机。",
+        "表 5 对 30 个未见实机布局，π0.5 腕部对照 56.7%，加入记忆 93.3%，PointmapVLA 加记忆 96.7%；仿真训练到实机两种骨干均 60%。表 4 说明 3D 输入收益依赖预训练：PointmapVLA 在难布局从 2D 56.8% 到 3D 85.2%，RGB 骨干额外点图收益并不一致。过近俯视遗漏物体、过远细节不足，同样影响效果。"
+      ],
+      "connection": [
+        "固定扫描能作为对象位置记忆的朴素强基线；若在扫描后移动对象，需单独测使用静态 memory 与在线更新 memory 所带来的伤害或救回，特别是重新进入视野时如何确认过期地图。"
+      ],
+      "limitations": [
+        "网格不是动态状态模型，执行中不更新，无法保证旧目标仍处于原位；前置扫描成本和几何标定不可忽略。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49986v1",
+      "title": "Remember What Matters: On-Demand Memory for Long-Horizon Robotic Manipulation",
+      "authors": [
+        "Yaoting Huang",
+        "Yifu Yuan",
+        "Yue Wang",
+        "Yutong Li",
+        "Shuoheng Zhang",
+        "Hongyao Tang",
+        "Pengyi Li",
+        "Yi Ma",
+        "Yan Zheng",
+        "Jiangye Hao"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "score": 8.6,
+      "score_reason": "4.7/5 跨时间记忆；2.5/3 多任务对照；1.4/2 可用于检索策略。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "具身长任务的历史可能很长，完整视频上下文昂贵。真正需要的既可能是较早的场景布局，也可能只是某个子任务中见过的目标纹理和位置。"
+      ],
+      "summary": [
+        "OnCue 以语言子任务索引寻址历史视觉记忆，高层规划按当前任务需求选择要回忆的阶段，低层动作模型融合当前视觉和检索结果。"
+      ],
+      "insight": [
+        "§3 用 Qwen3-VL-8B 加 LoRA 学可检索的阶段地址；每个已完成子任务条目保存语言描述及序号，视觉库存该阶段起始场景与任务相关框、裁剪图。高层在子任务边界同时输出下个子任务、历史地址与需保存的物体区域，仅允许读取已完成阶段。场景由 VLM 编码，局部物体外观由 DINOv3 等编码并加入位置信息。",
+        "低层 DiT 的 query 是历史状态与噪声动作，通过当前视觉/语言 cross-attention 后增加可跳过的记忆注意力残差。若本阶段无需历史便不启动分支。时序分类器检查当前子任务是否完成，连续两步超阈值才写记忆并规划下节。表 1 和 2 报告 RMBench 84.0%、RoboTwin-MeM 95.8%，实机两平台三类任务平均 88.3%。表 4 中 Swap T 场景单独 24、物体单独 64、联合 83；表 5 完成分类器在三项任务 87/93/96，子任务特定中位步数 81/90/95，oracle 96/99/99。"
+      ],
+      "connection": [
+        "将记忆内容与读取时机拆开，评估检索的帮助与过期信息导致的错误。可同时与最近帧、固定间隔写入、相同库但随机地址对照，避免把强规划器本身的收益误当成检索收益。"
+      ],
+      "limitations": [
+        "依赖可靠的阶段完成标签及物体框；阶段边界稀疏写入可能遗漏阶段内不可预测的快速变化。与固定阶段中位数的差距部分任务很小。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49918v1",
+      "title": "From Actions to Consequences: Consequence-Grounded Action Latents with Test-Time Alignment for Robot Policies",
+      "authors": [
+        "Chupeng Liu",
+        "Jialin Liu",
+        "Buqing Nie",
+        "Runkai Zhao",
+        "Yinchen Tian",
+        "Yicheng Zhu",
+        "Haoxiang Yang",
+        "Zihao Yuan",
+        "Weidong Cai",
+        "Guofeng Zhang",
+        "Haomin Liu"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "vla-world-model",
+        "4d-object-centric"
+      ],
+      "score": 8.5,
+      "score_reason": "4.6/5 动作后果；2.6/3 同骨干及延时；1.3/2 在线适配。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "控制器改变时，同一指令在物理上产生不同末端轨迹，对动作 chunk 做普通重构未必会编码实际执行效果。"
+      ],
+      "summary": [
+        "Consequence-Grounded Action Encoder 将动作 latent 监督到实际名义控制器的后果，并以闭环观测中预期与实现的运动差异更新小型补偿器。"
+      ],
+      "insight": [
+        "§3 首先训练 Gaussian 动作自编码器，L1 重构加 KL，并联合 MLP 从 latent 与初始状态预测未来 FK 末端及夹爪轨迹，用 SmoothL1 监督。冻结该编码器、解码器与后果预测器，微调原策略动作专家的 flow matching 目标，在相同形状 latent 空间生成动作。",
+        "测试时预测原 latent 的意图后果，线性补偿器生成有界平移和旋转修正；通过对冻结后果预测器的数值反演找到目标 latent 后解码动作（夹爪使用原值）。执行完 chunk 后用实际关节记录计算末端误差，通过迭代学习控制式修正更新补偿参数，而不更新主策略。表 1 在控制器扰动的 LIBERO 上，FastWAM 从 59.83% 到仅 CGAE 71.70%、完整 75.80%；π0.5 从 65.15% 到 71.20%、72.43%。名义控制器表 2、3 基本持平，π0.5 的适配额外延时约 21 ms/块。"
+      ],
+      "connection": [
+        "该方法提供一种便宜的直接物理反馈修正基线。若研究思考触发，应在同一末端误差与执行窗口内对比简单补偿与语言推理修正；能被小型反馈器解决的问题不必消耗大模型推理。"
+      ],
+      "limitations": [
+        "后果只描述机器人自身运动而非被操作物体的完整状态；主要验证控制器扰动，不能推断接触、目标改变等复杂失败也可修复。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.49472v1",
+      "title": "ScoutNVS: Learning Where to Look for Long-Context Real-Time View Synthesis",
+      "authors": [
+        "Youngrae Kim",
+        "Srinivas Kaza",
+        "Stephen Lombardi",
+        "Tiancheng Sun",
+        "Kathryn Heal",
+        "C. -C. Jay Kuo",
+        "Peter Anthony Beerel",
+        "Xuan Luo"
+      ],
+      "published": "2026-12-30",
+      "tags": [
+        "camera-return",
+        "4d-object-centric",
+        "video-world-model"
+      ],
+      "score": 8.4,
+      "score_reason": "4.5/5 长期空间回忆；2.7/3 受控评估；1.2/2 静态渲染相关。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "在线新视角合成的瓶颈是长历史：全分辨率缓存昂贵，固定大小状态又可能丢失远处细节。一个新视角往往只需读取少量旧画面中的局部区域。"
+      ],
+      "summary": [
+        "ScoutNVS 用低分辨率流式 Transformer 做全历史记忆与选区，再按需读取原始高分辨率局部块进行合成。"
+      ],
+      "insight": [
+        "§3 保存所有 64×64 低分辨率帧的 KV（每帧 64 token，而 512×512 下为4096）及原画面和相机位姿。低分辨率 scout 对目标视角查询全缓存，跨头、层及查询累加注意力并选 top-256 区域，再从原始帧取对应 64×64 像素块。高分辨率模型以 scout 初始化，使用固定预算和块稀疏注意力来重建 512×512 视图。训练随机丢弃上下文视图，减弱复制相邻帧的捷径；用相对 projective rope 取代固定世界坐标的相机射线，增强长序列位姿外推。",
+        "表 4 固定 ScanNet++ 第128帧作为新视图、从 15/63/127 个历史观察增加输入，PSNR 17.10→20.67→23.35，在线 LVSM 16.66→19.38→21.02。表 5 首帧作为被排除的目标，观察 16 到256帧后，ScoutNVS 由30.92到30.18 dB，滑窗12.76 dB（256帧）；全分辨率缓存甚至 OOM。"
+      ],
+      "connection": [
+        "可将低分辨率高召回感知与高分辨率精细读取解耦，用固定读取预算评估遮挡区域和长距离回访；保留原始证据的空间索引可以区别于压缩记忆。生成世界中检索错误内容本身仍可能恶化输出。"
+      ],
+      "limitations": [
+        "静态新视角合成使用已观测真值图像及位姿，非动作条件世界模拟；实际历史 RGB 和低分辨率 KV 仍随序列增长，固定的是高分辨率读取成本。"
+      ]
+    },
+    {
+      "arxiv_id": "2612.50011v1",
+      "title": "Blind Drift: Visual Token Compression Pushes Video-LLMs Toward Answering Without Seeing",
+      "authors": [
+        "Kanghee Lee",
+        "JaeHyeong Bae",
+        "Seungmin Park",
+        "Seungjin Jung",
+        "Jongwon Choi"
+      ],
+      "published": "2026-12-31",
+      "tags": [
+        "video-mllm"
+      ],
+      "score": 8.0,
+      "score_reason": "4.2/5 视频证据保留；2.6/3 成对测试；1.2/2 可复用指标。",
+      "reading_depth": "partial_text",
+      "motivation": [
+        "视频 token 压缩后准确率可能变化不大，但模型可能从视觉证据转向语言先验猜测，甚至碰巧答对。仅看平均 QA 分数不能判断模型是否还在看视频。"
+      ],
+      "summary": [
+        "Blind Drift 比较有视频与纯文本预测，揭示压缩导致模型朝无视频输出漂移；V-Sense 蒸馏冻结模型的视觉敏感度进行轻量选择。"
+      ],
+      "insight": [
+        "§3 将题目按完整视频 Full 与无视频 Blind 的答案是否相同分组。Video-MME 中二者不同的问题约占47%，却占压缩后改变答案问题约71%；改变的相关答案约62%回到 Blind 预测。用每个视觉 token 在全模型注意力 logit 上的共享偏置，计算冻结完整模型对自己答案负对数概率的梯度，绝对梯度作为 token 重要性标签。",
+        "§4 将全局与分段梯度排序转成分布，初始化四层 decoder 改为双向注意力，使视觉能看问题，蒸馏全局/局部 KL，再剪枝保留每层四头并去掉 FFN，二次训练。测试前向一次评分并按段均分保留预算，不需要反向传播。MustSee 保留 Full 正确、Blind 错的样本；文中报告两骨干上相同保留比例时提升，LLaVA-Video-7B 表 3 在20%保留的 Video-MME 上总体 61.81%、Full 保留83.39%、Blind 回退10.31%。"
+      ],
+      "connection": [
+        "记忆筛选同样不能只测总体准确率：可用关键信息在当前帧缺失、历史证据发生交换或逆转的配对组，验证模型是否仍依赖实际视觉证据。原始语言先验答对的题应与必须使用视觉的题分开。"
+      ],
+      "limitations": [
+        "对 Full 自己答案的敏感度不代表客观因果解释或正确性；默认双向选择器要求已获得整个视频，不直接等于在线实时流式使用。"
+      ]
+    }
+  ]
+}
