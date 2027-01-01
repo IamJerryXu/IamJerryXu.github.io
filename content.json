@@ -5,8 +5,8 @@
       "我是<a href=\"https://www.sysu.edu.cn/\" target=\"_blank\" rel=\"noopener\">中山大学</a>智能科学与技术专业本科生，主要研究<strong>视频生成、世界模型与具身智能</strong>。"
     ],
     [
-      "I started with graph learning and later worked on tracking objects across multiple camera views. I’m now interested in how video models can predict what happens to objects while they’re out of view. In embodied AI, I focus on how robots can reason as they act and decide when to spend more time thinking.",
-      "我最早做图学习，后来研究多视角视频中的物体跟踪。现在，我关注视频模型如何预测物体离开视野后的位置和状态变化。在具身智能方面，我主要研究机器人如何在行动中持续推理，以及如何判断什么时候需要多想一会儿。"
+      "I started with graph learning and later worked on tracking objects across multiple camera views. I’m now interested in how video models can predict what happens to objects while they’re out of view. In embodied AI, I focus on dynamic thinking.",
+      "我最早做图学习，后来研究多视角视频中的物体跟踪。现在，我关注视频模型如何预测物体离开视野后的位置和状态变化。在具身智能方面，我关注动态思考。"
     ],
     [
       "I am now a Research Intern at <strong>SimpleAI’s Simple World Lab</strong>, working on embodied foundation models and frontier research in embodied intelligence, while also exploring multimodal understanding and generation, along with tools and workflows for AI-assisted research, as part of <strong>InkMind.AI</strong>.",
