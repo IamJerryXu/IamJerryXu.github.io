@@ -162,3 +162,5 @@ codepoints and contain 1,475 codepoints each. Serif: 259,876 bytes; Sans: 203,80
 2026-12-31 historical archive backfill: both official source SHA-256 hashes reverified; regular-weight subsets rebuilt and checked against all 1,449 Han characters in the updated archive. Serif: 1,508 codepoints, 265,468 bytes; Sans: 1,508 codepoints, 208,064 bytes.
 
 2027-01-01 refresh: verified both official source SHA-256 checksums, rebuilt both weight-400 subsets and regenerated the daily page. Both cmap tables cover all 1,456 Han characters in the archive (seven newly introduced); each contains 1,515 codepoints. Serif: 266,904 bytes; Sans: 209,156 bytes.
+
+2027-01-02 refresh: both official source SHA-256 hashes verified; regenerated the archive, refreshed the regular-weight font subsets, and regenerated HTML with new asset hashes. Both cmaps cover 1,459 Han characters in the archive, including three new codepoints (暗、良、铰). Each subset has 1,518 codepoints. Serif: 267,228 bytes; Sans: 209,500 bytes. Local Chromium was unavailable, so the cmap verification alone is not a rendered-font inspection.
